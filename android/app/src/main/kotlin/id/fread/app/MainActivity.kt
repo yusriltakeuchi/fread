@@ -1,4 +1,4 @@
-package com.example.fread
+package id.fread.app
 
 import io.flutter.embedding.android.FlutterActivity
 

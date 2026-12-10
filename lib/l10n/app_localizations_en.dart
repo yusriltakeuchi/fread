@@ -1,0 +1,508 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appName => 'fread';
+
+  @override
+  String get tagline => 'No walls.';
+
+  @override
+  String get navFeed => 'Feed';
+
+  @override
+  String get navSearch => 'Search';
+
+  @override
+  String get navLibrary => 'Library';
+
+  @override
+  String get navSettings => 'Settings';
+
+  @override
+  String get onboardingTitle1 => 'Read without a paywall';
+
+  @override
+  String get onboardingBody1 =>
+      'Paste a Medium link and fread opens it through a public mirror. No account, no ads.';
+
+  @override
+  String get onboardingTitle2 => 'Read calmly';
+
+  @override
+  String get onboardingBody2 =>
+      'Five reading themes, four typefaces and a width that stays comfortable on any screen.';
+
+  @override
+  String get onboardingTitle3 => 'Save and read offline';
+
+  @override
+  String get onboardingBody3 =>
+      'Favorites, downloaded articles and reading history stay on your device.';
+
+  @override
+  String get skip => 'Skip';
+
+  @override
+  String get next => 'Next';
+
+  @override
+  String get start => 'Start reading';
+
+  @override
+  String get unlockTitle => 'Read a Medium article';
+
+  @override
+  String get unlockHint => 'medium.com/@author/title';
+
+  @override
+  String get paste => 'Paste';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get open => 'Open';
+
+  @override
+  String get invalidUrl => 'That does not look like a Medium article link.';
+
+  @override
+  String get latest => 'Latest';
+
+  @override
+  String get trending => 'Trending';
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get longReads => 'Long reads';
+
+  @override
+  String get unlocked => 'unlocked';
+
+  @override
+  String get noArticles => 'No articles for this filter';
+
+  @override
+  String get noArticlesBody => 'Try another filter or refresh the feed.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get switchMirror => 'Switch mirror';
+
+  @override
+  String get offlineMode => 'Offline mode · showing the last snapshot';
+
+  @override
+  String get backendError =>
+      'The mirror reported a problem. The last feed is still shown.';
+
+  @override
+  String get searchHint => 'Search articles, authors, collections';
+
+  @override
+  String get quick => 'Quick';
+
+  @override
+  String get deep => 'Deep';
+
+  @override
+  String get corpus => 'Corpus';
+
+  @override
+  String get quickHint => 'Search titles, authors, collections and summaries.';
+
+  @override
+  String get deepHint => 'Scans the top 60 articles for every keyword.';
+
+  @override
+  String get corpusHint => 'Searches Medium\'s public sitemap by slug.';
+
+  @override
+  String get exploreLatest => 'Explore latest';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get searchEmpty => 'No matches';
+
+  @override
+  String get searchEmptyBody => 'Loosen the keywords or try Deep search.';
+
+  @override
+  String get searchHistory => 'Recent searches';
+
+  @override
+  String get library => 'Library';
+
+  @override
+  String get favorites => 'Favorites';
+
+  @override
+  String get offline => 'Offline';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get noFavorites => 'No favorites yet';
+
+  @override
+  String get noFavoritesBody => 'Tap the heart on any article to keep it here.';
+
+  @override
+  String get noOffline => 'Nothing downloaded';
+
+  @override
+  String get noOfflineBody =>
+      'Download an article from its reader to read it on a plane.';
+
+  @override
+  String get noHistory => 'No reading history';
+
+  @override
+  String get noHistoryBody =>
+      'Articles you open will appear here with your progress.';
+
+  @override
+  String get clearHistory => 'Clear history';
+
+  @override
+  String get favorite => 'Favorite';
+
+  @override
+  String get unfavorite => 'Remove favorite';
+
+  @override
+  String get download => 'Download offline';
+
+  @override
+  String get updateCopy => 'Update copy';
+
+  @override
+  String get removeOffline => 'Remove offline copy';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get openOriginal => 'Open original';
+
+  @override
+  String get copyLink => 'Copy link';
+
+  @override
+  String get appearance => 'Appearance';
+
+  @override
+  String get readingTheme => 'Reading theme';
+
+  @override
+  String get font => 'Font';
+
+  @override
+  String get size => 'Size';
+
+  @override
+  String get lineHeight => 'Line height';
+
+  @override
+  String get alignment => 'Alignment';
+
+  @override
+  String get left => 'Left';
+
+  @override
+  String get justify => 'Justify';
+
+  @override
+  String get showProgress => 'Reading progress';
+
+  @override
+  String get resetDefaults => 'Reset to defaults';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeSepia => 'Sepia';
+
+  @override
+  String get themeOled => 'OLED';
+
+  @override
+  String get fontSans => 'Sans';
+
+  @override
+  String get fontGrotesk => 'Grotesk';
+
+  @override
+  String get fontMono => 'Mono';
+
+  @override
+  String get fontSerif => 'Serif';
+
+  @override
+  String get settingsReading => 'Reading';
+
+  @override
+  String get settingsSource => 'Source';
+
+  @override
+  String get settingsStorage => 'Storage';
+
+  @override
+  String get settingsGeneral => 'General';
+
+  @override
+  String get settingsAbout => 'About';
+
+  @override
+  String get primaryMirror => 'Primary mirror';
+
+  @override
+  String get auto => 'Auto';
+
+  @override
+  String get automaticFallback => 'Automatic fallback';
+
+  @override
+  String get testAll => 'Test all';
+
+  @override
+  String get resetHealth => 'Reset health';
+
+  @override
+  String get cache => 'Cache';
+
+  @override
+  String get cacheBudget => 'Budget';
+
+  @override
+  String get clearCorpus => 'Clear corpus cache';
+
+  @override
+  String get deleteNonFavorite => 'Delete non-favorite articles';
+
+  @override
+  String get deleteAllOffline => 'Delete all offline copies';
+
+  @override
+  String get clearFeed => 'Clear feed snapshot';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get autoOpenShared => 'Open shared links automatically';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String get version => 'Version';
+
+  @override
+  String get credits => 'Credits';
+
+  @override
+  String get support => 'Support';
+
+  @override
+  String get licenses => 'Licenses';
+
+  @override
+  String get diagnostics => 'Copy diagnostics';
+
+  @override
+  String get reportBug => 'Report a bug';
+
+  @override
+  String get contentDisclaimer =>
+      'fread renders articles fetched from public mirrors. Content belongs to its authors. Link back to the original.';
+
+  @override
+  String get webFallback => 'Fallback mode';
+
+  @override
+  String get webFallbackBody =>
+      'Native parsing failed. Rendering follows the mirror.';
+
+  @override
+  String get readOfflineCopy => 'Read offline copy';
+
+  @override
+  String get tryAnotherMirror => 'Try another mirror';
+
+  @override
+  String get openInWebView => 'Open in WebView';
+
+  @override
+  String get offlineCopy => 'Offline copy';
+
+  @override
+  String get downloading => 'Downloading…';
+
+  @override
+  String get downloadComplete => 'Saved for offline reading';
+
+  @override
+  String get downloadFailed => 'Download failed';
+
+  @override
+  String get deleted => 'Deleted';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get removed => 'Removed';
+
+  @override
+  String get errorNetwork => 'Cannot reach the mirror.';
+
+  @override
+  String get errorTimeout => 'The connection took too long. Try again.';
+
+  @override
+  String get errorRateLimit =>
+      'The mirror is limiting requests. Wait a moment.';
+
+  @override
+  String get errorMirror => 'The mirror is having problems.';
+
+  @override
+  String get errorNotFound => 'Article not found on this mirror.';
+
+  @override
+  String get errorParse => 'The page could not be read.';
+
+  @override
+  String get errorStorage => 'Storage is full.';
+
+  @override
+  String get errorOfflineMissing => 'Offline copy not found.';
+
+  @override
+  String get errorUnknown => 'Something went wrong.';
+
+  @override
+  String get searchProgress => 'Searching';
+
+  @override
+  String get urlsScanned => 'URLs';
+
+  @override
+  String get hits => 'hits';
+
+  @override
+  String get days => 'days';
+
+  @override
+  String get day7 => '7 days';
+
+  @override
+  String get day30 => '30 days';
+
+  @override
+  String get day90 => '90 days';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get emptyFeed => 'Nothing here yet';
+
+  @override
+  String get minRead => 'min read';
+
+  @override
+  String get free => 'Free';
+
+  @override
+  String get corpusBadge => 'Corpus';
+
+  @override
+  String get verified => 'Verified';
+
+  @override
+  String get unverified => 'Unverified';
+
+  @override
+  String get lastError => 'Last error';
+
+  @override
+  String get latency => 'Latency';
+
+  @override
+  String get statusHealthy => 'Ready';
+
+  @override
+  String get statusDegraded => 'Degraded';
+
+  @override
+  String get statusDown => 'Down';
+
+  @override
+  String get statusUnknown => 'Unknown';
+
+  @override
+  String get articleActions => 'Article actions';
+
+  @override
+  String get exportMarkdown => 'Export Markdown';
+
+  @override
+  String get tableOfContents => 'Contents';
+
+  @override
+  String get source => 'Source';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get partialResults => 'Partial results — some sources timed out.';
+
+  @override
+  String get fontSizeLabel => 'Font size';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get linkShared => 'Link shared';
+}
