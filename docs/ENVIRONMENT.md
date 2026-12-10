@@ -425,10 +425,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.38.x'
+          flutter-version: '3.47.9'
           channel: stable
+          cache: true
       - run: flutter pub get
+      - run: flutter gen-l10n
       - run: dart run build_runner build --delete-conflicting-outputs
+      - run: >
+          git diff --exit-code --
+          'lib/**/*.freezed.dart'
+          'lib/**/*.g.dart'
+          'lib/**/*.gr.dart'
+          'lib/l10n/app_localizations_en.dart'
+          'lib/l10n/app_localizations_id.dart'
       - run: flutter analyze
       - run: flutter test
 ```
