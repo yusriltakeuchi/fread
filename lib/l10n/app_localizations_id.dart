@@ -506,4 +506,16 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get linkShared => 'Tautan dibagikan';
+
+  @override
+  String get delete => 'Hapus';
+
+  @override
+  String get smaller => 'Lebih kecil';
+
+  @override
+  String get larger => 'Lebih besar';
+
+  @override
+  String get confirm => 'Konfirmasi';
 }

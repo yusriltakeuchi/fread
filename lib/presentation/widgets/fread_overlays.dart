@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_spacing.dart';
 import 'package:fread/core/design_system/app_typography.dart';
+import 'package:fread/core/extensions/l10n_ext.dart';
 import 'package:fread/presentation/widgets/fread_controls.dart';
 
 void showFreadSnackBar(
@@ -43,12 +44,12 @@ Future<bool> showFreadConfirm(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(
-            confirmLabel ?? 'Confirm',
+            confirmLabel ?? context.l10n.confirm,
             style: TextStyle(
               color: destructive ? AppColors.error : AppColors.primary,
             ),

@@ -12,10 +12,8 @@ import 'package:fread/domain/repositories/article_repository.dart';
 import 'package:fread/domain/repositories/library_repository.dart';
 
 class ArticleCubit extends SafeCubit<ArticleState> {
-  ArticleCubit({
-    required this._articles,
-    required this._library,
-  }) : super(const ArticleState.initial());
+  ArticleCubit({required this._articles, required this._library})
+    : super(const ArticleState.initial());
 
   final ArticleRepository _articles;
   final LibraryRepository _library;
@@ -44,6 +42,12 @@ class ArticleCubit extends SafeCubit<ArticleState> {
       failure: (failure, _) => emit(ArticleState.failure(failure, data)),
       orElse: () => emit(ArticleState.loaded(data)),
     );
+  }
+
+  /// Clears a non-fatal action error after the UI has shown it once.
+  void dismissError() {
+    if (_data.errorMessage == null) return;
+    _update(_data.copyWith(errorMessage: null));
   }
 
   Future<void> load({

@@ -505,4 +505,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkShared => 'Link shared';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get smaller => 'Smaller';
+
+  @override
+  String get larger => 'Larger';
+
+  @override
+  String get confirm => 'Confirm';
 }

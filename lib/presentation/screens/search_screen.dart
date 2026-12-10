@@ -143,7 +143,10 @@ class _SearchScreenState extends State<SearchScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Search', style: AppTypography.display.copyWith(fontSize: 26)),
+          Text(
+            l10n.search,
+            style: AppTypography.display.copyWith(fontSize: 26),
+          ),
           const SizedBox(height: AppSpacing.sm),
           FreadSearchField(
             controller: _controller,

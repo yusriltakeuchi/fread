@@ -73,7 +73,7 @@ class ReaderAppearanceScreen extends StatelessWidget {
           Row(
             children: [
               IconButton(
-                tooltip: 'Smaller',
+                tooltip: context.l10n.smaller,
                 onPressed: prefs.fontSize <= ReaderPreferencesEntity.minFontSize
                     ? null
                     : () => cubit.setFontSize(prefs.fontSize - 1),
@@ -90,7 +90,7 @@ class ReaderAppearanceScreen extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Larger',
+                tooltip: context.l10n.larger,
                 onPressed: prefs.fontSize >= ReaderPreferencesEntity.maxFontSize
                     ? null
                     : () => cubit.setFontSize(prefs.fontSize + 1),

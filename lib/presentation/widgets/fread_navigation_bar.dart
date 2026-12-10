@@ -83,61 +83,64 @@ class _NavButton extends StatelessWidget {
       button: true,
       selected: active,
       label: item.label,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        child: AnimatedContainer(
-          duration: AppDurations.fast,
-          decoration: BoxDecoration(
-            color: active ? AppColors.primarySurface : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppRadius.pill),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Icon(
-                    active ? item.activeIcon : item.icon,
-                    size: 20,
-                    color: active ? AppColors.primary : color,
-                  ),
-                  if (item.badgeCount > 0)
-                    Positioned(
-                      top: -5,
-                      right: -8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                          vertical: 1,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryContainer,
-                          borderRadius: BorderRadius.circular(AppRadius.pill),
-                        ),
-                        child: Text(
-                          item.badgeCount > 9 ? '9+' : '${item.badgeCount}',
-                          style: AppTypography.monoSmall.copyWith(
-                            fontSize: 8,
-                            color: AppColors.textOnPrimary,
-                            height: 1.1,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          child: AnimatedContainer(
+            duration: AppDurations.fast,
+            decoration: BoxDecoration(
+              color: active ? AppColors.primarySurface : Colors.transparent,
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Icon(
+                      active ? item.activeIcon : item.icon,
+                      size: 20,
+                      color: active ? AppColors.primary : color,
+                    ),
+                    if (item.badgeCount > 0)
+                      Positioned(
+                        top: -5,
+                        right: -8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 4,
+                            vertical: 1,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryContainer,
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                          ),
+                          child: Text(
+                            item.badgeCount > 9 ? '9+' : '${item.badgeCount}',
+                            style: AppTypography.monoSmall.copyWith(
+                              fontSize: 8,
+                              color: AppColors.textOnPrimary,
+                              height: 1.1,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                item.label,
-                style: AppTypography.monoSmall.copyWith(
-                  fontSize: 9.5,
-                  color: color,
-                  height: 1,
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  item.label,
+                  style: AppTypography.monoSmall.copyWith(
+                    fontSize: 9.5,
+                    color: color,
+                    height: 1,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

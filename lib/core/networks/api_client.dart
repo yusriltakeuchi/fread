@@ -79,16 +79,20 @@ class ApiClient {
         ),
       );
       _checkStatus(response.statusCode);
-      final contentType = response.headers.value('content-type') ?? '';
-      if (expectMarkup &&
-          contentType.isNotEmpty &&
-          !contentType.contains('html') &&
-          !contentType.contains('xml')) {
-        throw ParseException('Expected HTML or XML but received $contentType.');
-      }
       final data = response.data;
       if (data == null) {
         throw const ParseException('The response body was empty.');
+      }
+      // Some CDNs serve XML with a generic content type. Trust a payload that
+      // clearly starts with a markup tag instead of rejecting it.
+      final contentType = response.headers.value('content-type') ?? '';
+      final looksLikeMarkup = data.trimLeft().startsWith('<');
+      if (expectMarkup &&
+          contentType.isNotEmpty &&
+          !contentType.contains('html') &&
+          !contentType.contains('xml') &&
+          !looksLikeMarkup) {
+        throw ParseException('Expected HTML or XML but received $contentType.');
       }
       return Right(data);
     } catch (error) {

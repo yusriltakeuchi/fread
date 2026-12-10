@@ -5,10 +5,8 @@ import 'package:fread/domain/repositories/mirror_repository.dart';
 import 'package:fread/domain/repositories/settings_repository.dart';
 
 class MirrorCubit extends SafeCubit<MirrorState> {
-  MirrorCubit({
-    required this._mirrors,
-    required this._settings,
-  }) : super(const MirrorState.initial(MirrorData()));
+  MirrorCubit({required this._mirrors, required this._settings})
+    : super(const MirrorState.initial(MirrorData()));
 
   final MirrorRepository _mirrors;
   final SettingsRepository _settings;

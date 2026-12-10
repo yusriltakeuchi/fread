@@ -35,13 +35,20 @@ class _SplashScreenState extends State<SplashScreen> {
     final readerCubit = context.read<ReaderSettingsCubit>();
     final shareCubit = context.read<ShareIntakeCubit>();
 
+    // A cold-start share intent usually resolves within a few hundred
+    // milliseconds. Do not let a slow platform channel hold the splash:
+    // MainScreen listens for a late pending intent and opens it then.
+    final shareReady = shareCubit.init();
     await Future.wait([
       settingsCubit.load(),
       mirrorCubit.load(),
       readerCubit.load(),
-      shareCubit.init(),
       Future<void>.delayed(AppConfig.splashMinimum),
     ]);
+    await shareReady.timeout(
+      const Duration(milliseconds: 700),
+      onTimeout: () {},
+    );
 
     if (!mounted) return;
     final settings = settingsCubit.state.when(

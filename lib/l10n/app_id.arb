@@ -162,5 +162,9 @@
   "fontSizeLabel": "Ukuran font",
   "back": "Kembali",
   "close": "Tutup",
-  "linkShared": "Tautan dibagikan"
+  "linkShared": "Tautan dibagikan",
+  "delete": "Hapus",
+  "smaller": "Lebih kecil",
+  "larger": "Lebih besar",
+  "confirm": "Konfirmasi"
 }

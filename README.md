@@ -4,7 +4,9 @@
 
 fread is a Flutter mobile client for reading Medium articles through the Freedium mirror. It has **no backend**: scraping, devalue parsing, RSS/sitemap handling, search ranking, and caching all run inside the app on the device. The app asks for no login and shows no ads, and every request goes straight from the phone to the public source.
 
-> **Status: DOCUMENTATION PHASE.** No code has been implemented yet. Every architecture, data-model, screen, and integration-contract decision is defined in [`docs/`](docs/).
+> **Status: IMPLEMENTED — v1 candidate.** The app is built from the documents in [`docs/`](docs/): `flutter analyze` reports 0 issues, all 52 tests pass, and debug plus split release APKs build. Runtime flows were smoke-tested on an Android emulator: onboarding, feed, reader, share-in, offline download, library, settings, reader appearance, mirror health, and storage.
+>
+> Measured on 2026-12-10: parser coverage 75%, overall coverage 59%, and split release APKs 20–24.6 MB each. iOS simulator builds depend on the local Xcode/Flutter engine toolchain; see [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
 
 ---
 
@@ -76,19 +78,27 @@ Mirror HTML/RSS · Medium Sitemap · Local Storage
 
 ---
 
-## Running (After Implementation)
+## Running
 
 ```bash
 flutter pub get
+flutter gen-l10n
 dart run build_runner build --delete-conflicting-outputs
-flutter run -t lib/main_dev.dart
+flutter run
+```
+
+Verification:
+
+```bash
+flutter analyze
+flutter test --coverage
+flutter build apk --release --split-per-abi
 ```
 
 The mirror configuration can be changed without editing code:
 
 ```bash
-flutter run -t lib/main_dev.dart \
-  --dart-define=MIRROR_BASE_URL=https://freedium-mirror.cfd
+flutter run --dart-define=MIRROR_BASE_URL=https://freedium-mirror.cfd
 ```
 
 ---

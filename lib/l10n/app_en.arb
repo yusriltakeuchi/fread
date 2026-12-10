@@ -162,5 +162,9 @@
   "fontSizeLabel": "Font size",
   "back": "Back",
   "close": "Close",
-  "linkShared": "Link shared"
+  "linkShared": "Link shared",
+  "delete": "Delete",
+  "smaller": "Smaller",
+  "larger": "Larger",
+  "confirm": "Confirm"
 }

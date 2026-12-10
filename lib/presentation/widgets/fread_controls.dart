@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_spacing.dart';
 import 'package:fread/core/design_system/app_typography.dart';
+import 'package:fread/core/extensions/l10n_ext.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 class FreadButton extends StatelessWidget {
@@ -158,7 +159,7 @@ class FreadSearchField extends StatelessWidget {
           builder: (context, value, _) {
             if (value.text.isEmpty) return const SizedBox.shrink();
             return IconButton(
-              tooltip: 'Clear',
+              tooltip: context.l10n.clear,
               onPressed: () {
                 controller.clear();
                 onClear?.call();

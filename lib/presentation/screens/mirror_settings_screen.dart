@@ -128,8 +128,6 @@ class MirrorSettingsScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.lg),
-              Text(l10n.errorMirror, style: AppTypography.bodySecondary),
             ],
           );
         },

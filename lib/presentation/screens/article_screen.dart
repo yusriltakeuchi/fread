@@ -69,6 +69,7 @@ class _ArticleViewState extends State<_ArticleView> {
   Timer? _saveTimer;
   bool _autoDownloaded = false;
   bool _resumed = false;
+  bool _librarySynced = false;
   double _progress = 0;
 
   @override
@@ -306,6 +307,7 @@ class _ArticleViewState extends State<_ArticleView> {
         final actionError = data.errorMessage;
         if (actionError != null) {
           showFreadSnackBar(context, actionError);
+          context.read<ArticleCubit>().dismissError();
         }
         if (isLoaded) {
           _resumeIfNeeded();
@@ -317,10 +319,15 @@ class _ArticleViewState extends State<_ArticleView> {
             context.read<ArticleCubit>().downloadOffline();
           }
         }
-        if (data.hasOfflineCopy &&
+        final hasCompleteCopy =
+            data.hasOfflineCopy &&
             data.downloadProgress >= 1 &&
-            !data.isDownloading) {
+            !data.isDownloading;
+        if (hasCompleteCopy && !_librarySynced) {
+          _librarySynced = true;
           context.read<LibraryCubit>().load();
+        } else if (!hasCompleteCopy) {
+          _librarySynced = false;
         }
       },
       builder: (context, articleState) {

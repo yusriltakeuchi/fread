@@ -337,7 +337,7 @@ Generated files are **never** edited manually: `*.freezed.dart`, `*.g.dart`, `ro
 </application>
 ```
 
-- `minSdk 21`, `targetSdk` follows the latest Flutter.
+- `minSdk 21`, `compileSdk 37` (`receive_sharing_intent` requires SDK 37), `targetSdk` follows the latest Flutter.
 - No storage/camera/location permissions.
 - `launchMode="singleTop"` so a hot share does not create a new instance.
 - Release: minify + shrink resources; keep Flutter's default ProGuard rules.
@@ -349,6 +349,8 @@ Generated files are **never** edited manually: `*.freezed.dart`, `*.g.dart`, `ro
 - Asset fonts are registered automatically via `pubspec.yaml` (Flutter); no `UIAppFonts` needed.
 - `LSApplicationQueriesSchemes` is not required for `https`.
 - Minimum iOS 12 (following `webview_flutter`).
+
+> **Toolchain note:** on some Xcode 27 / Flutter 3.44 combinations, `flutter build ios --simulator` requests `arm64 x86_64` but copies an arm64-only engine slice, then reports `Flutter.framework does not contain architectures "arm64 x86_64"`. This is a local engine/Xcode slicing issue, not an app-code error. Build for a physical device or use a matching Xcode/Flutter pair.
 
 ### 5.3 Web / Desktop
 

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:fread/core/constant/endpoint.dart';
 import 'package:fread/core/networks/api_client.dart';
+import 'package:fread/core/networks/exceptions.dart';
 import 'package:fread/core/parsing/sitemap_parser.dart';
 import 'package:fread/core/utils/log_utils.dart';
 import 'package:fread/domain/entities/search/search_entities.dart';
@@ -57,8 +58,11 @@ class CorpusCacheStore {
       timeout: Endpoint.corpusTimeout,
     );
     final xml = result.fold((failure) => throw failure, (value) => value);
-    await _writeAtomic(file, xml);
     final parsed = SitemapParser.index(xml);
+    if (parsed.isEmpty) {
+      throw const ParseException('The sitemap index was empty or unreadable.');
+    }
+    await _writeAtomic(file, xml);
     _indexCache = parsed;
     _indexFetchedAt = now;
     await _writeMeta();

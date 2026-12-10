@@ -5,10 +5,8 @@ import 'package:fread/domain/repositories/settings_repository.dart';
 import 'package:fread/domain/services/mirror_resolver.dart';
 
 class AppSettingsCubit extends SafeCubit<AppSettingsState> {
-  AppSettingsCubit({
-    required this._repository,
-    this._resolver,
-  }) : super(const AppSettingsState.initial(AppSettingsEntity()));
+  AppSettingsCubit({required this._repository, this._resolver})
+    : super(const AppSettingsState.initial(AppSettingsEntity()));
 
   final SettingsRepository _repository;
   final MirrorResolver? _resolver;

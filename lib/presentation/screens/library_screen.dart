@@ -413,7 +413,7 @@ class _OfflineRow extends StatelessWidget {
                 )
               else
                 IconButton(
-                  tooltip: 'Delete',
+                  tooltip: context.l10n.delete,
                   onPressed: onDelete,
                   icon: const Icon(TablerIcons.trash, size: 17),
                 ),

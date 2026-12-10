@@ -1,8 +1,24 @@
 # fread — Implementation Plan (Post-Documentation)
 
 **Version:** 1.0.0  
-**Status:** plan — no code has been written yet  
+**Status:** implemented (v1 candidate) — 52 tests passing, 0 analyzer issues, split release APKs built.  
 **Goal:** an executable work sequence after the documents are approved, with clear gates.
+
+---
+
+## 0. Current Status (2026-12-10)
+
+| Check | Result |
+| :--- | :--- |
+| `flutter analyze` | 0 errors, 0 warnings, 0 infos |
+| `flutter test` | 52 tests passing |
+| Coverage | `core/parsing` 75%, overall 59%, domain logic 72% (excluding generated JSON code) |
+| Android debug APK | builds (`flutter build apk --debug`) |
+| Android release | split APKs 20.0–24.6 MB (armv7, arm64, x86_64) |
+| Runtime smoke test | onboarding, feed, reader, share-in, offline download, library, settings, appearance, mirror probe, storage |
+| iOS | `flutter build ios --simulator` is blocked by the local Xcode/Flutter engine architecture slice; no app-code error |
+
+The phase gates below remain the acceptance criteria and the manual checklist is the release sign-off list.
 
 ---
 
