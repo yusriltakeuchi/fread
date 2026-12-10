@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_spacing.dart';
 import 'package:fread/core/design_system/app_typography.dart';
@@ -49,6 +50,11 @@ abstract final class AppTheme {
         titleTextStyle: AppTypography.title,
         iconTheme: IconThemeData(color: AppColors.textPrimary, size: 22),
         surfaceTintColor: Colors.transparent,
+        systemOverlayStyle: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.light,
+          statusBarBrightness: Brightness.dark,
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.surfaceElevated,
@@ -112,7 +118,7 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primaryContainer,
           foregroundColor: AppColors.textOnPrimary,
-          minimumSize: const Size(48, 44),
+          minimumSize: const Size(48, 48),
           textStyle: AppTypography.label,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.md),

@@ -305,7 +305,7 @@ as String?,
 /// @nodoc
 mixin _$FeedViewEntity {
 
- FeedFilter get filter; List<ArticleCardEntity> get cards; int get page; int get perPage; bool get hasNext; int? get unlockedCount; DateTime? get fetchedAt; bool get isStale;
+@JsonKey(unknownEnumValue: FeedFilter.latest) FeedFilter get filter; List<ArticleCardEntity> get cards; int get page; int get perPage; bool get hasNext; int? get unlockedCount; DateTime? get fetchedAt; bool get isStale; bool get isEmpty; String? get backendError; Map<FeedFilter, int> get filterCounts;
 /// Create a copy of FeedViewEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -318,16 +318,16 @@ $FeedViewEntityCopyWith<FeedViewEntity> get copyWith => _$FeedViewEntityCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FeedViewEntity&&(identical(other.filter, filter) || other.filter == filter)&&const DeepCollectionEquality().equals(other.cards, cards)&&(identical(other.page, page) || other.page == page)&&(identical(other.perPage, perPage) || other.perPage == perPage)&&(identical(other.hasNext, hasNext) || other.hasNext == hasNext)&&(identical(other.unlockedCount, unlockedCount) || other.unlockedCount == unlockedCount)&&(identical(other.fetchedAt, fetchedAt) || other.fetchedAt == fetchedAt)&&(identical(other.isStale, isStale) || other.isStale == isStale));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FeedViewEntity&&(identical(other.filter, filter) || other.filter == filter)&&const DeepCollectionEquality().equals(other.cards, cards)&&(identical(other.page, page) || other.page == page)&&(identical(other.perPage, perPage) || other.perPage == perPage)&&(identical(other.hasNext, hasNext) || other.hasNext == hasNext)&&(identical(other.unlockedCount, unlockedCount) || other.unlockedCount == unlockedCount)&&(identical(other.fetchedAt, fetchedAt) || other.fetchedAt == fetchedAt)&&(identical(other.isStale, isStale) || other.isStale == isStale)&&(identical(other.isEmpty, isEmpty) || other.isEmpty == isEmpty)&&(identical(other.backendError, backendError) || other.backendError == backendError)&&const DeepCollectionEquality().equals(other.filterCounts, filterCounts));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,filter,const DeepCollectionEquality().hash(cards),page,perPage,hasNext,unlockedCount,fetchedAt,isStale);
+int get hashCode => Object.hash(runtimeType,filter,const DeepCollectionEquality().hash(cards),page,perPage,hasNext,unlockedCount,fetchedAt,isStale,isEmpty,backendError,const DeepCollectionEquality().hash(filterCounts));
 
 @override
 String toString() {
-  return 'FeedViewEntity(filter: $filter, cards: $cards, page: $page, perPage: $perPage, hasNext: $hasNext, unlockedCount: $unlockedCount, fetchedAt: $fetchedAt, isStale: $isStale)';
+  return 'FeedViewEntity(filter: $filter, cards: $cards, page: $page, perPage: $perPage, hasNext: $hasNext, unlockedCount: $unlockedCount, fetchedAt: $fetchedAt, isStale: $isStale, isEmpty: $isEmpty, backendError: $backendError, filterCounts: $filterCounts)';
 }
 
 
@@ -338,7 +338,7 @@ abstract mixin class $FeedViewEntityCopyWith<$Res>  {
   factory $FeedViewEntityCopyWith(FeedViewEntity value, $Res Function(FeedViewEntity) _then) = _$FeedViewEntityCopyWithImpl;
 @useResult
 $Res call({
- FeedFilter filter, List<ArticleCardEntity> cards, int page, int perPage, bool hasNext, int? unlockedCount, DateTime? fetchedAt, bool isStale
+@JsonKey(unknownEnumValue: FeedFilter.latest) FeedFilter filter, List<ArticleCardEntity> cards, int page, int perPage, bool hasNext, int? unlockedCount, DateTime? fetchedAt, bool isStale, bool isEmpty, String? backendError, Map<FeedFilter, int> filterCounts
 });
 
 
@@ -355,7 +355,7 @@ class _$FeedViewEntityCopyWithImpl<$Res>
 
 /// Create a copy of FeedViewEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? filter = null,Object? cards = null,Object? page = null,Object? perPage = null,Object? hasNext = null,Object? unlockedCount = freezed,Object? fetchedAt = freezed,Object? isStale = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? filter = null,Object? cards = null,Object? page = null,Object? perPage = null,Object? hasNext = null,Object? unlockedCount = freezed,Object? fetchedAt = freezed,Object? isStale = null,Object? isEmpty = null,Object? backendError = freezed,Object? filterCounts = null,}) {
   return _then(_self.copyWith(
 filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
 as FeedFilter,cards: null == cards ? _self.cards : cards // ignore: cast_nullable_to_non_nullable
@@ -365,7 +365,10 @@ as int,hasNext: null == hasNext ? _self.hasNext : hasNext // ignore: cast_nullab
 as bool,unlockedCount: freezed == unlockedCount ? _self.unlockedCount : unlockedCount // ignore: cast_nullable_to_non_nullable
 as int?,fetchedAt: freezed == fetchedAt ? _self.fetchedAt : fetchedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,isStale: null == isStale ? _self.isStale : isStale // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,isEmpty: null == isEmpty ? _self.isEmpty : isEmpty // ignore: cast_nullable_to_non_nullable
+as bool,backendError: freezed == backendError ? _self.backendError : backendError // ignore: cast_nullable_to_non_nullable
+as String?,filterCounts: null == filterCounts ? _self.filterCounts : filterCounts // ignore: cast_nullable_to_non_nullable
+as Map<FeedFilter, int>,
   ));
 }
 
@@ -450,10 +453,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( FeedFilter filter,  List<ArticleCardEntity> cards,  int page,  int perPage,  bool hasNext,  int? unlockedCount,  DateTime? fetchedAt,  bool isStale)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: FeedFilter.latest)  FeedFilter filter,  List<ArticleCardEntity> cards,  int page,  int perPage,  bool hasNext,  int? unlockedCount,  DateTime? fetchedAt,  bool isStale,  bool isEmpty,  String? backendError,  Map<FeedFilter, int> filterCounts)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FeedViewEntity() when $default != null:
-return $default(_that.filter,_that.cards,_that.page,_that.perPage,_that.hasNext,_that.unlockedCount,_that.fetchedAt,_that.isStale);case _:
+return $default(_that.filter,_that.cards,_that.page,_that.perPage,_that.hasNext,_that.unlockedCount,_that.fetchedAt,_that.isStale,_that.isEmpty,_that.backendError,_that.filterCounts);case _:
   return orElse();
 
 }
@@ -471,10 +474,10 @@ return $default(_that.filter,_that.cards,_that.page,_that.perPage,_that.hasNext,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( FeedFilter filter,  List<ArticleCardEntity> cards,  int page,  int perPage,  bool hasNext,  int? unlockedCount,  DateTime? fetchedAt,  bool isStale)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: FeedFilter.latest)  FeedFilter filter,  List<ArticleCardEntity> cards,  int page,  int perPage,  bool hasNext,  int? unlockedCount,  DateTime? fetchedAt,  bool isStale,  bool isEmpty,  String? backendError,  Map<FeedFilter, int> filterCounts)  $default,) {final _that = this;
 switch (_that) {
 case _FeedViewEntity():
-return $default(_that.filter,_that.cards,_that.page,_that.perPage,_that.hasNext,_that.unlockedCount,_that.fetchedAt,_that.isStale);case _:
+return $default(_that.filter,_that.cards,_that.page,_that.perPage,_that.hasNext,_that.unlockedCount,_that.fetchedAt,_that.isStale,_that.isEmpty,_that.backendError,_that.filterCounts);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -491,10 +494,10 @@ return $default(_that.filter,_that.cards,_that.page,_that.perPage,_that.hasNext,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( FeedFilter filter,  List<ArticleCardEntity> cards,  int page,  int perPage,  bool hasNext,  int? unlockedCount,  DateTime? fetchedAt,  bool isStale)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: FeedFilter.latest)  FeedFilter filter,  List<ArticleCardEntity> cards,  int page,  int perPage,  bool hasNext,  int? unlockedCount,  DateTime? fetchedAt,  bool isStale,  bool isEmpty,  String? backendError,  Map<FeedFilter, int> filterCounts)?  $default,) {final _that = this;
 switch (_that) {
 case _FeedViewEntity() when $default != null:
-return $default(_that.filter,_that.cards,_that.page,_that.perPage,_that.hasNext,_that.unlockedCount,_that.fetchedAt,_that.isStale);case _:
+return $default(_that.filter,_that.cards,_that.page,_that.perPage,_that.hasNext,_that.unlockedCount,_that.fetchedAt,_that.isStale,_that.isEmpty,_that.backendError,_that.filterCounts);case _:
   return null;
 
 }
@@ -506,10 +509,10 @@ return $default(_that.filter,_that.cards,_that.page,_that.perPage,_that.hasNext,
 @JsonSerializable()
 
 class _FeedViewEntity extends FeedViewEntity {
-  const _FeedViewEntity({required this.filter, final  List<ArticleCardEntity> cards = const <ArticleCardEntity>[], this.page = 1, this.perPage = 20, this.hasNext = false, this.unlockedCount, this.fetchedAt, this.isStale = false}): _cards = cards,super._();
+  const _FeedViewEntity({@JsonKey(unknownEnumValue: FeedFilter.latest) required this.filter, final  List<ArticleCardEntity> cards = const <ArticleCardEntity>[], this.page = 1, this.perPage = 20, this.hasNext = false, this.unlockedCount, this.fetchedAt, this.isStale = false, this.isEmpty = false, this.backendError, final  Map<FeedFilter, int> filterCounts = const <FeedFilter, int>{}}): _cards = cards,_filterCounts = filterCounts,super._();
   factory _FeedViewEntity.fromJson(Map<String, dynamic> json) => _$FeedViewEntityFromJson(json);
 
-@override final  FeedFilter filter;
+@override@JsonKey(unknownEnumValue: FeedFilter.latest) final  FeedFilter filter;
  final  List<ArticleCardEntity> _cards;
 @override@JsonKey() List<ArticleCardEntity> get cards {
   if (_cards is EqualUnmodifiableListView) return _cards;
@@ -523,6 +526,15 @@ class _FeedViewEntity extends FeedViewEntity {
 @override final  int? unlockedCount;
 @override final  DateTime? fetchedAt;
 @override@JsonKey() final  bool isStale;
+@override@JsonKey() final  bool isEmpty;
+@override final  String? backendError;
+ final  Map<FeedFilter, int> _filterCounts;
+@override@JsonKey() Map<FeedFilter, int> get filterCounts {
+  if (_filterCounts is EqualUnmodifiableMapView) return _filterCounts;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_filterCounts);
+}
+
 
 /// Create a copy of FeedViewEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -537,16 +549,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FeedViewEntity&&(identical(other.filter, filter) || other.filter == filter)&&const DeepCollectionEquality().equals(other._cards, _cards)&&(identical(other.page, page) || other.page == page)&&(identical(other.perPage, perPage) || other.perPage == perPage)&&(identical(other.hasNext, hasNext) || other.hasNext == hasNext)&&(identical(other.unlockedCount, unlockedCount) || other.unlockedCount == unlockedCount)&&(identical(other.fetchedAt, fetchedAt) || other.fetchedAt == fetchedAt)&&(identical(other.isStale, isStale) || other.isStale == isStale));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _FeedViewEntity&&(identical(other.filter, filter) || other.filter == filter)&&const DeepCollectionEquality().equals(other._cards, _cards)&&(identical(other.page, page) || other.page == page)&&(identical(other.perPage, perPage) || other.perPage == perPage)&&(identical(other.hasNext, hasNext) || other.hasNext == hasNext)&&(identical(other.unlockedCount, unlockedCount) || other.unlockedCount == unlockedCount)&&(identical(other.fetchedAt, fetchedAt) || other.fetchedAt == fetchedAt)&&(identical(other.isStale, isStale) || other.isStale == isStale)&&(identical(other.isEmpty, isEmpty) || other.isEmpty == isEmpty)&&(identical(other.backendError, backendError) || other.backendError == backendError)&&const DeepCollectionEquality().equals(other._filterCounts, _filterCounts));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,filter,const DeepCollectionEquality().hash(_cards),page,perPage,hasNext,unlockedCount,fetchedAt,isStale);
+int get hashCode => Object.hash(runtimeType,filter,const DeepCollectionEquality().hash(_cards),page,perPage,hasNext,unlockedCount,fetchedAt,isStale,isEmpty,backendError,const DeepCollectionEquality().hash(_filterCounts));
 
 @override
 String toString() {
-  return 'FeedViewEntity(filter: $filter, cards: $cards, page: $page, perPage: $perPage, hasNext: $hasNext, unlockedCount: $unlockedCount, fetchedAt: $fetchedAt, isStale: $isStale)';
+  return 'FeedViewEntity(filter: $filter, cards: $cards, page: $page, perPage: $perPage, hasNext: $hasNext, unlockedCount: $unlockedCount, fetchedAt: $fetchedAt, isStale: $isStale, isEmpty: $isEmpty, backendError: $backendError, filterCounts: $filterCounts)';
 }
 
 
@@ -557,7 +569,7 @@ abstract mixin class _$FeedViewEntityCopyWith<$Res> implements $FeedViewEntityCo
   factory _$FeedViewEntityCopyWith(_FeedViewEntity value, $Res Function(_FeedViewEntity) _then) = __$FeedViewEntityCopyWithImpl;
 @override @useResult
 $Res call({
- FeedFilter filter, List<ArticleCardEntity> cards, int page, int perPage, bool hasNext, int? unlockedCount, DateTime? fetchedAt, bool isStale
+@JsonKey(unknownEnumValue: FeedFilter.latest) FeedFilter filter, List<ArticleCardEntity> cards, int page, int perPage, bool hasNext, int? unlockedCount, DateTime? fetchedAt, bool isStale, bool isEmpty, String? backendError, Map<FeedFilter, int> filterCounts
 });
 
 
@@ -574,7 +586,7 @@ class __$FeedViewEntityCopyWithImpl<$Res>
 
 /// Create a copy of FeedViewEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? filter = null,Object? cards = null,Object? page = null,Object? perPage = null,Object? hasNext = null,Object? unlockedCount = freezed,Object? fetchedAt = freezed,Object? isStale = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? filter = null,Object? cards = null,Object? page = null,Object? perPage = null,Object? hasNext = null,Object? unlockedCount = freezed,Object? fetchedAt = freezed,Object? isStale = null,Object? isEmpty = null,Object? backendError = freezed,Object? filterCounts = null,}) {
   return _then(_FeedViewEntity(
 filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
 as FeedFilter,cards: null == cards ? _self._cards : cards // ignore: cast_nullable_to_non_nullable
@@ -584,7 +596,10 @@ as int,hasNext: null == hasNext ? _self.hasNext : hasNext // ignore: cast_nullab
 as bool,unlockedCount: freezed == unlockedCount ? _self.unlockedCount : unlockedCount // ignore: cast_nullable_to_non_nullable
 as int?,fetchedAt: freezed == fetchedAt ? _self.fetchedAt : fetchedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,isStale: null == isStale ? _self.isStale : isStale // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,isEmpty: null == isEmpty ? _self.isEmpty : isEmpty // ignore: cast_nullable_to_non_nullable
+as bool,backendError: freezed == backendError ? _self.backendError : backendError // ignore: cast_nullable_to_non_nullable
+as String?,filterCounts: null == filterCounts ? _self._filterCounts : filterCounts // ignore: cast_nullable_to_non_nullable
+as Map<FeedFilter, int>,
   ));
 }
 

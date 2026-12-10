@@ -126,14 +126,18 @@ Rule: **no** `dio`, `dart:io`, `html`, `xml`, or `path_provider` imports in this
 - **RepositoryImpl** maps exceptions/`Failure`s and assembles entities.
 - **Pure parsers** live in `lib/core/parsing/` and **must** be I/O free.
 
-### Bloc Layer (`lib/bloc/`)
+### Application Layer (`lib/application/` — cubits & states)
 
-One folder per domain: `feed`, `article`, `search`, `corpus`, `library`, `settings`, `mirror`, `unlock`, `share`. Every cubit:
+Organized into per-feature subfolders matching `lib/domain/entities/`:
+- `lib/application/cubits/{article,corpus,feed,library,mirror,search,settings,share,unlock}/`
+- `lib/application/states/{app,article,feed,library,search}/`
 
-- Receives repositories via constructor with an `inject<T>()` fallback.
+Every layer (`domain/repositories/`, `infrastructure/datasources/`, `infrastructure/repositories/`, `presentation/screens/`, `presentation/widgets/`) follows the same per-feature subfolder convention. Every cubit:
+
+- Receives repositories via constructor (wired through `lib/injection/injector.dart`).
 - Uses a **generation guard** (`_loadGeneration++`) so stale responses do not overwrite new state.
 - Checks `isClosed` before emitting (already guaranteed by `SafeCubit`, still checked for side effects).
-- Freezed state: `initial / loading / loaded / error / empty`.
+- Uses Freezed union states (`initial / loading / loaded / error / empty` or domain equivalents).
 
 ### Presentation Layer (`lib/presentation/`)
 

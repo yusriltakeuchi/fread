@@ -1,0 +1,1105 @@
+import 'package:auto_route/auto_route.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fread/application/cubits/article/article_cubit.dart';
+import 'package:fread/application/cubits/library/library_cubit.dart';
+import 'package:fread/application/cubits/mirror/mirror_cubit.dart';
+import 'package:fread/application/cubits/settings/reader_settings_cubit.dart';
+import 'package:fread/application/states/app/app_states.dart';
+import 'package:fread/application/states/article/article_states.dart';
+import 'package:fread/application/states/library/library_states.dart';
+import 'package:fread/config/app_config.dart';
+import 'package:fread/core/design_system/app_colors.dart';
+import 'package:fread/core/design_system/app_spacing.dart';
+import 'package:fread/core/design_system/app_typography.dart';
+import 'package:fread/core/design_system/reader_palette.dart';
+import 'package:fread/core/extensions/l10n_ext.dart';
+import 'package:fread/core/networks/failure.dart';
+import 'package:fread/core/utils/date_utils.dart';
+import 'package:fread/domain/entities/article/article_entities.dart';
+import 'package:fread/domain/entities/settings/settings_entities.dart';
+import 'package:fread/domain/enums/app_enums.dart';
+import 'package:fread/injection/injector.dart';
+import 'package:fread/presentation/widgets/article/fread_image.dart';
+import 'package:fread/presentation/widgets/common/fread_badge.dart';
+import 'package:fread/presentation/widgets/common/fread_controls.dart';
+import 'package:fread/presentation/widgets/feedback/fread_overlays.dart';
+import 'package:fread/presentation/widgets/feedback/fread_states.dart';
+import 'package:fread/routing/route_args.dart';
+import 'package:fread/routing/router.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+ArticleData _dataOf(ArticleState state) => state.when(
+  initial: () => const ArticleData(),
+  loading: (data) => data,
+  loaded: (data) => data,
+  offline: (data) => data,
+  failure: (_, data) => data,
+);
+
+@RoutePage()
+class ArticleScreen extends StatelessWidget {
+  const ArticleScreen({super.key, required this.args});
+
+  final ArticlePageArgs args;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider<ArticleCubit>(
+      create: (_) => getIt<ArticleCubit>(),
+      child: _ArticleView(args: args),
+    );
+  }
+}
+
+class _ArticleView extends StatefulWidget {
+  const _ArticleView({required this.args});
+
+  final ArticlePageArgs args;
+
+  @override
+  State<_ArticleView> createState() => _ArticleViewState();
+}
+
+class _ArticleViewState extends State<_ArticleView> {
+  final _scrollController = ScrollController();
+  final _progressNotifier = ValueNotifier<double>(0);
+  final Map<String, GlobalKey> _headingKeys = {};
+  bool _autoDownloaded = false;
+  bool _resumePromptShown = false;
+  bool _librarySynced = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ArticleCubit>().load(
+        target: widget.args.target,
+        card: widget.args.card,
+        offlineOnly: widget.args.offlineOnly,
+        mirrorId: widget.args.mirrorId,
+        source: widget.args.source,
+        resumeProgress: widget.args.resumeProgress,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
+    _progressNotifier.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.maxScrollExtent <= 0) return;
+    final fraction = (position.pixels / position.maxScrollExtent).clamp(
+      0.0,
+      1.0,
+    );
+    _progressNotifier.value = fraction;
+    context.read<ArticleCubit>().scheduleProgressSave(fraction);
+  }
+
+  void _offerResumeIfNeeded(double? resume) {
+    if (_resumePromptShown || resume == null) return;
+    if (resume < 0.05 || resume > 0.95) return;
+    _resumePromptShown = true;
+    final percent = (resume * 100).round();
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showFreadSnackBar(
+        context,
+        context.l10n.resumeFrom(percent),
+        duration: const Duration(seconds: 6),
+        actionLabel: context.l10n.resumeAction,
+        onAction: () {
+          if (!_scrollController.hasClients) return;
+          final targetOffset =
+              (_scrollController.position.maxScrollExtent * resume).clamp(
+                0.0,
+                _scrollController.position.maxScrollExtent,
+              );
+          if (reduceMotion) {
+            _scrollController.jumpTo(targetOffset);
+          } else {
+            _scrollController.animateTo(
+              targetOffset,
+              duration: AppDurations.normal,
+              curve: Curves.easeOut,
+            );
+          }
+        },
+      );
+    });
+  }
+
+  void _syncHeadingKeys(ArticleEntity article) {
+    for (final entry in article.tableOfContents) {
+      _headingKeys.putIfAbsent(entry.id, GlobalKey.new);
+    }
+  }
+
+  void _jumpToHeading(String id) {
+    final key = _headingKeys[id];
+    final targetContext = key?.currentContext;
+    if (targetContext == null) return;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    Scrollable.ensureVisible(
+      targetContext,
+      duration: reduceMotion ? Duration.zero : AppDurations.normal,
+      curve: Curves.easeOut,
+      alignment: 0.05,
+    );
+  }
+
+  void _openGallery(ArticleEntity article, String tappedUrl) {
+    if (article.images.isEmpty) return;
+    final images = article.images
+        .map(
+          (image) => GalleryImage(
+            url: image.fullUrl.isNotEmpty ? image.fullUrl : image.url,
+            localPath: image.localPath,
+            caption: image.caption.isNotEmpty ? image.caption : image.alt,
+          ),
+        )
+        .toList();
+    final key = _stripQuery(tappedUrl);
+    var index = article.images.indexWhere(
+      (image) =>
+          _stripQuery(image.url) == key ||
+          _stripQuery(image.fullUrl) == key ||
+          (image.localPath != null && image.localPath == tappedUrl),
+    );
+    if (index < 0) index = 0;
+    context.router.push(
+      ImageGalleryRoute(
+        args: ImageGalleryPageArgs(images: images, initialIndex: index),
+      ),
+    );
+  }
+
+  String _stripQuery(String url) {
+    final uri = Uri.tryParse(url);
+    if (uri == null) return url;
+    return uri.replace(query: '', fragment: '').toString();
+  }
+
+  Future<void> _showShareSheet(ArticleEntity article) async {
+    final l10n = context.l10n;
+    final originalUrl = article.url.isNotEmpty
+        ? article.url
+        : article.freediumUrl;
+    final mirrorUrl = article.freediumUrl;
+
+    await showFreadSheet<void>(
+      context,
+      title: l10n.share,
+      children: [
+        FreadSheetAction(
+          icon: TablerIcons.share3,
+          label: l10n.shareOriginal,
+          onTap: () {
+            Navigator.of(context).pop();
+            SharePlus.instance.share(
+              ShareParams(text: originalUrl, subject: article.title),
+            );
+          },
+        ),
+        if (mirrorUrl.isNotEmpty && mirrorUrl != originalUrl)
+          FreadSheetAction(
+            icon: TablerIcons.server,
+            label: l10n.shareMirror,
+            onTap: () {
+              Navigator.of(context).pop();
+              SharePlus.instance.share(
+                ShareParams(text: mirrorUrl, subject: article.title),
+              );
+            },
+          ),
+        FreadSheetAction(
+          icon: TablerIcons.copy,
+          label: l10n.copyLink,
+          onTap: () {
+            Navigator.of(context).pop();
+            _copyText(originalUrl, l10n.linkCopied);
+          },
+        ),
+        if (mirrorUrl.isNotEmpty && mirrorUrl != originalUrl)
+          FreadSheetAction(
+            icon: TablerIcons.copy,
+            label: l10n.copyMirrorLink,
+            onTap: () {
+              Navigator.of(context).pop();
+              _copyText(mirrorUrl, l10n.linkCopied);
+            },
+          ),
+      ],
+    );
+  }
+
+  Future<void> _showDownloadSheet(ArticleData data) async {
+    final l10n = context.l10n;
+    final cubit = context.read<ArticleCubit>();
+    var fullSize = false;
+    await showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.xl,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 32,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.borderStrong,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  data.hasOfflineCopy ? l10n.updateCopy : l10n.download,
+                  style: AppTypography.title,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.fullSizeImages, style: AppTypography.body),
+                  value: fullSize,
+                  onChanged: (value) => setSheetState(() => fullSize = value),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                FreadButton(
+                  label: data.hasOfflineCopy ? l10n.updateCopy : l10n.download,
+                  icon: TablerIcons.download,
+                  expand: true,
+                  onPressed: () {
+                    Navigator.of(sheetContext).pop();
+                    cubit.downloadOffline(fullSizeImages: fullSize);
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showExportSheet() async {
+    final l10n = context.l10n;
+    final cubit = context.read<ArticleCubit>();
+    var includeMetadata = false;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.xl,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 32,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.borderStrong,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(l10n.export, style: AppTypography.title),
+                const SizedBox(height: AppSpacing.xs),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.includeMetadata, style: AppTypography.body),
+                  value: includeMetadata,
+                  onChanged: (value) =>
+                      setSheetState(() => includeMetadata = value),
+                ),
+                const Divider(height: 1),
+                FreadSheetAction(
+                  icon: TablerIcons.markdown,
+                  label: l10n.copyMarkdown,
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    final text = cubit.exportMarkdown(
+                      includeImages: true,
+                      includeMetadata: includeMetadata,
+                    );
+                    if (text != null) _copyText(text, l10n.copied);
+                  },
+                ),
+                FreadSheetAction(
+                  icon: TablerIcons.fileText,
+                  label: l10n.copyMarkdownNoImages,
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    final text = cubit.exportMarkdown(
+                      includeImages: false,
+                      includeMetadata: includeMetadata,
+                    );
+                    if (text != null) _copyText(text, l10n.copied);
+                  },
+                ),
+                FreadSheetAction(
+                  icon: TablerIcons.alignLeft,
+                  label: l10n.copyPlainText,
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    final text = cubit.exportPlainText();
+                    if (text != null) _copyText(text, l10n.copied);
+                  },
+                ),
+                FreadSheetAction(
+                  icon: TablerIcons.code,
+                  label: l10n.copyHtml,
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    final text = cubit.exportHtml();
+                    if (text != null) _copyText(text, l10n.copied);
+                  },
+                ),
+                FreadSheetAction(
+                  icon: TablerIcons.share3,
+                  label: l10n.shareMarkdownFile,
+                  onTap: () async {
+                    Navigator.of(sheetContext).pop();
+                    final file = await cubit.writeExportFile(
+                      html: false,
+                      includeImages: true,
+                      includeMetadata: includeMetadata,
+                    );
+                    if (file != null) {
+                      await SharePlus.instance.share(
+                        ShareParams(files: [XFile(file.path)]),
+                      );
+                    }
+                  },
+                ),
+                FreadSheetAction(
+                  icon: TablerIcons.share3,
+                  label: l10n.shareHtmlFile,
+                  onTap: () async {
+                    Navigator.of(sheetContext).pop();
+                    final file = await cubit.writeExportFile(html: true);
+                    if (file != null) {
+                      await SharePlus.instance.share(
+                        ShareParams(files: [XFile(file.path)]),
+                      );
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _copyText(String text, String feedback) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    showFreadSnackBar(context, feedback);
+  }
+
+  Future<void> _copyDiagnostics(Failure? failure) async {
+    final mirrorState = context.read<MirrorCubit>().state;
+    final mirrorData = mirrorState.when(
+      initial: (d) => d,
+      loading: (d) => d,
+      ready: (d) => d,
+      failure: (_, d) => d,
+    );
+    final summary = [
+      'fread v${AppConfig.version}+${AppConfig.buildNumber}',
+      'preferred_mirror: ${mirrorData.preferredId ?? 'auto'}',
+      'error_code: ${failure?.code.name ?? 'none'}',
+      'status_code: ${failure?.statusCode ?? '-'}',
+    ].join('\n');
+    await _copyText(summary, context.l10n.diagnosticsCopied);
+  }
+
+  Future<void> _openExternal(String raw) async {
+    final uri = Uri.tryParse(raw);
+    if (uri == null) return;
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  void _showMore(ArticleData data, bool isOffline) {
+    final l10n = context.l10n;
+    final article = data.article;
+    if (article == null) return;
+    final cubit = context.read<ArticleCubit>();
+    showFreadSheet<void>(
+      context,
+      title: l10n.articleActions,
+      children: [
+        FreadSheetAction(
+          icon: TablerIcons.download,
+          label: data.hasOfflineCopy ? l10n.updateCopy : l10n.download,
+          enabled: !isOffline && !data.isDownloading,
+          disabledTooltip: isOffline ? l10n.offlineActionUnavailable : null,
+          onTap: () {
+            Navigator.of(context).pop();
+            _showDownloadSheet(data);
+          },
+        ),
+        if (data.hasOfflineCopy)
+          FreadSheetAction(
+            icon: TablerIcons.trash,
+            label: l10n.removeOffline,
+            destructive: true,
+            onTap: () {
+              Navigator.of(context).pop();
+              cubit.deleteOfflineCopy();
+            },
+          ),
+        FreadSheetAction(
+          icon: TablerIcons.share3,
+          label: l10n.share,
+          onTap: () {
+            Navigator.of(context).pop();
+            _showShareSheet(article);
+          },
+        ),
+        FreadSheetAction(
+          icon: TablerIcons.fileExport,
+          label: l10n.export,
+          onTap: () {
+            Navigator.of(context).pop();
+            _showExportSheet();
+          },
+        ),
+        FreadSheetAction(
+          icon: TablerIcons.externalLink,
+          label: l10n.openOriginal,
+          enabled: !isOffline,
+          disabledTooltip: isOffline ? l10n.offlineActionUnavailable : null,
+          onTap: () {
+            Navigator.of(context).pop();
+            _openExternal(
+              article.url.isNotEmpty ? article.url : article.freediumUrl,
+            );
+          },
+        ),
+        if (article.freediumUrl.isNotEmpty)
+          FreadSheetAction(
+            icon: TablerIcons.world,
+            label: l10n.openInMirror,
+            enabled: !isOffline,
+            disabledTooltip: isOffline ? l10n.offlineActionUnavailable : null,
+            onTap: () {
+              Navigator.of(context).pop();
+              _openExternal(article.freediumUrl);
+            },
+          ),
+        if (data.canTryAnotherMirror && !isOffline)
+          FreadSheetAction(
+            icon: TablerIcons.server,
+            label: l10n.tryAnotherMirror,
+            onTap: () {
+              Navigator.of(context).pop();
+              cubit.tryAnotherMirror();
+            },
+          ),
+        FreadSheetAction(
+          icon: TablerIcons.palette,
+          label: l10n.appearance,
+          onTap: () {
+            Navigator.of(context).pop();
+            context.router.push(const ReaderAppearanceRoute());
+          },
+        ),
+      ],
+    );
+  }
+
+  void _showToc(ArticleEntity article) {
+    showFreadSheet<void>(
+      context,
+      title: context.l10n.tableOfContents,
+      children: [
+        for (final entry in article.tableOfContents)
+          InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            onTap: () {
+              Navigator.of(context).pop();
+              _jumpToHeading(entry.id);
+            },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: (entry.level - 2).clamp(0, 3) * 12.0,
+                  top: 8,
+                  bottom: 8,
+                ),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    entry.label,
+                    style: AppTypography.body.copyWith(
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final readerState = context.watch<ReaderSettingsCubit>().state;
+    final prefs = readerState.when(
+      initial: (prefs) => prefs,
+      ready: (prefs) => prefs,
+      failure: (_, prefs) => prefs,
+    );
+    final palette = ReaderPalette.resolve(
+      prefs.themeMode,
+      MediaQuery.platformBrightnessOf(context),
+    );
+
+    return BlocConsumer<ArticleCubit, ArticleState>(
+      listenWhen: (previous, current) => previous != current,
+      listener: (context, articleState) {
+        final data = _dataOf(articleState);
+        final isLoaded = articleState.maybeWhen(
+          loaded: (_) => true,
+          offline: (_) => true,
+          orElse: () => false,
+        );
+        articleState.maybeWhen(
+          failure: (failure, _) =>
+              showFreadSnackBar(context, context.failureMessage(failure)),
+          orElse: () {},
+        );
+        final actionError = data.errorMessage;
+        if (actionError != null) {
+          showFreadSnackBar(context, actionError);
+          context.read<ArticleCubit>().dismissError();
+        }
+        if (isLoaded) {
+          if (data.article != null) _syncHeadingKeys(data.article!);
+          _offerResumeIfNeeded(data.resumeProgress);
+          if (widget.args.autoDownload &&
+              !_autoDownloaded &&
+              !data.hasOfflineCopy &&
+              !data.isDownloading) {
+            _autoDownloaded = true;
+            context.read<ArticleCubit>().downloadOffline();
+          }
+        }
+        final hasCompleteCopy =
+            data.hasOfflineCopy &&
+            data.downloadProgress >= 1 &&
+            !data.isDownloading;
+        if (hasCompleteCopy && !_librarySynced) {
+          _librarySynced = true;
+          context.read<LibraryCubit>().load();
+        } else if (!hasCompleteCopy) {
+          _librarySynced = false;
+        }
+      },
+      builder: (context, articleState) {
+        final data = _dataOf(articleState);
+        final failure = articleState.maybeWhen(
+          failure: (failure, _) => failure,
+          orElse: () => null,
+        );
+        final isLoading = articleState.maybeWhen(
+          initial: () => true,
+          loading: (_) => true,
+          orElse: () => false,
+        );
+        final isOffline = articleState.maybeWhen(
+          offline: (_) => true,
+          orElse: () => false,
+        );
+        return Scaffold(
+          appBar: _appBar(context, data, isLoading, isOffline, prefs),
+          body: _body(
+            context,
+            data,
+            failure,
+            isOffline,
+            isLoading,
+            palette,
+            prefs,
+          ),
+          bottomNavigationBar: data.isDownloading
+              ? _DownloadBar(
+                  progress: data.downloadProgress,
+                  onCancel: () => context.read<ArticleCubit>().cancelDownload(),
+                )
+              : null,
+        );
+      },
+    );
+  }
+
+  PreferredSizeWidget _appBar(
+    BuildContext context,
+    ArticleData data,
+    bool isLoading,
+    bool isOffline,
+    ReaderPreferencesEntity prefs,
+  ) {
+    final article = data.article;
+    final l10n = context.l10n;
+    return AppBar(
+      backgroundColor: AppColors.background,
+      leading: IconButton(
+        tooltip: l10n.back,
+        onPressed: () => context.router.maybePop(),
+        icon: const Icon(TablerIcons.arrowLeft),
+      ),
+      actions: [
+        if (article != null && article.hasToc)
+          IconButton(
+            tooltip: l10n.tableOfContents,
+            onPressed: () => _showToc(article),
+            icon: const Icon(TablerIcons.list),
+          ),
+        if (article != null)
+          IconButton(
+            tooltip: data.isFavorite ? l10n.unfavorite : l10n.favorite,
+            onPressed: () => context.read<ArticleCubit>().toggleFavorite(),
+            icon: Icon(
+              data.isFavorite ? TablerIcons.heartFilled : TablerIcons.heart,
+              color: data.isFavorite ? AppColors.primary : null,
+            ),
+          ),
+        if (article != null)
+          IconButton(
+            tooltip: l10n.more,
+            onPressed: () => _showMore(data, isOffline),
+            icon: const Icon(TablerIcons.dots),
+          ),
+      ],
+      bottom: article != null && !isLoading && prefs.showProgress
+          ? PreferredSize(
+              preferredSize: const Size.fromHeight(2),
+              child: ValueListenableBuilder<double>(
+                valueListenable: _progressNotifier,
+                builder: (_, progress, _) => LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 2,
+                  backgroundColor: AppColors.border,
+                ),
+              ),
+            )
+          : null,
+    );
+  }
+
+  Widget _body(
+    BuildContext context,
+    ArticleData data,
+    Failure? failure,
+    bool isOffline,
+    bool isLoading,
+    ReaderPalette palette,
+    ReaderPreferencesEntity prefs,
+  ) {
+    final l10n = context.l10n;
+    final article = data.article;
+    if (article == null) {
+      if (!isLoading) {
+        final isRateLimited =
+            failure?.code == ErrorCode.rateLimited &&
+            data.rateLimitSecondsRemaining > 0;
+        final isParseError = failure?.code == ErrorCode.parseFailed;
+        final webUrl = data.webFallbackUrl;
+        return FreadErrorState(
+          message: failure == null
+              ? l10n.errorUnknown
+              : context.failureMessage(failure),
+          retryLabel: isRateLimited
+              ? l10n.rateLimitWait(data.rateLimitSecondsRemaining)
+              : l10n.retry,
+          retryDisabled: isRateLimited,
+          onRetry: () => context.read<ArticleCubit>().load(
+            target: widget.args.target,
+            card: widget.args.card,
+            offlineOnly: widget.args.offlineOnly,
+            source: widget.args.source,
+            refresh: true,
+          ),
+          secondaryLabel: data.canTryAnotherMirror
+              ? l10n.tryAnotherMirror
+              : (webUrl != null ? l10n.openInWebView : null),
+          onSecondary: data.canTryAnotherMirror
+              ? () => context.read<ArticleCubit>().tryAnotherMirror()
+              : (webUrl != null
+                    ? () => context.router.push(
+                        WebFallbackRoute(
+                          args: WebFallbackPageArgs(
+                            url: webUrl,
+                            title: widget.args.card?.title,
+                          ),
+                        ),
+                      )
+                    : null),
+          tertiaryLabel: isParseError
+              ? l10n.diagnostics
+              : (data.canTryAnotherMirror && webUrl != null
+                    ? l10n.openInWebView
+                    : null),
+          onTertiary: isParseError
+              ? () => _copyDiagnostics(failure)
+              : (data.canTryAnotherMirror && webUrl != null
+                    ? () => context.router.push(
+                        WebFallbackRoute(
+                          args: WebFallbackPageArgs(
+                            url: webUrl,
+                            title: widget.args.card?.title,
+                          ),
+                        ),
+                      )
+                    : null),
+        );
+      }
+      // Instant header preview from card snapshot while body is loading (`SCREEN_INVENTORY §4.8`).
+      final previewCard = data.card ?? widget.args.card;
+      if (previewCard != null) {
+        return ListView(
+          padding: const EdgeInsets.all(AppConfig.readerHorizontalPadding),
+          children: [
+            Text(previewCard.title, style: AppTypography.display),
+            if (previewCard.creator.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(previewCard.creator, style: AppTypography.monoSmall),
+            ],
+            const SizedBox(height: AppSpacing.lg),
+            const FreadSkeleton(height: 16),
+            const SizedBox(height: AppSpacing.sm),
+            const FreadSkeleton(height: 16),
+            const SizedBox(height: AppSpacing.sm),
+            const FreadSkeleton(width: 240, height: 16),
+          ],
+        );
+      }
+      return const FreadLoadingState(count: 3);
+    }
+
+    final fontFamily = prefs.fontFamily.assetFamily;
+    final fontSize = prefs.fontSize;
+    final lineHeight = prefs.lineHeight;
+    final textAlign = prefs.textAlign == ReaderTextAlign.justify
+        ? TextAlign.justify
+        : TextAlign.start;
+
+    final localImagePaths = <String, String>{};
+    String? localCoverPath;
+    for (final img in article.images) {
+      final local = img.localPath;
+      if (local != null && local.isNotEmpty) {
+        localImagePaths[img.url] = local;
+        if (img.fullUrl.isNotEmpty) localImagePaths[img.fullUrl] = local;
+        if (article.imageUrl != null &&
+            (img.url == article.imageUrl || img.fullUrl == article.imageUrl)) {
+          localCoverPath = local;
+        }
+      }
+    }
+
+    final authorText = article.authors.isEmpty
+        ? l10n.unknownAuthor
+        : article.authors.join(', ');
+
+    final content = Container(
+      color: palette.background,
+      child: ListView(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(
+          AppConfig.readerHorizontalPadding,
+          AppSpacing.lg,
+          AppConfig.readerHorizontalPadding,
+          AppSpacing.xxxl,
+        ),
+        children: [
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppConfig.readerMaxWidth,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (isOffline || data.hasOfflineCopy)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      child: FreadBadge(
+                        label: l10n.offlineCopy,
+                        tone: FreadBadgeTone.success,
+                        icon: TablerIcons.download,
+                      ),
+                    ),
+                  if (article.imageUrl?.isNotEmpty ?? false) ...[
+                    FreadImage(
+                      url: localCoverPath == null ? article.imageUrl : null,
+                      localPath: localCoverPath,
+                      height: 220,
+                      borderRadius: AppRadius.sm,
+                      semanticLabel: article.title,
+                    ),
+                    const SizedBox(height: AppSpacing.lg),
+                  ],
+                  Text(
+                    article.title,
+                    style: AppTypography.display.copyWith(
+                      color: palette.textPrimary,
+                      fontSize: 30,
+                      height: 1.18,
+                    ),
+                  ),
+                  if (article.subtitle.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      article.subtitle,
+                      style: AppTypography.subtitle.copyWith(
+                        color: palette.textSecondary,
+                        fontSize: 15,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.md),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        authorText,
+                        style: AppTypography.monoSmall.copyWith(
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                      if (article.publishedAt != null)
+                        Text(
+                          '· ${DateUtilsFread.formatDate(article.publishedAt, locale: l10n.localeName)}',
+                          style: AppTypography.monoSmall.copyWith(
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                      if (article.readingTime.isNotEmpty)
+                        Text(
+                          '· ${article.readingTime}',
+                          style: AppTypography.monoSmall.copyWith(
+                            color: palette.textSecondary,
+                          ),
+                        ),
+                      if (article.isFree)
+                        FreadBadge(
+                          label: l10n.free,
+                          tone: FreadBadgeTone.primary,
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      Tooltip(
+                        message: isOffline ? l10n.offlineActionUnavailable : '',
+                        child: FreadButton(
+                          label: data.hasUpdateAvailable || data.hasOfflineCopy
+                              ? l10n.updateCopy
+                              : l10n.download,
+                          onPressed: isOffline || data.isDownloading
+                              ? null
+                              : () => _showDownloadSheet(data),
+                          icon: TablerIcons.download,
+                          variant: FreadButtonVariant.secondary,
+                        ),
+                      ),
+                      FreadButton(
+                        label: l10n.share,
+                        onPressed: () => _showShareSheet(article),
+                        icon: TablerIcons.share3,
+                        variant: FreadButtonVariant.text,
+                      ),
+                      Tooltip(
+                        message: isOffline ? l10n.offlineActionUnavailable : '',
+                        child: FreadButton(
+                          label: l10n.openOriginal,
+                          onPressed: isOffline
+                              ? null
+                              : () => _openExternal(
+                                  article.url.isNotEmpty
+                                      ? article.url
+                                      : article.freediumUrl,
+                                ),
+                          icon: TablerIcons.externalLink,
+                          variant: FreadButtonVariant.text,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Divider(color: palette.divider),
+                  const SizedBox(height: AppSpacing.md),
+                  FreadHtmlBody(
+                    html: article.html.isNotEmpty
+                        ? article.html
+                        : article.markdown,
+                    palette: palette,
+                    fontFamily: fontFamily,
+                    fontSize: fontSize,
+                    lineHeight: lineHeight,
+                    textAlign: textAlign,
+                    baseUrl: Uri.tryParse(article.freediumUrl)?.origin,
+                    localImagePaths: localImagePaths,
+                    headingKeys: _headingKeys,
+                    onTapUrl: (url) {
+                      final uri = Uri.tryParse(url);
+                      if (uri != null && uri.host.contains('medium.com')) {
+                        context.router.push(
+                          ArticleRoute(args: ArticlePageArgs(target: url)),
+                        );
+                      } else if (uri != null) {
+                        launchUrl(uri, mode: LaunchMode.externalApplication);
+                      }
+                    },
+                    onImageTap: (url) => _openGallery(article, url),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Divider(color: palette.divider),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    '${l10n.source}: ${article.mirrorId}'
+                    '${article.cacheStatus.isNotEmpty ? ' · ${article.cacheStatus.toUpperCase()}' : ''}',
+                    style: AppTypography.monoSmall.copyWith(
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                  if (article.url.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    InkWell(
+                      onTap: isOffline ? null : () => _openExternal(article.url),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 44),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            article.url,
+                            style: AppTypography.monoSmall.copyWith(
+                              color: palette.link,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    // `DESIGN_SYSTEM.md §11`: Reader font follows the slider, not system
+    // textScaler, except in System mode.
+    final scaled = prefs.themeMode == ReaderThemeMode.system
+        ? content
+        : MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.noScaling,
+            ),
+            child: content,
+          );
+
+    if (isOffline) return scaled;
+    return RefreshIndicator(
+      onRefresh: () => context.read<ArticleCubit>().load(
+        target: widget.args.target,
+        card: data.card,
+        source: widget.args.source,
+        refresh: true,
+      ),
+      child: scaled,
+    );
+  }
+}
+
+class _DownloadBar extends StatelessWidget {
+  const _DownloadBar({required this.progress, required this.onCancel});
+
+  final double progress;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Container(
+        color: AppColors.surface,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.xs,
+          AppSpacing.sm,
+          AppSpacing.xs,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                child: LinearProgressIndicator(value: progress, minHeight: 4),
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Text(
+              '${(progress * 100).round()}%',
+              style: AppTypography.monoSmall,
+            ),
+            IconButton(
+              tooltip: context.l10n.cancel,
+              onPressed: onCancel,
+              icon: const Icon(TablerIcons.x, size: 16),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

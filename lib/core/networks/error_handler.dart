@@ -1,51 +1,27 @@
+import 'dart:io';
+
+import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:fread/core/networks/exceptions.dart';
+import 'package:fread/core/networks/result_handler.dart';
 import 'package:fread/core/parsing/devalue_parser.dart';
 
-enum ErrorCode {
-  networkError,
-  networkTimeout,
-  rateLimited,
-  mirrorUnavailable,
-  articleNotFound,
-  parseFailed,
-  invalidUrl,
-  offlineMissing,
-  storageFull,
-  cacheMiss,
-  cancelled,
-  shareUnsupported,
-  unknown,
+export 'package:fread/core/networks/failure.dart';
+
+FutureResult<T> guard<T>(Future<T> Function() run) async {
+  try {
+    return Right(await run());
+  } catch (error) {
+    return Left(ErrorHandler.fromException(error));
+  }
 }
 
-class Failure {
-  const Failure({
-    required this.code,
-    required this.message,
-    this._displayMessage,
-    this.requestId,
-    this.statusCode,
-  });
-
-  final ErrorCode code;
-
-  /// Technical message for logs.
-  final String message;
-
-  final String? _displayMessage;
-
-  final String? requestId;
-  final int? statusCode;
-
-  String get displayMessage => _displayMessage ?? message;
-
-  bool get isRetryable =>
-      code == ErrorCode.networkError ||
-      code == ErrorCode.networkTimeout ||
-      code == ErrorCode.mirrorUnavailable;
-
-  @override
-  String toString() => 'Failure(${code.name}, $message)';
+Result<T> guardSync<T>(T Function() run) {
+  try {
+    return Right(run());
+  } catch (error) {
+    return Left(ErrorHandler.fromException(error));
+  }
 }
 
 abstract final class ErrorHandler {
@@ -57,6 +33,7 @@ abstract final class ErrorHandler {
         code: ErrorCode.rateLimited,
         message: error.message,
         displayMessage: 'The mirror is limiting requests.',
+        statusCode: 429,
       );
     }
     if (error is AccessDeniedException) {
@@ -83,11 +60,22 @@ abstract final class ErrorHandler {
         statusCode: error.status,
       );
     }
-    if (error is ParseException || error is DevalueException) {
+    if (error is DevalueException) {
       return Failure(
         code: ErrorCode.parseFailed,
         message: error.toString(),
-        displayMessage: 'The page could not be read.',
+        displayMessage: "The mirror's data format changed.",
+      );
+    }
+    if (error is ParseException) {
+      final isStructure = error.message.toLowerCase().contains('structure') ||
+          error.message.toLowerCase().contains('payload');
+      return Failure(
+        code: ErrorCode.parseFailed,
+        message: error.toString(),
+        displayMessage: isStructure
+            ? 'The page structure changed.'
+            : 'The page could not be read.',
       );
     }
     if (error is InvalidTargetException) {
@@ -104,10 +92,10 @@ abstract final class ErrorHandler {
         displayMessage: 'Offline copy not found.',
       );
     }
-    if (error is StorageException) {
+    if (error is StorageException || error is FileSystemException) {
       return Failure(
         code: ErrorCode.storageFull,
-        message: error.message,
+        message: error.toString(),
         displayMessage: 'Storage is full.',
       );
     }

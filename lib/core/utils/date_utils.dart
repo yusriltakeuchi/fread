@@ -41,8 +41,16 @@ abstract final class DateUtilsFread {
     return DateTime.tryParse(value)?.toUtc();
   }
 
-  static String readingMinutesLabel(int minutes) =>
-      minutes > 0 ? '$minutes min' : '—';
+  static String readingMinutesLabel(int minutes, {String locale = 'en'}) {
+    if (minutes <= 0) return '—';
+    final indonesian = locale.toLowerCase().startsWith('id');
+    return indonesian ? '$minutes mnt' : '$minutes min';
+  }
 
-  static String daysLabel(int days) => '$days ${days == 1 ? 'day' : 'days'}';
+  static String daysLabel(int days, {String locale = 'en'}) {
+    final indonesian = locale.toLowerCase().startsWith('id');
+    if (days <= 0) return indonesian ? 'Semua' : 'All';
+    if (indonesian) return '$days hari';
+    return '$days ${days == 1 ? 'day' : 'days'}';
+  }
 }

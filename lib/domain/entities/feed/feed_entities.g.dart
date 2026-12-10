@@ -35,25 +35,36 @@ Map<String, dynamic> _$FeedSnapshotEntityToJson(_FeedSnapshotEntity instance) =>
       'backend_error': ?instance.backendError,
     };
 
-_FeedViewEntity _$FeedViewEntityFromJson(Map<String, dynamic> json) =>
-    _FeedViewEntity(
-      filter: $enumDecode(_$FeedFilterEnumMap, json['filter']),
-      cards:
-          (json['cards'] as List<dynamic>?)
-              ?.map(
-                (e) => ArticleCardEntity.fromJson(e as Map<String, dynamic>),
-              )
-              .toList() ??
-          const <ArticleCardEntity>[],
-      page: (json['page'] as num?)?.toInt() ?? 1,
-      perPage: (json['per_page'] as num?)?.toInt() ?? 20,
-      hasNext: json['has_next'] as bool? ?? false,
-      unlockedCount: (json['unlocked_count'] as num?)?.toInt(),
-      fetchedAt: json['fetched_at'] == null
-          ? null
-          : DateTime.parse(json['fetched_at'] as String),
-      isStale: json['is_stale'] as bool? ?? false,
-    );
+_FeedViewEntity _$FeedViewEntityFromJson(
+  Map<String, dynamic> json,
+) => _FeedViewEntity(
+  filter: $enumDecode(
+    _$FeedFilterEnumMap,
+    json['filter'],
+    unknownValue: FeedFilter.latest,
+  ),
+  cards:
+      (json['cards'] as List<dynamic>?)
+          ?.map((e) => ArticleCardEntity.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <ArticleCardEntity>[],
+  page: (json['page'] as num?)?.toInt() ?? 1,
+  perPage: (json['per_page'] as num?)?.toInt() ?? 20,
+  hasNext: json['has_next'] as bool? ?? false,
+  unlockedCount: (json['unlocked_count'] as num?)?.toInt(),
+  fetchedAt: json['fetched_at'] == null
+      ? null
+      : DateTime.parse(json['fetched_at'] as String),
+  isStale: json['is_stale'] as bool? ?? false,
+  isEmpty: json['is_empty'] as bool? ?? false,
+  backendError: json['backend_error'] as String?,
+  filterCounts:
+      (json['filter_counts'] as Map<String, dynamic>?)?.map(
+        (k, e) =>
+            MapEntry($enumDecode(_$FeedFilterEnumMap, k), (e as num).toInt()),
+      ) ??
+      const <FeedFilter, int>{},
+);
 
 Map<String, dynamic> _$FeedViewEntityToJson(_FeedViewEntity instance) =>
     <String, dynamic>{
@@ -65,6 +76,11 @@ Map<String, dynamic> _$FeedViewEntityToJson(_FeedViewEntity instance) =>
       'unlocked_count': ?instance.unlockedCount,
       'fetched_at': ?instance.fetchedAt?.toIso8601String(),
       'is_stale': instance.isStale,
+      'is_empty': instance.isEmpty,
+      'backend_error': ?instance.backendError,
+      'filter_counts': instance.filterCounts.map(
+        (k, e) => MapEntry(_$FeedFilterEnumMap[k]!, e),
+      ),
     };
 
 const _$FeedFilterEnumMap = {

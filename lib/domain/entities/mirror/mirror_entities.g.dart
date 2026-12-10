@@ -18,7 +18,11 @@ _MirrorSourceEntity _$MirrorSourceEntityFromJson(Map<String, dynamic> json) =>
               .toList() ??
           const <String>[],
       kind:
-          $enumDecodeNullable(_$MirrorKindEnumMap, json['kind']) ??
+          $enumDecodeNullable(
+            _$MirrorKindEnumMap,
+            json['kind'],
+            unknownValue: MirrorKind.native,
+          ) ??
           MirrorKind.native,
       order: (json['order'] as num?)?.toInt() ?? 0,
     );
@@ -43,7 +47,11 @@ _MirrorHealthEntity _$MirrorHealthEntityFromJson(Map<String, dynamic> json) =>
     _MirrorHealthEntity(
       mirrorId: json['mirror_id'] as String,
       status:
-          $enumDecodeNullable(_$MirrorStatusEnumMap, json['status']) ??
+          $enumDecodeNullable(
+            _$MirrorStatusEnumMap,
+            json['status'],
+            unknownValue: MirrorStatus.unknown,
+          ) ??
           MirrorStatus.unknown,
       consecutiveFailures: (json['consecutive_failures'] as num?)?.toInt() ?? 0,
       lastSuccessAt: json['last_success_at'] == null
@@ -53,6 +61,11 @@ _MirrorHealthEntity _$MirrorHealthEntityFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['last_failure_at'] as String),
       latencyMs: (json['latency_ms'] as num?)?.toInt(),
+      lastErrorCode: $enumDecodeNullable(
+        _$ErrorCodeEnumMap,
+        json['last_error_code'],
+        unknownValue: ErrorCode.unknown,
+      ),
       lastErrorMessage: json['last_error_message'] as String?,
     );
 
@@ -64,6 +77,7 @@ Map<String, dynamic> _$MirrorHealthEntityToJson(_MirrorHealthEntity instance) =>
       'last_success_at': ?instance.lastSuccessAt?.toIso8601String(),
       'last_failure_at': ?instance.lastFailureAt?.toIso8601String(),
       'latency_ms': ?instance.latencyMs,
+      'last_error_code': ?_$ErrorCodeEnumMap[instance.lastErrorCode],
       'last_error_message': ?instance.lastErrorMessage,
     };
 
@@ -72,4 +86,20 @@ const _$MirrorStatusEnumMap = {
   MirrorStatus.degraded: 'degraded',
   MirrorStatus.down: 'down',
   MirrorStatus.unknown: 'unknown',
+};
+
+const _$ErrorCodeEnumMap = {
+  ErrorCode.networkError: 'networkError',
+  ErrorCode.networkTimeout: 'networkTimeout',
+  ErrorCode.rateLimited: 'rateLimited',
+  ErrorCode.mirrorUnavailable: 'mirrorUnavailable',
+  ErrorCode.articleNotFound: 'articleNotFound',
+  ErrorCode.parseFailed: 'parseFailed',
+  ErrorCode.invalidUrl: 'invalidUrl',
+  ErrorCode.offlineMissing: 'offlineMissing',
+  ErrorCode.storageFull: 'storageFull',
+  ErrorCode.cacheMiss: 'cacheMiss',
+  ErrorCode.cancelled: 'cancelled',
+  ErrorCode.shareUnsupported: 'shareUnsupported',
+  ErrorCode.unknown: 'unknown',
 };

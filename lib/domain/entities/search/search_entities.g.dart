@@ -11,7 +11,11 @@ _SearchCriteriaEntity _$SearchCriteriaEntityFromJson(
 ) => _SearchCriteriaEntity(
   query: json['query'] as String? ?? '',
   mode:
-      $enumDecodeNullable(_$SearchModeEnumMap, json['mode']) ??
+      $enumDecodeNullable(
+        _$SearchModeEnumMap,
+        json['mode'],
+        unknownValue: SearchMode.quick,
+      ) ??
       SearchMode.quick,
   since: json['since'] == null ? null : DateTime.parse(json['since'] as String),
   until: json['until'] == null ? null : DateTime.parse(json['until'] as String),
@@ -90,7 +94,11 @@ _SearchResultEntity _$SearchResultEntityFromJson(Map<String, dynamic> json) =>
       card: ArticleCardEntity.fromJson(json['card'] as Map<String, dynamic>),
       score: (json['score'] as num?)?.toInt() ?? 0,
       matchKind:
-          $enumDecodeNullable(_$SearchMatchKindEnumMap, json['match_kind']) ??
+          $enumDecodeNullable(
+            _$SearchMatchKindEnumMap,
+            json['match_kind'],
+            unknownValue: SearchMatchKind.title,
+          ) ??
           SearchMatchKind.title,
       snippet: json['snippet'] as String? ?? '',
       verified: json['verified'] as bool? ?? false,

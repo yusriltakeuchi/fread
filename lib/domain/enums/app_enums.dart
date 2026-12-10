@@ -75,3 +75,5 @@ enum MirrorKind { native, web }
 enum LibraryTab { favorites, offline, history }
 
 enum SortOrder { recentlySaved, recentlyPublished, titleAsc, readingTimeDesc }
+
+enum HistoryFilter { all, week, month }

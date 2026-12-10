@@ -9,16 +9,22 @@ abstract class ReaderPreferencesEntity with _$ReaderPreferencesEntity {
   const ReaderPreferencesEntity._();
 
   const factory ReaderPreferencesEntity({
-    @Default(ReaderThemeMode.system) ReaderThemeMode themeMode,
-    @Default(ReaderFontFamily.sans) ReaderFontFamily fontFamily,
+    @JsonKey(unknownEnumValue: ReaderThemeMode.system)
+    @Default(ReaderThemeMode.system)
+    ReaderThemeMode themeMode,
+    @JsonKey(unknownEnumValue: ReaderFontFamily.sans)
+    @Default(ReaderFontFamily.sans)
+    ReaderFontFamily fontFamily,
     @Default(17.0) double fontSize,
     @Default(1.6) double lineHeight,
-    @Default(ReaderTextAlign.start) ReaderTextAlign textAlign,
+    @JsonKey(unknownEnumValue: ReaderTextAlign.start)
+    @Default(ReaderTextAlign.start)
+    ReaderTextAlign textAlign,
     @Default(true) bool showProgress,
   }) = _ReaderPreferencesEntity;
 
   factory ReaderPreferencesEntity.fromJson(Map<String, dynamic> json) =>
-      _$ReaderPreferencesEntityFromJson(json);
+      sanitize(_$ReaderPreferencesEntityFromJson(json));
 
   static const double minFontSize = 12;
   static const double maxFontSize = 28;
@@ -43,7 +49,7 @@ abstract class ReaderPreferencesEntity with _$ReaderPreferencesEntity {
 @freezed
 abstract class AppSettingsEntity with _$AppSettingsEntity {
   const factory AppSettingsEntity({
-    @Default('id') String localeCode,
+    @Default('system') String localeCode,
     String? preferredMirrorId,
     @Default(true) bool autoFallback,
     @Default(false) bool onboardingDone,

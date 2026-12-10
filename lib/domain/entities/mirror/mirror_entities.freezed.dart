@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MirrorSourceEntity {
 
- String get id; String get name; String get displayUrl; String get urlTemplate; List<String> get aliases; MirrorKind get kind; int get order;
+ String get id; String get name; String get displayUrl; String get urlTemplate; List<String> get aliases;@JsonKey(unknownEnumValue: MirrorKind.native) MirrorKind get kind; int get order;
 /// Create a copy of MirrorSourceEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $MirrorSourceEntityCopyWith<$Res>  {
   factory $MirrorSourceEntityCopyWith(MirrorSourceEntity value, $Res Function(MirrorSourceEntity) _then) = _$MirrorSourceEntityCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String displayUrl, String urlTemplate, List<String> aliases, MirrorKind kind, int order
+ String id, String name, String displayUrl, String urlTemplate, List<String> aliases,@JsonKey(unknownEnumValue: MirrorKind.native) MirrorKind kind, int order
 });
 
 
@@ -159,7 +159,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String displayUrl,  String urlTemplate,  List<String> aliases,  MirrorKind kind,  int order)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String displayUrl,  String urlTemplate,  List<String> aliases, @JsonKey(unknownEnumValue: MirrorKind.native)  MirrorKind kind,  int order)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MirrorSourceEntity() when $default != null:
 return $default(_that.id,_that.name,_that.displayUrl,_that.urlTemplate,_that.aliases,_that.kind,_that.order);case _:
@@ -180,7 +180,7 @@ return $default(_that.id,_that.name,_that.displayUrl,_that.urlTemplate,_that.ali
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String displayUrl,  String urlTemplate,  List<String> aliases,  MirrorKind kind,  int order)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String displayUrl,  String urlTemplate,  List<String> aliases, @JsonKey(unknownEnumValue: MirrorKind.native)  MirrorKind kind,  int order)  $default,) {final _that = this;
 switch (_that) {
 case _MirrorSourceEntity():
 return $default(_that.id,_that.name,_that.displayUrl,_that.urlTemplate,_that.aliases,_that.kind,_that.order);case _:
@@ -200,7 +200,7 @@ return $default(_that.id,_that.name,_that.displayUrl,_that.urlTemplate,_that.ali
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String displayUrl,  String urlTemplate,  List<String> aliases,  MirrorKind kind,  int order)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String displayUrl,  String urlTemplate,  List<String> aliases, @JsonKey(unknownEnumValue: MirrorKind.native)  MirrorKind kind,  int order)?  $default,) {final _that = this;
 switch (_that) {
 case _MirrorSourceEntity() when $default != null:
 return $default(_that.id,_that.name,_that.displayUrl,_that.urlTemplate,_that.aliases,_that.kind,_that.order);case _:
@@ -215,7 +215,7 @@ return $default(_that.id,_that.name,_that.displayUrl,_that.urlTemplate,_that.ali
 @JsonSerializable()
 
 class _MirrorSourceEntity implements MirrorSourceEntity {
-  const _MirrorSourceEntity({required this.id, required this.name, required this.displayUrl, required this.urlTemplate, final  List<String> aliases = const <String>[], this.kind = MirrorKind.native, this.order = 0}): _aliases = aliases;
+  const _MirrorSourceEntity({required this.id, required this.name, required this.displayUrl, required this.urlTemplate, final  List<String> aliases = const <String>[], @JsonKey(unknownEnumValue: MirrorKind.native) this.kind = MirrorKind.native, this.order = 0}): _aliases = aliases;
   factory _MirrorSourceEntity.fromJson(Map<String, dynamic> json) => _$MirrorSourceEntityFromJson(json);
 
 @override final  String id;
@@ -229,7 +229,7 @@ class _MirrorSourceEntity implements MirrorSourceEntity {
   return EqualUnmodifiableListView(_aliases);
 }
 
-@override@JsonKey() final  MirrorKind kind;
+@override@JsonKey(unknownEnumValue: MirrorKind.native) final  MirrorKind kind;
 @override@JsonKey() final  int order;
 
 /// Create a copy of MirrorSourceEntity
@@ -265,7 +265,7 @@ abstract mixin class _$MirrorSourceEntityCopyWith<$Res> implements $MirrorSource
   factory _$MirrorSourceEntityCopyWith(_MirrorSourceEntity value, $Res Function(_MirrorSourceEntity) _then) = __$MirrorSourceEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String displayUrl, String urlTemplate, List<String> aliases, MirrorKind kind, int order
+ String id, String name, String displayUrl, String urlTemplate, List<String> aliases,@JsonKey(unknownEnumValue: MirrorKind.native) MirrorKind kind, int order
 });
 
 
@@ -302,7 +302,7 @@ as int,
 /// @nodoc
 mixin _$MirrorHealthEntity {
 
- String get mirrorId; MirrorStatus get status; int get consecutiveFailures; DateTime? get lastSuccessAt; DateTime? get lastFailureAt; int? get latencyMs; String? get lastErrorMessage;
+ String get mirrorId;@JsonKey(unknownEnumValue: MirrorStatus.unknown) MirrorStatus get status; int get consecutiveFailures; DateTime? get lastSuccessAt; DateTime? get lastFailureAt; int? get latencyMs;@JsonKey(unknownEnumValue: ErrorCode.unknown) ErrorCode? get lastErrorCode; String? get lastErrorMessage;
 /// Create a copy of MirrorHealthEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -315,16 +315,16 @@ $MirrorHealthEntityCopyWith<MirrorHealthEntity> get copyWith => _$MirrorHealthEn
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MirrorHealthEntity&&(identical(other.mirrorId, mirrorId) || other.mirrorId == mirrorId)&&(identical(other.status, status) || other.status == status)&&(identical(other.consecutiveFailures, consecutiveFailures) || other.consecutiveFailures == consecutiveFailures)&&(identical(other.lastSuccessAt, lastSuccessAt) || other.lastSuccessAt == lastSuccessAt)&&(identical(other.lastFailureAt, lastFailureAt) || other.lastFailureAt == lastFailureAt)&&(identical(other.latencyMs, latencyMs) || other.latencyMs == latencyMs)&&(identical(other.lastErrorMessage, lastErrorMessage) || other.lastErrorMessage == lastErrorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MirrorHealthEntity&&(identical(other.mirrorId, mirrorId) || other.mirrorId == mirrorId)&&(identical(other.status, status) || other.status == status)&&(identical(other.consecutiveFailures, consecutiveFailures) || other.consecutiveFailures == consecutiveFailures)&&(identical(other.lastSuccessAt, lastSuccessAt) || other.lastSuccessAt == lastSuccessAt)&&(identical(other.lastFailureAt, lastFailureAt) || other.lastFailureAt == lastFailureAt)&&(identical(other.latencyMs, latencyMs) || other.latencyMs == latencyMs)&&(identical(other.lastErrorCode, lastErrorCode) || other.lastErrorCode == lastErrorCode)&&(identical(other.lastErrorMessage, lastErrorMessage) || other.lastErrorMessage == lastErrorMessage));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,mirrorId,status,consecutiveFailures,lastSuccessAt,lastFailureAt,latencyMs,lastErrorMessage);
+int get hashCode => Object.hash(runtimeType,mirrorId,status,consecutiveFailures,lastSuccessAt,lastFailureAt,latencyMs,lastErrorCode,lastErrorMessage);
 
 @override
 String toString() {
-  return 'MirrorHealthEntity(mirrorId: $mirrorId, status: $status, consecutiveFailures: $consecutiveFailures, lastSuccessAt: $lastSuccessAt, lastFailureAt: $lastFailureAt, latencyMs: $latencyMs, lastErrorMessage: $lastErrorMessage)';
+  return 'MirrorHealthEntity(mirrorId: $mirrorId, status: $status, consecutiveFailures: $consecutiveFailures, lastSuccessAt: $lastSuccessAt, lastFailureAt: $lastFailureAt, latencyMs: $latencyMs, lastErrorCode: $lastErrorCode, lastErrorMessage: $lastErrorMessage)';
 }
 
 
@@ -335,7 +335,7 @@ abstract mixin class $MirrorHealthEntityCopyWith<$Res>  {
   factory $MirrorHealthEntityCopyWith(MirrorHealthEntity value, $Res Function(MirrorHealthEntity) _then) = _$MirrorHealthEntityCopyWithImpl;
 @useResult
 $Res call({
- String mirrorId, MirrorStatus status, int consecutiveFailures, DateTime? lastSuccessAt, DateTime? lastFailureAt, int? latencyMs, String? lastErrorMessage
+ String mirrorId,@JsonKey(unknownEnumValue: MirrorStatus.unknown) MirrorStatus status, int consecutiveFailures, DateTime? lastSuccessAt, DateTime? lastFailureAt, int? latencyMs,@JsonKey(unknownEnumValue: ErrorCode.unknown) ErrorCode? lastErrorCode, String? lastErrorMessage
 });
 
 
@@ -352,7 +352,7 @@ class _$MirrorHealthEntityCopyWithImpl<$Res>
 
 /// Create a copy of MirrorHealthEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? mirrorId = null,Object? status = null,Object? consecutiveFailures = null,Object? lastSuccessAt = freezed,Object? lastFailureAt = freezed,Object? latencyMs = freezed,Object? lastErrorMessage = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? mirrorId = null,Object? status = null,Object? consecutiveFailures = null,Object? lastSuccessAt = freezed,Object? lastFailureAt = freezed,Object? latencyMs = freezed,Object? lastErrorCode = freezed,Object? lastErrorMessage = freezed,}) {
   return _then(_self.copyWith(
 mirrorId: null == mirrorId ? _self.mirrorId : mirrorId // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -360,7 +360,8 @@ as MirrorStatus,consecutiveFailures: null == consecutiveFailures ? _self.consecu
 as int,lastSuccessAt: freezed == lastSuccessAt ? _self.lastSuccessAt : lastSuccessAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,lastFailureAt: freezed == lastFailureAt ? _self.lastFailureAt : lastFailureAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,latencyMs: freezed == latencyMs ? _self.latencyMs : latencyMs // ignore: cast_nullable_to_non_nullable
-as int?,lastErrorMessage: freezed == lastErrorMessage ? _self.lastErrorMessage : lastErrorMessage // ignore: cast_nullable_to_non_nullable
+as int?,lastErrorCode: freezed == lastErrorCode ? _self.lastErrorCode : lastErrorCode // ignore: cast_nullable_to_non_nullable
+as ErrorCode?,lastErrorMessage: freezed == lastErrorMessage ? _self.lastErrorMessage : lastErrorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -446,10 +447,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String mirrorId,  MirrorStatus status,  int consecutiveFailures,  DateTime? lastSuccessAt,  DateTime? lastFailureAt,  int? latencyMs,  String? lastErrorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String mirrorId, @JsonKey(unknownEnumValue: MirrorStatus.unknown)  MirrorStatus status,  int consecutiveFailures,  DateTime? lastSuccessAt,  DateTime? lastFailureAt,  int? latencyMs, @JsonKey(unknownEnumValue: ErrorCode.unknown)  ErrorCode? lastErrorCode,  String? lastErrorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MirrorHealthEntity() when $default != null:
-return $default(_that.mirrorId,_that.status,_that.consecutiveFailures,_that.lastSuccessAt,_that.lastFailureAt,_that.latencyMs,_that.lastErrorMessage);case _:
+return $default(_that.mirrorId,_that.status,_that.consecutiveFailures,_that.lastSuccessAt,_that.lastFailureAt,_that.latencyMs,_that.lastErrorCode,_that.lastErrorMessage);case _:
   return orElse();
 
 }
@@ -467,10 +468,10 @@ return $default(_that.mirrorId,_that.status,_that.consecutiveFailures,_that.last
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String mirrorId,  MirrorStatus status,  int consecutiveFailures,  DateTime? lastSuccessAt,  DateTime? lastFailureAt,  int? latencyMs,  String? lastErrorMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String mirrorId, @JsonKey(unknownEnumValue: MirrorStatus.unknown)  MirrorStatus status,  int consecutiveFailures,  DateTime? lastSuccessAt,  DateTime? lastFailureAt,  int? latencyMs, @JsonKey(unknownEnumValue: ErrorCode.unknown)  ErrorCode? lastErrorCode,  String? lastErrorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _MirrorHealthEntity():
-return $default(_that.mirrorId,_that.status,_that.consecutiveFailures,_that.lastSuccessAt,_that.lastFailureAt,_that.latencyMs,_that.lastErrorMessage);case _:
+return $default(_that.mirrorId,_that.status,_that.consecutiveFailures,_that.lastSuccessAt,_that.lastFailureAt,_that.latencyMs,_that.lastErrorCode,_that.lastErrorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -487,10 +488,10 @@ return $default(_that.mirrorId,_that.status,_that.consecutiveFailures,_that.last
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String mirrorId,  MirrorStatus status,  int consecutiveFailures,  DateTime? lastSuccessAt,  DateTime? lastFailureAt,  int? latencyMs,  String? lastErrorMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String mirrorId, @JsonKey(unknownEnumValue: MirrorStatus.unknown)  MirrorStatus status,  int consecutiveFailures,  DateTime? lastSuccessAt,  DateTime? lastFailureAt,  int? latencyMs, @JsonKey(unknownEnumValue: ErrorCode.unknown)  ErrorCode? lastErrorCode,  String? lastErrorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _MirrorHealthEntity() when $default != null:
-return $default(_that.mirrorId,_that.status,_that.consecutiveFailures,_that.lastSuccessAt,_that.lastFailureAt,_that.latencyMs,_that.lastErrorMessage);case _:
+return $default(_that.mirrorId,_that.status,_that.consecutiveFailures,_that.lastSuccessAt,_that.lastFailureAt,_that.latencyMs,_that.lastErrorCode,_that.lastErrorMessage);case _:
   return null;
 
 }
@@ -502,15 +503,16 @@ return $default(_that.mirrorId,_that.status,_that.consecutiveFailures,_that.last
 @JsonSerializable()
 
 class _MirrorHealthEntity extends MirrorHealthEntity {
-  const _MirrorHealthEntity({required this.mirrorId, this.status = MirrorStatus.unknown, this.consecutiveFailures = 0, this.lastSuccessAt, this.lastFailureAt, this.latencyMs, this.lastErrorMessage}): super._();
+  const _MirrorHealthEntity({required this.mirrorId, @JsonKey(unknownEnumValue: MirrorStatus.unknown) this.status = MirrorStatus.unknown, this.consecutiveFailures = 0, this.lastSuccessAt, this.lastFailureAt, this.latencyMs, @JsonKey(unknownEnumValue: ErrorCode.unknown) this.lastErrorCode, this.lastErrorMessage}): super._();
   factory _MirrorHealthEntity.fromJson(Map<String, dynamic> json) => _$MirrorHealthEntityFromJson(json);
 
 @override final  String mirrorId;
-@override@JsonKey() final  MirrorStatus status;
+@override@JsonKey(unknownEnumValue: MirrorStatus.unknown) final  MirrorStatus status;
 @override@JsonKey() final  int consecutiveFailures;
 @override final  DateTime? lastSuccessAt;
 @override final  DateTime? lastFailureAt;
 @override final  int? latencyMs;
+@override@JsonKey(unknownEnumValue: ErrorCode.unknown) final  ErrorCode? lastErrorCode;
 @override final  String? lastErrorMessage;
 
 /// Create a copy of MirrorHealthEntity
@@ -526,16 +528,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MirrorHealthEntity&&(identical(other.mirrorId, mirrorId) || other.mirrorId == mirrorId)&&(identical(other.status, status) || other.status == status)&&(identical(other.consecutiveFailures, consecutiveFailures) || other.consecutiveFailures == consecutiveFailures)&&(identical(other.lastSuccessAt, lastSuccessAt) || other.lastSuccessAt == lastSuccessAt)&&(identical(other.lastFailureAt, lastFailureAt) || other.lastFailureAt == lastFailureAt)&&(identical(other.latencyMs, latencyMs) || other.latencyMs == latencyMs)&&(identical(other.lastErrorMessage, lastErrorMessage) || other.lastErrorMessage == lastErrorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MirrorHealthEntity&&(identical(other.mirrorId, mirrorId) || other.mirrorId == mirrorId)&&(identical(other.status, status) || other.status == status)&&(identical(other.consecutiveFailures, consecutiveFailures) || other.consecutiveFailures == consecutiveFailures)&&(identical(other.lastSuccessAt, lastSuccessAt) || other.lastSuccessAt == lastSuccessAt)&&(identical(other.lastFailureAt, lastFailureAt) || other.lastFailureAt == lastFailureAt)&&(identical(other.latencyMs, latencyMs) || other.latencyMs == latencyMs)&&(identical(other.lastErrorCode, lastErrorCode) || other.lastErrorCode == lastErrorCode)&&(identical(other.lastErrorMessage, lastErrorMessage) || other.lastErrorMessage == lastErrorMessage));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,mirrorId,status,consecutiveFailures,lastSuccessAt,lastFailureAt,latencyMs,lastErrorMessage);
+int get hashCode => Object.hash(runtimeType,mirrorId,status,consecutiveFailures,lastSuccessAt,lastFailureAt,latencyMs,lastErrorCode,lastErrorMessage);
 
 @override
 String toString() {
-  return 'MirrorHealthEntity(mirrorId: $mirrorId, status: $status, consecutiveFailures: $consecutiveFailures, lastSuccessAt: $lastSuccessAt, lastFailureAt: $lastFailureAt, latencyMs: $latencyMs, lastErrorMessage: $lastErrorMessage)';
+  return 'MirrorHealthEntity(mirrorId: $mirrorId, status: $status, consecutiveFailures: $consecutiveFailures, lastSuccessAt: $lastSuccessAt, lastFailureAt: $lastFailureAt, latencyMs: $latencyMs, lastErrorCode: $lastErrorCode, lastErrorMessage: $lastErrorMessage)';
 }
 
 
@@ -546,7 +548,7 @@ abstract mixin class _$MirrorHealthEntityCopyWith<$Res> implements $MirrorHealth
   factory _$MirrorHealthEntityCopyWith(_MirrorHealthEntity value, $Res Function(_MirrorHealthEntity) _then) = __$MirrorHealthEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String mirrorId, MirrorStatus status, int consecutiveFailures, DateTime? lastSuccessAt, DateTime? lastFailureAt, int? latencyMs, String? lastErrorMessage
+ String mirrorId,@JsonKey(unknownEnumValue: MirrorStatus.unknown) MirrorStatus status, int consecutiveFailures, DateTime? lastSuccessAt, DateTime? lastFailureAt, int? latencyMs,@JsonKey(unknownEnumValue: ErrorCode.unknown) ErrorCode? lastErrorCode, String? lastErrorMessage
 });
 
 
@@ -563,7 +565,7 @@ class __$MirrorHealthEntityCopyWithImpl<$Res>
 
 /// Create a copy of MirrorHealthEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? mirrorId = null,Object? status = null,Object? consecutiveFailures = null,Object? lastSuccessAt = freezed,Object? lastFailureAt = freezed,Object? latencyMs = freezed,Object? lastErrorMessage = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? mirrorId = null,Object? status = null,Object? consecutiveFailures = null,Object? lastSuccessAt = freezed,Object? lastFailureAt = freezed,Object? latencyMs = freezed,Object? lastErrorCode = freezed,Object? lastErrorMessage = freezed,}) {
   return _then(_MirrorHealthEntity(
 mirrorId: null == mirrorId ? _self.mirrorId : mirrorId // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -571,7 +573,8 @@ as MirrorStatus,consecutiveFailures: null == consecutiveFailures ? _self.consecu
 as int,lastSuccessAt: freezed == lastSuccessAt ? _self.lastSuccessAt : lastSuccessAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,lastFailureAt: freezed == lastFailureAt ? _self.lastFailureAt : lastFailureAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,latencyMs: freezed == latencyMs ? _self.latencyMs : latencyMs // ignore: cast_nullable_to_non_nullable
-as int?,lastErrorMessage: freezed == lastErrorMessage ? _self.lastErrorMessage : lastErrorMessage // ignore: cast_nullable_to_non_nullable
+as int?,lastErrorCode: freezed == lastErrorCode ? _self.lastErrorCode : lastErrorCode // ignore: cast_nullable_to_non_nullable
+as ErrorCode?,lastErrorMessage: freezed == lastErrorMessage ? _self.lastErrorMessage : lastErrorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

@@ -22,7 +22,11 @@ _ArticleCardEntity _$ArticleCardEntityFromJson(Map<String, dynamic> json) =>
       originalUrl: json['original_url'] as String?,
       cardType: json['card_type'] as String? ?? 'standard',
       source:
-          $enumDecodeNullable(_$ArticleSourceEnumMap, json['source']) ??
+          $enumDecodeNullable(
+            _$ArticleSourceEnumMap,
+            json['source'],
+            unknownValue: ArticleSource.unknown,
+          ) ??
           ArticleSource.feed,
     );
 

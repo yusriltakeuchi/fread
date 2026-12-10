@@ -39,12 +39,27 @@ void main() {
       expect(safe.textAlign, ReaderTextAlign.justify);
       expect(safe.showProgress, false);
     });
+
+    test('fromJson sanitizes out-of-range values and unknown enum names', () {
+      final parsed = ReaderPreferencesEntity.fromJson({
+        'font_size': 999,
+        'line_height': 5.0,
+        'theme_mode': 'nonexistent',
+        'font_family': 'comic_sans',
+        'text_align': 'center',
+      });
+      expect(parsed.fontSize, 28);
+      expect(parsed.lineHeight, 1.6);
+      expect(parsed.themeMode, ReaderThemeMode.system);
+      expect(parsed.fontFamily, ReaderFontFamily.sans);
+      expect(parsed.textAlign, ReaderTextAlign.start);
+    });
   });
 
   group('AppSettingsEntity', () {
     test('defaults match the documented contract', () {
       const settings = AppSettingsEntity();
-      expect(settings.localeCode, 'id');
+      expect(settings.localeCode, 'system');
       expect(settings.autoFallback, isTrue);
       expect(settings.onboardingDone, isFalse);
       expect(settings.autoOpenSharedUrl, isTrue);

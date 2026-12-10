@@ -34,6 +34,38 @@ const Map<String, String> _entities = {
   'lsquo': '‘',
   'ldquo': '“',
   'rdquo': '”',
+  'copy': '©',
+  'reg': '®',
+  'trade': '™',
+  'bull': '•',
+  'middot': '·',
+  'laquo': '«',
+  'raquo': '»',
+  'times': '×',
+  'divide': '÷',
+  'plusmn': '±',
+  'euro': '€',
+  'pound': '£',
+  'yen': '¥',
+};
+
+const Map<String, int> _namedTimezoneHours = {
+  'GMT': 0,
+  'UTC': 0,
+  'Z': 0,
+  'EST': -5,
+  'EDT': -4,
+  'CST': -6,
+  'CDT': -5,
+  'MST': -7,
+  'MDT': -6,
+  'PST': -8,
+  'PDT': -7,
+  'CET': 1,
+  'CEST': 2,
+  'WIB': 7,
+  'WITA': 8,
+  'WIT': 9,
 };
 
 String unescapeHtml(String value) {
@@ -41,34 +73,45 @@ String unescapeHtml(String value) {
   return value.replaceAllMapped(RegExp(r'&(#x?[0-9a-fA-F]+|[a-zA-Z]+);'), (
     match,
   ) {
-    final entity = match.group(1)!;
+    final entity = match.group(1) ?? '';
+    final full = match.group(0) ?? '';
     if (entity.startsWith('#x') || entity.startsWith('#X')) {
       final code = int.tryParse(entity.substring(2), radix: 16);
-      return code == null ? match.group(0)! : String.fromCharCode(code);
+      return code == null ? full : String.fromCharCode(code);
     }
     if (entity.startsWith('#')) {
       final code = int.tryParse(entity.substring(1));
-      return code == null ? match.group(0)! : String.fromCharCode(code);
+      return code == null ? full : String.fromCharCode(code);
     }
-    return _entities[entity.toLowerCase()] ?? match.group(0)!;
+    return _entities[entity.toLowerCase()] ?? full;
   });
 }
 
-/// Removes tags, decodes entities and collapses whitespace.
+/// Decodes HTML entities, removes tags, and collapses whitespace.
 String cleanText(Object? value) {
-  if (value is! String) return '';
-  final text = unescapeHtml(value.replaceAll(_tagPattern, ' '));
-  return text.replaceAll(_whitespace, ' ').trim();
+  if (value == null) return '';
+  final unescaped = unescapeHtml(value.toString());
+  final stripped = unescaped.replaceAll(_tagPattern, ' ');
+  return stripped.replaceAll(_whitespace, ' ').trim();
 }
 
-/// Parses an ISO-8601 date and normalizes it to UTC.
+/// Parses an ISO-8601 string, RFC-822 date, or numeric epoch timestamp to UTC.
 DateTime? parseDateTime(Object? value) {
-  if (value is! String) return null;
-  final text = value.trim();
+  if (value == null) return null;
+  if (value is num) {
+    final seconds = value.toDouble();
+    if (!seconds.isFinite) return null;
+    // Heuristic: values > 1e12 are already milliseconds.
+    final ms = seconds.abs() > 1e12
+        ? seconds.round()
+        : (seconds * 1000).round();
+    return DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+  }
+  final text = value.toString().trim();
   if (text.isEmpty) return null;
-  final parsed = DateTime.tryParse(text);
-  if (parsed == null) return null;
-  return parsed.toUtc();
+  final iso = DateTime.tryParse(text);
+  if (iso != null) return iso.toUtc();
+  return parseRfc822Date(text);
 }
 
 const List<String> _months = [
@@ -92,46 +135,51 @@ DateTime? parseRfc822Date(String? value) {
   if (text.isEmpty) return null;
   final match = RegExp(
     r'^(?:[A-Za-z]{3},\s*)?(\d{1,2})\s+([A-Za-z]{3})\s+(\d{2,4})\s+'
-    r'(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([+-]\d{4}|[A-Za-z]{1,3})?',
+    r'(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([+-]\d{4}|[A-Za-z]{1,4})?',
   ).firstMatch(text);
   if (match == null) return null;
-  final day = int.tryParse(match.group(1)!);
-  final month = _months.indexOf(match.group(2)!.toLowerCase()) + 1;
-  var year = int.tryParse(match.group(3)!);
-  final hour = int.tryParse(match.group(4)!);
-  final minute = int.tryParse(match.group(5)!);
+  final day = int.tryParse(match.group(1) ?? '');
+  final month = _months.indexOf((match.group(2) ?? '').toLowerCase()) + 1;
+  var year = int.tryParse(match.group(3) ?? '');
+  final hour = int.tryParse(match.group(4) ?? '');
+  final minute = int.tryParse(match.group(5) ?? '');
   final second = int.tryParse(match.group(6) ?? '0');
   if (day == null ||
       month <= 0 ||
       year == null ||
       hour == null ||
-      minute == null) {
+      minute == null ||
+      second == null) {
     return null;
   }
   if (year < 100) year += year >= 70 ? 1900 : 2000;
-  final zone = match.group(7) ?? 'GMT';
+  if (hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 60) {
+    return null;
+  }
+  final probe = DateTime.utc(year, month, day);
+  if (probe.year != year || probe.month != month || probe.day != day) {
+    return null;
+  }
+
+  final zone = (match.group(7) ?? 'GMT').toUpperCase();
   var offset = Duration.zero;
   final zoneMatch = RegExp(r'^([+-])(\d{2})(\d{2})$').firstMatch(zone);
   if (zoneMatch != null) {
     final sign = zoneMatch.group(1) == '-' ? -1 : 1;
-    offset = Duration(
-      hours: sign * int.parse(zoneMatch.group(2)!),
-      minutes: sign * int.parse(zoneMatch.group(3)!),
-    );
-  } else if (zone.toUpperCase() == 'GMT' ||
-      zone.toUpperCase() == 'UTC' ||
-      zone.toUpperCase() == 'Z') {
-    offset = Duration.zero;
+    final zh = int.tryParse(zoneMatch.group(2) ?? '0') ?? 0;
+    final zm = int.tryParse(zoneMatch.group(3) ?? '0') ?? 0;
+    offset = Duration(hours: sign * zh, minutes: sign * zm);
+  } else if (_namedTimezoneHours.containsKey(zone)) {
+    offset = Duration(hours: _namedTimezoneHours[zone]!);
   }
-  final utc = DateTime.utc(
+  return DateTime.utc(
     year,
     month,
     day,
     hour,
     minute,
-    second ?? 0,
+    second.clamp(0, 59),
   ).subtract(offset);
-  return utc;
 }
 
 int parseCountValue(Object? value, [int fallback = 0]) {
@@ -140,7 +188,7 @@ int parseCountValue(Object? value, [int fallback = 0]) {
   if (value is num) return value.toInt();
   if (value is String) {
     final match = RegExp(r'\d+').firstMatch(value);
-    if (match != null) return int.tryParse(match.group(0)!) ?? fallback;
+    if (match != null) return int.tryParse(match.group(0) ?? '') ?? fallback;
   }
   return fallback;
 }
@@ -169,6 +217,7 @@ String? absoluteUrl(String base, Object? value) {
   if (value is! String) return null;
   final text = value.trim();
   if (text.isEmpty) return null;
+  if (text.toLowerCase().startsWith('data:')) return null;
   if (text.startsWith('http://') || text.startsWith('https://')) return text;
   if (text.startsWith('//')) return 'https:$text';
   if (text.startsWith('/')) {
@@ -179,16 +228,19 @@ String? absoluteUrl(String base, Object? value) {
 
 /// Drops raw image markup that the mirror sometimes leaves in Markdown.
 String stripImageHtml(String markdown) {
-  if (!markdown.contains('<')) return markdown;
-  var text = markdown.replaceAllMapped(_figurePattern, (match) {
-    final block = match.group(0)!;
-    return block.toLowerCase().contains('<img') ? '' : block;
-  });
-  text = text.replaceAll(_picturePattern, '');
-  text = text.replaceAll(_rawImgPattern, '');
+  var text = markdown;
+  if (text.contains('<')) {
+    text = text.replaceAllMapped(_figurePattern, (match) {
+      final block = match.group(0) ?? '';
+      return block.toLowerCase().contains('<img') ? '' : block;
+    });
+    text = text.replaceAll(_picturePattern, '');
+    text = text.replaceAll(_rawImgPattern, '');
+  }
   return text
       .replaceAll(_blankLines, '\n\n')
-      .replaceAll(RegExp(r'^\n+|\n+$'), '');
+      .replaceAll(RegExp(r'^\n+|\n+$'), '')
+      .trim();
 }
 
 /// Pragmatic Markdown → plain text for previews and exports.
@@ -218,7 +270,7 @@ String? extractFirstUrl(String? text) {
   if (text == null) return null;
   final match = _urlPattern.firstMatch(text);
   if (match == null) return null;
-  var url = match.group(0)!;
+  var url = match.group(0) ?? '';
   while (url.isNotEmpty && '.,;:!?)]}\'"'.contains(url[url.length - 1])) {
     url = url.substring(0, url.length - 1);
   }
@@ -231,10 +283,16 @@ String truncate(String value, int max) {
   return '${value.substring(0, max - 1).trimRight()}…';
 }
 
-String slugifyFileName(String value) {
+/// Produces a filesystem-safe stem of at most [maxLength] ASCII characters
+/// (never appending Unicode ellipsis).
+String slugifyFileName(String value, {int maxLength = 48}) {
   final cleaned = value.replaceAll(RegExp(r'[^\w.-]'), '-');
-  final compact = cleaned.replaceAll(RegExp(r'-+'), '-');
-  return truncate(compact, 48);
+  final compact = cleaned
+      .replaceAll(RegExp(r'-+'), '-')
+      .replaceAll(RegExp(r'^-+|-+$'), '');
+  if (compact.isEmpty) return 'file';
+  if (compact.length <= maxLength) return compact;
+  return compact.substring(0, maxLength).replaceAll(RegExp(r'-+$'), '');
 }
 
 String decodeUtf8(List<int> bytes) {

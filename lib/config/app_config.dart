@@ -1,12 +1,19 @@
+import 'package:fread/config/env_config.dart';
+
+export 'env_config.dart';
+
 /// Compile-time and runtime constants shared by the whole app.
 abstract final class AppConfig {
   static const String appName = 'fread';
-  static const String version = '1.0.0';
-  static const String buildNumber = '1';
-  static const String packageName = 'fread';
+  static const String version = EnvConfig.version;
+  static const String buildNumber = String.fromEnvironment(
+    'APP_BUILD',
+    defaultValue: '1',
+  );
+  static const String packageName = 'id.fread.app';
 
   /// Public project and support destinations used by the About screen.
-  static const String repositoryUrl = 'https://github.com/birmehto/Freedium';
+  static const String repositoryUrl = 'https://github.com/fread-app/fread';
   static const String supportEmail = 'hello@fread.id';
   static const String websiteUrl = 'https://fread.id';
 
@@ -19,26 +26,12 @@ abstract final class AppConfig {
   /// Debounce for quick search typing.
   static const Duration searchDebounce = Duration(milliseconds: 250);
 
+  /// Minimum interval between progress UI emissions (10 Hz).
+  static const Duration progressEmitInterval = Duration(milliseconds: 100);
+
+  /// Rate-limit (HTTP 429) retry lockout duration.
+  static const Duration rateLimitCooldown = Duration(seconds: 15);
+
   static const double readerMaxWidth = 680;
   static const double readerHorizontalPadding = 20;
-}
-
-/// Values that change per build target. Override with `--dart-define`.
-abstract final class EnvConfig {
-  static const String flavor = String.fromEnvironment(
-    'FLAVOR',
-    defaultValue: 'dev',
-  );
-
-  static const String mirrorBase = String.fromEnvironment(
-    'MIRROR_BASE_URL',
-    defaultValue: 'https://freedium-mirror.cfd',
-  );
-
-  static const bool verboseLogs = bool.fromEnvironment(
-    'VERBOSE_LOGS',
-    defaultValue: true,
-  );
-
-  static bool get isProd => flavor == 'prod';
 }

@@ -1,7 +1,8 @@
 import 'package:fread/domain/entities/mirror/mirror_entities.dart';
 import 'package:fread/domain/enums/app_enums.dart';
 
-/// The public mirror catalog. The first native mirror is the default.
+/// The public mirror catalog (`FEATURES.md §4`).
+/// `{original}` is URL-encoded; `{url}` is raw (archive-style).
 abstract final class MirrorCatalog {
   static List<MirrorSourceEntity> defaults([String? primaryBase]) {
     final primary = (primaryBase ?? 'https://freedium-mirror.cfd').replaceAll(
@@ -19,20 +20,21 @@ abstract final class MirrorCatalog {
         order: 0,
       ),
       const MirrorSourceEntity(
-        id: 'freedium-web',
+        id: 'mirror',
         name: 'Freedium Web',
         displayUrl: 'freedium-mirror-web.vercel.app',
-        urlTemplate: 'https://freedium-mirror-web.vercel.app/read?url={url}',
-        aliases: ['vercel', 'web'],
+        urlTemplate:
+            'https://freedium-mirror-web.vercel.app/read?url={original}',
+        aliases: ['freedium-web', 'vercel', 'web'],
         kind: MirrorKind.web,
         order: 1,
       ),
       const MirrorSourceEntity(
-        id: 'freedium-cfd',
-        name: 'Freedium CFD',
+        id: 'freedium-legacy',
+        name: 'Freedium (backup)',
         displayUrl: 'freedium.cfd',
         urlTemplate: 'https://freedium.cfd/{url}',
-        aliases: ['cfd', 'legacy'],
+        aliases: ['freedium-cfd', 'cfd', 'legacy'],
         kind: MirrorKind.native,
         order: 2,
       ),
@@ -63,16 +65,15 @@ abstract final class MirrorCatalog {
   ) {
     if (id == null || id.isEmpty) return null;
     for (final source in sources) {
-      if (source.id == id) return source;
+      if (source.id == id || source.aliases.contains(id)) return source;
     }
     return null;
   }
 
   static String buildUrl(MirrorSourceEntity source, String target) {
     final encoded = Uri.encodeComponent(target);
-    return source.urlTemplate.replaceAll(
-      '{url}',
-      source.kind == MirrorKind.web ? encoded : target,
-    );
+    return source.urlTemplate
+        .replaceAll('{original}', encoded)
+        .replaceAll('{url}', target);
   }
 }

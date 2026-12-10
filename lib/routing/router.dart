@@ -1,21 +1,21 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/widgets.dart';
 import 'package:fread/routing/route_args.dart';
-import 'package:fread/presentation/screens/about_screen.dart';
-import 'package:fread/presentation/screens/article_screen.dart';
-import 'package:fread/presentation/screens/corpus_latest_screen.dart';
-import 'package:fread/presentation/screens/feed_screen.dart';
-import 'package:fread/presentation/screens/image_gallery_screen.dart';
-import 'package:fread/presentation/screens/library_screen.dart';
-import 'package:fread/presentation/screens/main_screen.dart';
-import 'package:fread/presentation/screens/mirror_settings_screen.dart';
-import 'package:fread/presentation/screens/onboarding_screen.dart';
-import 'package:fread/presentation/screens/reader_appearance_screen.dart';
-import 'package:fread/presentation/screens/search_screen.dart';
-import 'package:fread/presentation/screens/settings_screen.dart';
-import 'package:fread/presentation/screens/splash_screen.dart';
-import 'package:fread/presentation/screens/storage_settings_screen.dart';
-import 'package:fread/presentation/screens/web_fallback_screen.dart';
+import 'package:fread/presentation/screens/settings/about_screen.dart';
+import 'package:fread/presentation/screens/article/article_screen.dart';
+import 'package:fread/presentation/screens/search/corpus_latest_screen.dart';
+import 'package:fread/presentation/screens/feed/feed_screen.dart';
+import 'package:fread/presentation/screens/article/image_gallery_screen.dart';
+import 'package:fread/presentation/screens/library/library_screen.dart';
+import 'package:fread/presentation/screens/main/main_screen.dart';
+import 'package:fread/presentation/screens/settings/mirror_settings_screen.dart';
+import 'package:fread/presentation/screens/onboarding/onboarding_screen.dart';
+import 'package:fread/presentation/screens/settings/reader_appearance_screen.dart';
+import 'package:fread/presentation/screens/search/search_screen.dart';
+import 'package:fread/presentation/screens/settings/settings_screen.dart';
+import 'package:fread/presentation/screens/splash/splash_screen.dart';
+import 'package:fread/presentation/screens/settings/storage_settings_screen.dart';
+import 'package:fread/presentation/screens/article/web_fallback_screen.dart';
 
 part 'router.gr.dart';
 

@@ -4,9 +4,9 @@
 
 fread is a Flutter mobile client for reading Medium articles through the Freedium mirror. It has **no backend**: scraping, devalue parsing, RSS/sitemap handling, search ranking, and caching all run inside the app on the device. The app asks for no login and shows no ads, and every request goes straight from the phone to the public source.
 
-> **Status: IMPLEMENTED — v1 candidate.** The app is built from the documents in [`docs/`](docs/): `flutter analyze` reports 0 issues, all 52 tests pass, and debug plus split release APKs build. Runtime flows were smoke-tested on an Android emulator: onboarding, feed, reader, share-in, offline download, library, settings, reader appearance, mirror health, and storage.
+> **Status: IMPLEMENTED — v1 candidate.** The app is built from the documents in [`docs/`](docs/): `flutter analyze` reports **0 issues**, all **123 tests pass**, flavors (`dev`, `staging`, `prod`) + CI + Makefile are configured, and debug plus split release APKs build.
 >
-> Measured on 2026-12-10: parser coverage 75%, overall coverage 59%, and split release APKs 20–24.6 MB each. iOS simulator builds depend on the local Xcode/Flutter engine toolchain; see [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
+> Measured on 2026-12-10 (excluding generated files): `core/parsing` coverage **87.3%**, `domain` coverage **81.5%**, overall coverage **62.3%**, and split release APKs 20–24.6 MB each. iOS simulator builds depend on the local Xcode/Flutter engine toolchain; see [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md).
 
 ---
 
@@ -84,7 +84,17 @@ Mirror HTML/RSS · Medium Sitemap · Local Storage
 flutter pub get
 flutter gen-l10n
 dart run build_runner build --delete-conflicting-outputs
-flutter run
+flutter run --flavor dev -t lib/main_dev.dart
+```
+
+Or use the included `Makefile`:
+
+```bash
+make setup
+make run-dev
+make analyze
+make test-cov
+make apk-prod
 ```
 
 Verification:

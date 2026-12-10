@@ -11,7 +11,9 @@ abstract class SearchCriteriaEntity with _$SearchCriteriaEntity {
 
   const factory SearchCriteriaEntity({
     @Default('') String query,
-    @Default(SearchMode.quick) SearchMode mode,
+    @JsonKey(unknownEnumValue: SearchMode.quick)
+    @Default(SearchMode.quick)
+    SearchMode mode,
     DateTime? since,
     DateTime? until,
     @Default(1) int page,
@@ -26,9 +28,7 @@ abstract class SearchCriteriaEntity with _$SearchCriteriaEntity {
   factory SearchCriteriaEntity.fromJson(Map<String, dynamic> json) =>
       _$SearchCriteriaEntityFromJson(json);
 
-  bool get isValid => mode == SearchMode.corpus
-      ? query.trim().isNotEmpty
-      : query.trim().isNotEmpty;
+  bool get isValid => query.trim().isNotEmpty;
 }
 
 @freezed
@@ -43,9 +43,13 @@ abstract class CorpusSitemapEntity with _$CorpusSitemapEntity {
   factory CorpusSitemapEntity.fromJson(Map<String, dynamic> json) =>
       _$CorpusSitemapEntityFromJson(json);
 
-  String get filename => Uri.parse(url).pathSegments.isEmpty
-      ? url
-      : Uri.parse(url).pathSegments.last;
+  /// Cache filename (`medium-YYYY-MM-DD.xml` per `DATA_MODELS.md §11.2`).
+  String get filename {
+    final y = day.year.toString().padLeft(4, '0');
+    final m = day.month.toString().padLeft(2, '0');
+    final d = day.day.toString().padLeft(2, '0');
+    return 'medium-$y-$m-$d.xml';
+  }
 }
 
 @freezed
@@ -70,7 +74,9 @@ abstract class SearchResultEntity with _$SearchResultEntity {
   const factory SearchResultEntity({
     required ArticleCardEntity card,
     @Default(0) int score,
-    @Default(SearchMatchKind.title) SearchMatchKind matchKind,
+    @JsonKey(unknownEnumValue: SearchMatchKind.title)
+    @Default(SearchMatchKind.title)
+    SearchMatchKind matchKind,
     @Default('') String snippet,
     @Default(false) bool verified,
     @Default(false) bool isPartial,

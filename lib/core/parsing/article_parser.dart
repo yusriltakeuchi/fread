@@ -9,6 +9,16 @@ import 'package:fread/core/parsing/svelte_payload.dart';
 import 'package:fread/core/parsing/text_utils.dart';
 import 'package:fread/domain/entities/article/article_entities.dart';
 
+final RegExp _headingPattern = RegExp(
+  r'<h([23])\b([^>]*)>(.*?)</h\1>',
+  caseSensitive: false,
+  dotAll: true,
+);
+final RegExp _idAttrPattern = RegExp(
+  r'''\bid\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))''',
+  caseSensitive: false,
+);
+
 abstract final class ArticleParser {
   static ArticleEntity parse(
     String html, {
@@ -84,14 +94,16 @@ abstract final class ArticleParser {
       );
     }
 
-    final originalUrl = cleanText(
-      pageData['originalUrl'] ??
-          articleRaw['url'] ??
-          (path.startsWith('https://') ? path : ''),
-    );
-    final slug = cleanText(
-      pageData['slug'] ?? articleRaw['slug'] ?? path,
-    ).ifEmpty(path);
+    final originalUrl = _firstNonEmpty([
+      cleanText(pageData['originalUrl']),
+      cleanText(articleRaw['url']),
+      if (path.startsWith('http://') || path.startsWith('https://')) path,
+    ]);
+    final slug = _firstNonEmpty([
+      cleanText(pageData['slug']),
+      cleanText(articleRaw['slug']),
+      path,
+    ]);
 
     final authors = <String>[];
     final authorsRaw = articleRaw['authors'];
@@ -122,6 +134,9 @@ abstract final class ArticleParser {
           ),
         );
       }
+    }
+    if (toc.isEmpty && bodyHtml.isNotEmpty) {
+      toc.addAll(_extractHeadingsFromHtml(bodyHtml));
     }
 
     final base = baseUrl.replaceAll(RegExp(r'/+$'), '');
@@ -156,6 +171,33 @@ abstract final class ArticleParser {
           .convert(utf8.encode('$bodyHtml${cleanMarkdown.trim()}'))
           .toString(),
     );
+  }
+
+  /// Fallback TOC extraction from `<h2 id>` / `<h3 id>` headings when the
+  /// mirror payload omits `tableOfContents`.
+  static List<TocEntryEntity> _extractHeadingsFromHtml(String bodyHtml) {
+    final entries = <TocEntryEntity>[];
+    final seen = <String>{};
+    for (final match in _headingPattern.allMatches(bodyHtml)) {
+      final level = int.tryParse(match.group(1) ?? '2') ?? 2;
+      final attrs = match.group(2) ?? '';
+      final label = cleanText(match.group(3));
+      if (label.isEmpty) continue;
+      final idMatch = _idAttrPattern.firstMatch(attrs);
+      final id = cleanText(
+        idMatch?.group(1) ?? idMatch?.group(2) ?? idMatch?.group(3),
+      ).ifEmpty(slugifyFileName(label.toLowerCase()));
+      if (!seen.add(id)) continue;
+      entries.add(TocEntryEntity(id: id, label: label, level: level));
+    }
+    return entries;
+  }
+
+  static String _firstNonEmpty(List<String> candidates) {
+    for (final item in candidates) {
+      if (item.isNotEmpty) return item;
+    }
+    return '';
   }
 
   static Map<String, dynamic> _map(dynamic value) {

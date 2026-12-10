@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:fread/core/constant/mirror_catalog.dart';
 import 'package:fread/core/utils/log_utils.dart';
 import 'package:fread/domain/entities/library/library_entities.dart';
 import 'package:fread/domain/entities/mirror/mirror_entities.dart';
@@ -16,7 +18,6 @@ abstract final class PrefsKeys {
   static const lastSharedUrl = 'fread.lastSharedUrl.v1';
   static const onboarding = 'fread.onboarding.v1';
   static const migration = 'fread.migration.v1';
-  static const feedSnapshot = 'fread.feedSnapshot.v1';
 }
 
 class AppPreferences {
@@ -29,24 +30,38 @@ class AppPreferences {
 
   // -- settings --------------------------------------------------------
   AppSettingsEntity readSettings() {
-    final entity = _readJson(
+    var entity = _readJson(
       PrefsKeys.settings,
       AppSettingsEntity.fromJson,
       const AppSettingsEntity(),
     );
-    if (entity.onboardingDone !=
-        (_prefs.getBool(PrefsKeys.onboarding) ?? false)) {
-      return entity.copyWith(
-        onboardingDone:
-            _prefs.getBool(PrefsKeys.onboarding) ?? entity.onboardingDone,
-      );
+    final onboardingFlag = _prefs.getBool(PrefsKeys.onboarding);
+    if (onboardingFlag != null && entity.onboardingDone != onboardingFlag) {
+      entity = entity.copyWith(onboardingDone: onboardingFlag);
+    }
+    final preferred = entity.preferredMirrorId;
+    if (preferred != null && preferred.isNotEmpty) {
+      final matched = MirrorCatalog.byId(MirrorCatalog.defaults(), preferred);
+      if (matched == null) {
+        AppLog.w('Unknown preferredMirrorId "$preferred"; falling back to Auto.');
+        entity = entity.copyWith(preferredMirrorId: null);
+      } else if (matched.id != preferred) {
+        entity = entity.copyWith(preferredMirrorId: matched.id);
+      }
+    }
+    final clampedBudget = entity.cacheBudgetMb.clamp(100, 1000);
+    if (clampedBudget != entity.cacheBudgetMb) {
+      entity = entity.copyWith(cacheBudgetMb: clampedBudget);
     }
     return entity;
   }
 
   Future<void> writeSettings(AppSettingsEntity settings) async {
-    await _writeJson(PrefsKeys.settings, settings.toJson());
-    await _prefs.setBool(PrefsKeys.onboarding, settings.onboardingDone);
+    final sanitized = settings.copyWith(
+      cacheBudgetMb: settings.cacheBudgetMb.clamp(100, 1000),
+    );
+    await _writeJson(PrefsKeys.settings, sanitized.toJson());
+    await _prefs.setBool(PrefsKeys.onboarding, sanitized.onboardingDone);
   }
 
   ReaderPreferencesEntity readReader() => ReaderPreferencesEntity.sanitize(
@@ -57,8 +72,10 @@ class AppPreferences {
     ),
   );
 
-  Future<void> writeReader(ReaderPreferencesEntity prefs) =>
-      _writeJson(PrefsKeys.reader, prefs.toJson());
+  Future<void> writeReader(ReaderPreferencesEntity prefs) => _writeJson(
+    PrefsKeys.reader,
+    ReaderPreferencesEntity.sanitize(prefs).toJson(),
+  );
 
   // -- library ---------------------------------------------------------
   List<FavoriteEntity> readFavorites() =>
@@ -82,18 +99,21 @@ class AppPreferences {
     try {
       final decoded = jsonDecode(raw);
       if (decoded is! Map) return {};
+      final catalog = MirrorCatalog.defaults();
       final result = <String, MirrorHealthEntity>{};
       decoded.forEach((key, value) {
         if (value is Map) {
-          result['$key'] = MirrorHealthEntity.fromJson(
+          final parsed = MirrorHealthEntity.fromJson(
             value.map((k, v) => MapEntry('$k', v)),
           );
+          final canonical = MirrorCatalog.byId(catalog, '$key')?.id ?? '$key';
+          result[canonical] = parsed.copyWith(mirrorId: canonical);
         }
       });
       return result;
     } catch (error) {
       AppLog.w('Corrupt mirror health prefs', error);
-      _prefs.remove(PrefsKeys.mirrorHealth);
+      unawaited(_prefs.remove(PrefsKeys.mirrorHealth));
       return {};
     }
   }
@@ -142,7 +162,7 @@ class AppPreferences {
       return decode(value.map((k, v) => MapEntry('$k', v)));
     } catch (error) {
       AppLog.w('Corrupt prefs at $key', error);
-      _prefs.remove(key);
+      unawaited(_prefs.remove(key));
       return fallback;
     }
   }
@@ -159,7 +179,7 @@ class AppPreferences {
           .toList();
     } catch (error) {
       AppLog.w('Corrupt list prefs at $key', error);
-      _prefs.remove(key);
+      unawaited(_prefs.remove(key));
       return [];
     }
   }

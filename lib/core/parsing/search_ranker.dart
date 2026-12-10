@@ -1,12 +1,22 @@
 import 'package:fread/domain/entities/feed/article_card_entity.dart';
 import 'package:fread/domain/enums/app_enums.dart';
 
+const int _maxTermCacheEntries = 256;
 final Map<String, RegExp> _termCache = {};
 
-RegExp termPattern(String term) => _termCache.putIfAbsent(
-  term,
-  () => RegExp(r'(?<!\w)' + RegExp.escape(term), caseSensitive: false),
-);
+RegExp termPattern(String term) {
+  final cached = _termCache[term];
+  if (cached != null) return cached;
+  if (_termCache.length >= _maxTermCacheEntries) {
+    _termCache.remove(_termCache.keys.first);
+  }
+  final pattern = RegExp(
+    r'(?<!\w)' + RegExp.escape(term),
+    caseSensitive: false,
+  );
+  _termCache[term] = pattern;
+  return pattern;
+}
 
 List<String> termsOf(String query) => query
     .toLowerCase()
@@ -20,6 +30,7 @@ bool matchesTerms(String text, List<String> terms) {
 }
 
 /// Ranks cards with the documented 6/3/2/1 weights plus occurrence counts.
+/// Preserves original order on equal scores (stable sort).
 List<({ArticleCardEntity card, int score})> searchCards(
   Iterable<ArticleCardEntity> cards,
   String query,
@@ -29,8 +40,10 @@ List<({ArticleCardEntity card, int score})> searchCards(
     return cards.map((card) => (card: card, score: 0)).toList();
   }
 
-  final results = <({ArticleCardEntity card, int score})>[];
+  final indexed = <({ArticleCardEntity card, int score, int index})>[];
+  var pos = 0;
   for (final card in cards) {
+    final currentIndex = pos++;
     final blob = card.searchBlob;
     if (!terms.every((term) => termPattern(term).hasMatch(blob))) continue;
 
@@ -48,10 +61,14 @@ List<({ArticleCardEntity card, int score})> searchCards(
       if (pattern.hasMatch(excerpt)) score += 1;
       score += pattern.allMatches(blob).length;
     }
-    results.add((card: card, score: score));
+    indexed.add((card: card, score: score, index: currentIndex));
   }
-  results.sort((a, b) => b.score.compareTo(a.score));
-  return results;
+  indexed.sort((a, b) {
+    final byScore = b.score.compareTo(a.score);
+    if (byScore != 0) return byScore;
+    return a.index.compareTo(b.index);
+  });
+  return indexed.map((entry) => (card: entry.card, score: entry.score)).toList();
 }
 
 SearchMatchKind matchKindOf(ArticleCardEntity card, String query) {
@@ -81,8 +98,9 @@ SearchMatchKind matchKindOf(ArticleCardEntity card, String query) {
 
 int bodyScore(String body, List<String> terms) {
   var hits = 0;
+  final lower = body.toLowerCase();
   for (final term in terms) {
-    hits += termPattern(term).allMatches(body.toLowerCase()).length;
+    hits += termPattern(term).allMatches(lower).length;
   }
   return hits;
 }

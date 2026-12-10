@@ -34,12 +34,20 @@ abstract final class Endpoint {
   static const Duration rssMemoryTtl = Duration(seconds: 120);
   static const int articleCacheSize = 128;
 
+  static const Duration sitemapIndexMemoryTtl = Duration(hours: 1);
   static const Duration sitemapIndexTtl = Duration(hours: 12);
   static const Duration sitemapDayTtl = Duration(hours: 6);
 
-  static const Duration connectTimeout = Duration(seconds: 10);
-  static const Duration receiveTimeout = Duration(seconds: 30);
-  static const Duration corpusTimeout = Duration(seconds: 60);
+  static const Duration connectTimeout = Duration(
+    milliseconds: EnvConfig.connectTimeoutMs,
+  );
+  static const Duration receiveTimeout = Duration(
+    milliseconds: EnvConfig.receiveTimeoutMs,
+  );
+  static const Duration corpusTimeout = Duration(
+    milliseconds: EnvConfig.corpusTimeoutMs,
+  );
+  static const Duration probeTimeout = Duration(seconds: 8);
 
   static const int retryCount = 2;
   static const List<Duration> retryDelays = [

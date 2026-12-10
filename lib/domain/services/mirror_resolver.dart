@@ -1,4 +1,5 @@
 import 'package:fread/core/constant/mirror_catalog.dart';
+import 'package:fread/core/networks/failure.dart';
 import 'package:fread/core/parsing/url_normalizer.dart';
 import 'package:fread/domain/entities/mirror/mirror_entities.dart';
 import 'package:fread/domain/enums/app_enums.dart';
@@ -9,17 +10,31 @@ class MirrorResolver {
   MirrorResolver({
     List<MirrorSourceEntity>? sources,
     Map<String, MirrorHealthEntity>? health,
-    this._preferredId,
+    String? preferredId,
     this.autoFallback = true,
+    this.onHealthChanged,
   }) : sources = sources ?? MirrorCatalog.defaults(),
-       _health = Map.of(health ?? const {});
+       _health = Map.of(health ?? const {}),
+       _preferredId = _canonicalizeId(
+         sources ?? MirrorCatalog.defaults(),
+         preferredId,
+       );
 
   final List<MirrorSourceEntity> sources;
+  final void Function(Map<String, MirrorHealthEntity> health)? onHealthChanged;
   Map<String, MirrorHealthEntity> _health;
   String? _preferredId;
   bool autoFallback;
   String? _lastOriginalUrl;
   String? _lastSourceId;
+
+  static String? _canonicalizeId(
+    List<MirrorSourceEntity> sources,
+    String? id,
+  ) {
+    if (id == null || id.isEmpty) return null;
+    return MirrorCatalog.byId(sources, id)?.id;
+  }
 
   String? get preferredId => _preferredId;
 
@@ -34,14 +49,18 @@ class MirrorResolver {
       )
       .toList();
 
-  MirrorHealthEntity healthFor(String id) =>
-      _health[id] ?? MirrorHealthEntity(mirrorId: id);
+  MirrorHealthEntity healthFor(String id) {
+    final canonical = MirrorCatalog.byId(sources, id)?.id ?? id;
+    return _health[canonical] ?? MirrorHealthEntity(mirrorId: canonical);
+  }
 
   void replaceHealth(Map<String, MirrorHealthEntity> health) {
     _health = Map.of(health);
   }
 
-  void setPreferred(String? id) => _preferredId = id;
+  void setPreferred(String? id) {
+    _preferredId = _canonicalizeId(sources, id);
+  }
 
   List<MirrorSourceEntity> get _ordered {
     final preferred = MirrorCatalog.byId(sources, _preferredId);
@@ -56,9 +75,10 @@ class MirrorResolver {
   MirrorSourceEntity? sourceForUrl(String url) {
     final uri = Uri.tryParse(url);
     if (uri == null || uri.host.isEmpty) return null;
+    final host = uri.host.toLowerCase();
     for (final source in sources) {
-      if (source.displayUrl == uri.host ||
-          source.urlTemplate.contains(uri.host)) {
+      if (source.displayUrl.toLowerCase() == host ||
+          source.urlTemplate.toLowerCase().contains(host)) {
         return source;
       }
     }
@@ -66,17 +86,31 @@ class MirrorResolver {
   }
 
   /// Resolves any target into a URL on the best available mirror.
+  /// - When [autoFallback] is `false` and a preferred mirror is selected,
+  ///   always tries the preferred mirror even if marked `down`.
+  /// - When all mirrors are `down`, resets health once to avoid a dead end.
   String? resolve(String originalUrl) {
     final ordered = _ordered;
     if (ordered.isEmpty) return null;
-    final available = ordered.where((source) {
-      final status = healthFor(source.id).status;
-      return status != MirrorStatus.down;
-    }).toList();
-    final source = available.isNotEmpty ? available.first : ordered.first;
+
+    MirrorSourceEntity chosen;
+    if (!autoFallback) {
+      chosen = ordered.first;
+    } else {
+      final available = ordered.where((source) {
+        return healthFor(source.id).status != MirrorStatus.down;
+      }).toList();
+      if (available.isNotEmpty) {
+        chosen = available.first;
+      } else {
+        resetHealth();
+        chosen = ordered.first;
+      }
+    }
+
     _lastOriginalUrl = originalUrl;
-    _lastSourceId = source.id;
-    return build(source, originalUrl);
+    _lastSourceId = chosen.id;
+    return build(chosen, originalUrl);
   }
 
   /// Resolves [originalUrl] on [mirrorId] specifically.
@@ -88,18 +122,55 @@ class MirrorResolver {
     return build(source, originalUrl);
   }
 
-  /// The next mirror not in [attempted], or `null` when the catalog is spent.
-  String? nextFallback({Set<String> attempted = const {}}) {
+  /// Returns the next mirror candidate (preferring [preferKind] when set, e.g.
+  /// trying native mirrors before WebView per `FEATURES.md §4`), skipping
+  /// [attempted] and `down` mirrors. If all remaining candidates are `down`,
+  /// resets health once and retries. Returns `null` when `!autoFallback` or no
+  /// candidate remains.
+  MirrorSourceEntity? nextFallbackSource({
+    Set<String> attempted = const {},
+    MirrorKind? preferKind,
+  }) {
+    if (!autoFallback) return null;
+    if (sources.length <= 1) return null;
+    final tried = {
+      ...attempted.map((id) => MirrorCatalog.byId(sources, id)?.id ?? id),
+      ?_lastSourceId,
+    };
+
+    var candidates = _ordered.where((s) => !tried.contains(s.id)).toList();
+    if (candidates.isEmpty) return null;
+
+    if (preferKind != null) {
+      final preferred = candidates.where((s) => s.kind == preferKind).toList();
+      final others = candidates.where((s) => s.kind != preferKind).toList();
+      candidates = [...preferred, ...others];
+    }
+
+    final healthy = candidates
+        .where((s) => healthFor(s.id).status != MirrorStatus.down)
+        .toList();
+    if (healthy.isNotEmpty) return healthy.first;
+
+    // All remaining candidates are down: reset health once and retry.
+    resetHealth();
+    return candidates.first;
+  }
+
+  /// The next mirror URL not in [attempted], or `null` when the catalog is spent.
+  String? nextFallback({
+    Set<String> attempted = const {},
+    MirrorKind? preferKind,
+  }) {
     final original = _lastOriginalUrl;
     if (original == null) return null;
-    for (final source in _ordered) {
-      if (source.id == _lastSourceId) continue;
-      if (attempted.contains(source.id)) continue;
-      if (!autoFallback) return null;
-      _lastSourceId = source.id;
-      return build(source, original);
-    }
-    return null;
+    final next = nextFallbackSource(
+      attempted: attempted,
+      preferKind: preferKind,
+    );
+    if (next == null) return null;
+    _lastSourceId = next.id;
+    return build(next, original);
   }
 
   String? currentSourceId() => _lastSourceId;
@@ -121,10 +192,7 @@ class MirrorResolver {
       }
       return '$base/${target.replaceAll(RegExp(r'^/+'), '')}';
     }
-    return source.urlTemplate.replaceAll(
-      '{url}',
-      Uri.encodeComponent(absolute),
-    );
+    return MirrorCatalog.buildUrl(source, absolute);
   }
 
   String _absoluteOriginal(String target) {
@@ -140,20 +208,29 @@ class MirrorResolver {
   }
 
   void reportSuccess([String? id]) {
-    final key = id ?? _lastSourceId;
-    if (key == null) return;
-    final current = healthFor(key);
-    _health[key] = current.recordSuccess();
+    final raw = id ?? _lastSourceId;
+    if (raw == null) return;
+    final key = MirrorCatalog.byId(sources, raw)?.id ?? raw;
+    _health[key] = healthFor(key).recordSuccess();
+    _notifyHealth();
   }
 
   void reportSuccessWithLatency(String id, int latencyMs) {
-    _health[id] = healthFor(id).recordSuccess(latency: latencyMs);
+    final key = MirrorCatalog.byId(sources, id)?.id ?? id;
+    _health[key] = healthFor(key).recordSuccess(latency: latencyMs);
+    _notifyHealth();
   }
 
-  void reportFailure([String? id, String message = 'Request failed']) {
-    final key = id ?? _lastSourceId;
-    if (key == null) return;
-    _health[key] = healthFor(key).recordFailure(message);
+  void reportFailure([
+    String? id,
+    String message = 'Request failed',
+    ErrorCode? code,
+  ]) {
+    final raw = id ?? _lastSourceId;
+    if (raw == null) return;
+    final key = MirrorCatalog.byId(sources, raw)?.id ?? raw;
+    _health[key] = healthFor(key).recordFailure(message, code: code);
+    _notifyHealth();
   }
 
   void resetHealth([String? id]) {
@@ -161,8 +238,15 @@ class MirrorResolver {
       for (final source in sources) {
         _health[source.id] = healthFor(source.id).reset();
       }
+      _notifyHealth();
       return;
     }
-    _health[id] = healthFor(id).reset();
+    final key = MirrorCatalog.byId(sources, id)?.id ?? id;
+    _health[key] = healthFor(key).reset();
+    _notifyHealth();
+  }
+
+  void _notifyHealth() {
+    onHealthChanged?.call(Map.unmodifiable(_health));
   }
 }

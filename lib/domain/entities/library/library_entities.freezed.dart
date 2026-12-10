@@ -314,7 +314,7 @@ $ArticleCardEntityCopyWith<$Res> get card {
 /// @nodoc
 mixin _$OfflineArticleEntity {
 
- String get slug; String get title; String get canonicalUrl; String get directory; DateTime get savedAt; DateTime? get updatedAt; int get imageCount; int get sizeBytes; String get mirrorId; bool get partial; String get contentHash;
+ String get slug; String get title; String get canonicalUrl; String get directory; DateTime get savedAt; DateTime? get updatedAt; DateTime? get lastOpenedAt; int get imageCount; int get sizeBytes; String get mirrorId; bool get partial; String get contentHash;
 /// Create a copy of OfflineArticleEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -327,16 +327,16 @@ $OfflineArticleEntityCopyWith<OfflineArticleEntity> get copyWith => _$OfflineArt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OfflineArticleEntity&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.title, title) || other.title == title)&&(identical(other.canonicalUrl, canonicalUrl) || other.canonicalUrl == canonicalUrl)&&(identical(other.directory, directory) || other.directory == directory)&&(identical(other.savedAt, savedAt) || other.savedAt == savedAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.imageCount, imageCount) || other.imageCount == imageCount)&&(identical(other.sizeBytes, sizeBytes) || other.sizeBytes == sizeBytes)&&(identical(other.mirrorId, mirrorId) || other.mirrorId == mirrorId)&&(identical(other.partial, partial) || other.partial == partial)&&(identical(other.contentHash, contentHash) || other.contentHash == contentHash));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OfflineArticleEntity&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.title, title) || other.title == title)&&(identical(other.canonicalUrl, canonicalUrl) || other.canonicalUrl == canonicalUrl)&&(identical(other.directory, directory) || other.directory == directory)&&(identical(other.savedAt, savedAt) || other.savedAt == savedAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.lastOpenedAt, lastOpenedAt) || other.lastOpenedAt == lastOpenedAt)&&(identical(other.imageCount, imageCount) || other.imageCount == imageCount)&&(identical(other.sizeBytes, sizeBytes) || other.sizeBytes == sizeBytes)&&(identical(other.mirrorId, mirrorId) || other.mirrorId == mirrorId)&&(identical(other.partial, partial) || other.partial == partial)&&(identical(other.contentHash, contentHash) || other.contentHash == contentHash));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,slug,title,canonicalUrl,directory,savedAt,updatedAt,imageCount,sizeBytes,mirrorId,partial,contentHash);
+int get hashCode => Object.hash(runtimeType,slug,title,canonicalUrl,directory,savedAt,updatedAt,lastOpenedAt,imageCount,sizeBytes,mirrorId,partial,contentHash);
 
 @override
 String toString() {
-  return 'OfflineArticleEntity(slug: $slug, title: $title, canonicalUrl: $canonicalUrl, directory: $directory, savedAt: $savedAt, updatedAt: $updatedAt, imageCount: $imageCount, sizeBytes: $sizeBytes, mirrorId: $mirrorId, partial: $partial, contentHash: $contentHash)';
+  return 'OfflineArticleEntity(slug: $slug, title: $title, canonicalUrl: $canonicalUrl, directory: $directory, savedAt: $savedAt, updatedAt: $updatedAt, lastOpenedAt: $lastOpenedAt, imageCount: $imageCount, sizeBytes: $sizeBytes, mirrorId: $mirrorId, partial: $partial, contentHash: $contentHash)';
 }
 
 
@@ -347,7 +347,7 @@ abstract mixin class $OfflineArticleEntityCopyWith<$Res>  {
   factory $OfflineArticleEntityCopyWith(OfflineArticleEntity value, $Res Function(OfflineArticleEntity) _then) = _$OfflineArticleEntityCopyWithImpl;
 @useResult
 $Res call({
- String slug, String title, String canonicalUrl, String directory, DateTime savedAt, DateTime? updatedAt, int imageCount, int sizeBytes, String mirrorId, bool partial, String contentHash
+ String slug, String title, String canonicalUrl, String directory, DateTime savedAt, DateTime? updatedAt, DateTime? lastOpenedAt, int imageCount, int sizeBytes, String mirrorId, bool partial, String contentHash
 });
 
 
@@ -364,7 +364,7 @@ class _$OfflineArticleEntityCopyWithImpl<$Res>
 
 /// Create a copy of OfflineArticleEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? slug = null,Object? title = null,Object? canonicalUrl = null,Object? directory = null,Object? savedAt = null,Object? updatedAt = freezed,Object? imageCount = null,Object? sizeBytes = null,Object? mirrorId = null,Object? partial = null,Object? contentHash = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? slug = null,Object? title = null,Object? canonicalUrl = null,Object? directory = null,Object? savedAt = null,Object? updatedAt = freezed,Object? lastOpenedAt = freezed,Object? imageCount = null,Object? sizeBytes = null,Object? mirrorId = null,Object? partial = null,Object? contentHash = null,}) {
   return _then(_self.copyWith(
 slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -372,6 +372,7 @@ as String,canonicalUrl: null == canonicalUrl ? _self.canonicalUrl : canonicalUrl
 as String,directory: null == directory ? _self.directory : directory // ignore: cast_nullable_to_non_nullable
 as String,savedAt: null == savedAt ? _self.savedAt : savedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,lastOpenedAt: freezed == lastOpenedAt ? _self.lastOpenedAt : lastOpenedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,imageCount: null == imageCount ? _self.imageCount : imageCount // ignore: cast_nullable_to_non_nullable
 as int,sizeBytes: null == sizeBytes ? _self.sizeBytes : sizeBytes // ignore: cast_nullable_to_non_nullable
 as int,mirrorId: null == mirrorId ? _self.mirrorId : mirrorId // ignore: cast_nullable_to_non_nullable
@@ -462,10 +463,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String slug,  String title,  String canonicalUrl,  String directory,  DateTime savedAt,  DateTime? updatedAt,  int imageCount,  int sizeBytes,  String mirrorId,  bool partial,  String contentHash)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String slug,  String title,  String canonicalUrl,  String directory,  DateTime savedAt,  DateTime? updatedAt,  DateTime? lastOpenedAt,  int imageCount,  int sizeBytes,  String mirrorId,  bool partial,  String contentHash)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OfflineArticleEntity() when $default != null:
-return $default(_that.slug,_that.title,_that.canonicalUrl,_that.directory,_that.savedAt,_that.updatedAt,_that.imageCount,_that.sizeBytes,_that.mirrorId,_that.partial,_that.contentHash);case _:
+return $default(_that.slug,_that.title,_that.canonicalUrl,_that.directory,_that.savedAt,_that.updatedAt,_that.lastOpenedAt,_that.imageCount,_that.sizeBytes,_that.mirrorId,_that.partial,_that.contentHash);case _:
   return orElse();
 
 }
@@ -483,10 +484,10 @@ return $default(_that.slug,_that.title,_that.canonicalUrl,_that.directory,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String slug,  String title,  String canonicalUrl,  String directory,  DateTime savedAt,  DateTime? updatedAt,  int imageCount,  int sizeBytes,  String mirrorId,  bool partial,  String contentHash)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String slug,  String title,  String canonicalUrl,  String directory,  DateTime savedAt,  DateTime? updatedAt,  DateTime? lastOpenedAt,  int imageCount,  int sizeBytes,  String mirrorId,  bool partial,  String contentHash)  $default,) {final _that = this;
 switch (_that) {
 case _OfflineArticleEntity():
-return $default(_that.slug,_that.title,_that.canonicalUrl,_that.directory,_that.savedAt,_that.updatedAt,_that.imageCount,_that.sizeBytes,_that.mirrorId,_that.partial,_that.contentHash);case _:
+return $default(_that.slug,_that.title,_that.canonicalUrl,_that.directory,_that.savedAt,_that.updatedAt,_that.lastOpenedAt,_that.imageCount,_that.sizeBytes,_that.mirrorId,_that.partial,_that.contentHash);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -503,10 +504,10 @@ return $default(_that.slug,_that.title,_that.canonicalUrl,_that.directory,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String slug,  String title,  String canonicalUrl,  String directory,  DateTime savedAt,  DateTime? updatedAt,  int imageCount,  int sizeBytes,  String mirrorId,  bool partial,  String contentHash)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String slug,  String title,  String canonicalUrl,  String directory,  DateTime savedAt,  DateTime? updatedAt,  DateTime? lastOpenedAt,  int imageCount,  int sizeBytes,  String mirrorId,  bool partial,  String contentHash)?  $default,) {final _that = this;
 switch (_that) {
 case _OfflineArticleEntity() when $default != null:
-return $default(_that.slug,_that.title,_that.canonicalUrl,_that.directory,_that.savedAt,_that.updatedAt,_that.imageCount,_that.sizeBytes,_that.mirrorId,_that.partial,_that.contentHash);case _:
+return $default(_that.slug,_that.title,_that.canonicalUrl,_that.directory,_that.savedAt,_that.updatedAt,_that.lastOpenedAt,_that.imageCount,_that.sizeBytes,_that.mirrorId,_that.partial,_that.contentHash);case _:
   return null;
 
 }
@@ -518,7 +519,7 @@ return $default(_that.slug,_that.title,_that.canonicalUrl,_that.directory,_that.
 @JsonSerializable()
 
 class _OfflineArticleEntity implements OfflineArticleEntity {
-  const _OfflineArticleEntity({required this.slug, required this.title, required this.canonicalUrl, required this.directory, required this.savedAt, this.updatedAt, this.imageCount = 0, this.sizeBytes = 0, this.mirrorId = 'freedium', this.partial = false, this.contentHash = ''});
+  const _OfflineArticleEntity({required this.slug, required this.title, required this.canonicalUrl, required this.directory, required this.savedAt, this.updatedAt, this.lastOpenedAt, this.imageCount = 0, this.sizeBytes = 0, this.mirrorId = 'freedium', this.partial = false, this.contentHash = ''});
   factory _OfflineArticleEntity.fromJson(Map<String, dynamic> json) => _$OfflineArticleEntityFromJson(json);
 
 @override final  String slug;
@@ -527,6 +528,7 @@ class _OfflineArticleEntity implements OfflineArticleEntity {
 @override final  String directory;
 @override final  DateTime savedAt;
 @override final  DateTime? updatedAt;
+@override final  DateTime? lastOpenedAt;
 @override@JsonKey() final  int imageCount;
 @override@JsonKey() final  int sizeBytes;
 @override@JsonKey() final  String mirrorId;
@@ -546,16 +548,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OfflineArticleEntity&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.title, title) || other.title == title)&&(identical(other.canonicalUrl, canonicalUrl) || other.canonicalUrl == canonicalUrl)&&(identical(other.directory, directory) || other.directory == directory)&&(identical(other.savedAt, savedAt) || other.savedAt == savedAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.imageCount, imageCount) || other.imageCount == imageCount)&&(identical(other.sizeBytes, sizeBytes) || other.sizeBytes == sizeBytes)&&(identical(other.mirrorId, mirrorId) || other.mirrorId == mirrorId)&&(identical(other.partial, partial) || other.partial == partial)&&(identical(other.contentHash, contentHash) || other.contentHash == contentHash));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OfflineArticleEntity&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.title, title) || other.title == title)&&(identical(other.canonicalUrl, canonicalUrl) || other.canonicalUrl == canonicalUrl)&&(identical(other.directory, directory) || other.directory == directory)&&(identical(other.savedAt, savedAt) || other.savedAt == savedAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.lastOpenedAt, lastOpenedAt) || other.lastOpenedAt == lastOpenedAt)&&(identical(other.imageCount, imageCount) || other.imageCount == imageCount)&&(identical(other.sizeBytes, sizeBytes) || other.sizeBytes == sizeBytes)&&(identical(other.mirrorId, mirrorId) || other.mirrorId == mirrorId)&&(identical(other.partial, partial) || other.partial == partial)&&(identical(other.contentHash, contentHash) || other.contentHash == contentHash));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,slug,title,canonicalUrl,directory,savedAt,updatedAt,imageCount,sizeBytes,mirrorId,partial,contentHash);
+int get hashCode => Object.hash(runtimeType,slug,title,canonicalUrl,directory,savedAt,updatedAt,lastOpenedAt,imageCount,sizeBytes,mirrorId,partial,contentHash);
 
 @override
 String toString() {
-  return 'OfflineArticleEntity(slug: $slug, title: $title, canonicalUrl: $canonicalUrl, directory: $directory, savedAt: $savedAt, updatedAt: $updatedAt, imageCount: $imageCount, sizeBytes: $sizeBytes, mirrorId: $mirrorId, partial: $partial, contentHash: $contentHash)';
+  return 'OfflineArticleEntity(slug: $slug, title: $title, canonicalUrl: $canonicalUrl, directory: $directory, savedAt: $savedAt, updatedAt: $updatedAt, lastOpenedAt: $lastOpenedAt, imageCount: $imageCount, sizeBytes: $sizeBytes, mirrorId: $mirrorId, partial: $partial, contentHash: $contentHash)';
 }
 
 
@@ -566,7 +568,7 @@ abstract mixin class _$OfflineArticleEntityCopyWith<$Res> implements $OfflineArt
   factory _$OfflineArticleEntityCopyWith(_OfflineArticleEntity value, $Res Function(_OfflineArticleEntity) _then) = __$OfflineArticleEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String slug, String title, String canonicalUrl, String directory, DateTime savedAt, DateTime? updatedAt, int imageCount, int sizeBytes, String mirrorId, bool partial, String contentHash
+ String slug, String title, String canonicalUrl, String directory, DateTime savedAt, DateTime? updatedAt, DateTime? lastOpenedAt, int imageCount, int sizeBytes, String mirrorId, bool partial, String contentHash
 });
 
 
@@ -583,7 +585,7 @@ class __$OfflineArticleEntityCopyWithImpl<$Res>
 
 /// Create a copy of OfflineArticleEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? slug = null,Object? title = null,Object? canonicalUrl = null,Object? directory = null,Object? savedAt = null,Object? updatedAt = freezed,Object? imageCount = null,Object? sizeBytes = null,Object? mirrorId = null,Object? partial = null,Object? contentHash = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? slug = null,Object? title = null,Object? canonicalUrl = null,Object? directory = null,Object? savedAt = null,Object? updatedAt = freezed,Object? lastOpenedAt = freezed,Object? imageCount = null,Object? sizeBytes = null,Object? mirrorId = null,Object? partial = null,Object? contentHash = null,}) {
   return _then(_OfflineArticleEntity(
 slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -591,6 +593,7 @@ as String,canonicalUrl: null == canonicalUrl ? _self.canonicalUrl : canonicalUrl
 as String,directory: null == directory ? _self.directory : directory // ignore: cast_nullable_to_non_nullable
 as String,savedAt: null == savedAt ? _self.savedAt : savedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,lastOpenedAt: freezed == lastOpenedAt ? _self.lastOpenedAt : lastOpenedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,imageCount: null == imageCount ? _self.imageCount : imageCount // ignore: cast_nullable_to_non_nullable
 as int,sizeBytes: null == sizeBytes ? _self.sizeBytes : sizeBytes // ignore: cast_nullable_to_non_nullable
 as int,mirrorId: null == mirrorId ? _self.mirrorId : mirrorId // ignore: cast_nullable_to_non_nullable
@@ -607,7 +610,7 @@ as String,
 /// @nodoc
 mixin _$HistoryEntryEntity {
 
- String get slug; String get title; String get url; DateTime get readAt; double get progress; ArticleSource get source; String? get coverUrl; String? get mirrorId;
+ String get slug; String get title; String get url; DateTime get readAt; double get progress;@JsonKey(unknownEnumValue: ArticleSource.unknown) ArticleSource get source; String? get coverUrl; String? get mirrorId;
 /// Create a copy of HistoryEntryEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -640,7 +643,7 @@ abstract mixin class $HistoryEntryEntityCopyWith<$Res>  {
   factory $HistoryEntryEntityCopyWith(HistoryEntryEntity value, $Res Function(HistoryEntryEntity) _then) = _$HistoryEntryEntityCopyWithImpl;
 @useResult
 $Res call({
- String slug, String title, String url, DateTime readAt, double progress, ArticleSource source, String? coverUrl, String? mirrorId
+ String slug, String title, String url, DateTime readAt, double progress,@JsonKey(unknownEnumValue: ArticleSource.unknown) ArticleSource source, String? coverUrl, String? mirrorId
 });
 
 
@@ -752,7 +755,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String slug,  String title,  String url,  DateTime readAt,  double progress,  ArticleSource source,  String? coverUrl,  String? mirrorId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String slug,  String title,  String url,  DateTime readAt,  double progress, @JsonKey(unknownEnumValue: ArticleSource.unknown)  ArticleSource source,  String? coverUrl,  String? mirrorId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HistoryEntryEntity() when $default != null:
 return $default(_that.slug,_that.title,_that.url,_that.readAt,_that.progress,_that.source,_that.coverUrl,_that.mirrorId);case _:
@@ -773,7 +776,7 @@ return $default(_that.slug,_that.title,_that.url,_that.readAt,_that.progress,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String slug,  String title,  String url,  DateTime readAt,  double progress,  ArticleSource source,  String? coverUrl,  String? mirrorId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String slug,  String title,  String url,  DateTime readAt,  double progress, @JsonKey(unknownEnumValue: ArticleSource.unknown)  ArticleSource source,  String? coverUrl,  String? mirrorId)  $default,) {final _that = this;
 switch (_that) {
 case _HistoryEntryEntity():
 return $default(_that.slug,_that.title,_that.url,_that.readAt,_that.progress,_that.source,_that.coverUrl,_that.mirrorId);case _:
@@ -793,7 +796,7 @@ return $default(_that.slug,_that.title,_that.url,_that.readAt,_that.progress,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String slug,  String title,  String url,  DateTime readAt,  double progress,  ArticleSource source,  String? coverUrl,  String? mirrorId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String slug,  String title,  String url,  DateTime readAt,  double progress, @JsonKey(unknownEnumValue: ArticleSource.unknown)  ArticleSource source,  String? coverUrl,  String? mirrorId)?  $default,) {final _that = this;
 switch (_that) {
 case _HistoryEntryEntity() when $default != null:
 return $default(_that.slug,_that.title,_that.url,_that.readAt,_that.progress,_that.source,_that.coverUrl,_that.mirrorId);case _:
@@ -808,7 +811,7 @@ return $default(_that.slug,_that.title,_that.url,_that.readAt,_that.progress,_th
 @JsonSerializable()
 
 class _HistoryEntryEntity implements HistoryEntryEntity {
-  const _HistoryEntryEntity({required this.slug, required this.title, required this.url, required this.readAt, this.progress = 0.0, this.source = ArticleSource.unknown, this.coverUrl, this.mirrorId});
+  const _HistoryEntryEntity({required this.slug, required this.title, required this.url, required this.readAt, this.progress = 0.0, @JsonKey(unknownEnumValue: ArticleSource.unknown) this.source = ArticleSource.unknown, this.coverUrl, this.mirrorId});
   factory _HistoryEntryEntity.fromJson(Map<String, dynamic> json) => _$HistoryEntryEntityFromJson(json);
 
 @override final  String slug;
@@ -816,7 +819,7 @@ class _HistoryEntryEntity implements HistoryEntryEntity {
 @override final  String url;
 @override final  DateTime readAt;
 @override@JsonKey() final  double progress;
-@override@JsonKey() final  ArticleSource source;
+@override@JsonKey(unknownEnumValue: ArticleSource.unknown) final  ArticleSource source;
 @override final  String? coverUrl;
 @override final  String? mirrorId;
 
@@ -853,7 +856,7 @@ abstract mixin class _$HistoryEntryEntityCopyWith<$Res> implements $HistoryEntry
   factory _$HistoryEntryEntityCopyWith(_HistoryEntryEntity value, $Res Function(_HistoryEntryEntity) _then) = __$HistoryEntryEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String slug, String title, String url, DateTime readAt, double progress, ArticleSource source, String? coverUrl, String? mirrorId
+ String slug, String title, String url, DateTime readAt, double progress,@JsonKey(unknownEnumValue: ArticleSource.unknown) ArticleSource source, String? coverUrl, String? mirrorId
 });
 
 

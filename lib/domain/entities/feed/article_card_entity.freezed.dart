@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ArticleCardEntity {
 
- String get slug; String get title; String get url; String get excerpt; String get creator; String get collection; int get readingTime; DateTime? get publishedAt; String? get imageUrl; String? get originalUrl; String get cardType; ArticleSource get source;
+ String get slug; String get title; String get url; String get excerpt; String get creator; String get collection; int get readingTime; DateTime? get publishedAt; String? get imageUrl; String? get originalUrl; String get cardType;@JsonKey(unknownEnumValue: ArticleSource.unknown) ArticleSource get source;
 /// Create a copy of ArticleCardEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $ArticleCardEntityCopyWith<$Res>  {
   factory $ArticleCardEntityCopyWith(ArticleCardEntity value, $Res Function(ArticleCardEntity) _then) = _$ArticleCardEntityCopyWithImpl;
 @useResult
 $Res call({
- String slug, String title, String url, String excerpt, String creator, String collection, int readingTime, DateTime? publishedAt, String? imageUrl, String? originalUrl, String cardType, ArticleSource source
+ String slug, String title, String url, String excerpt, String creator, String collection, int readingTime, DateTime? publishedAt, String? imageUrl, String? originalUrl, String cardType,@JsonKey(unknownEnumValue: ArticleSource.unknown) ArticleSource source
 });
 
 
@@ -164,7 +164,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String slug,  String title,  String url,  String excerpt,  String creator,  String collection,  int readingTime,  DateTime? publishedAt,  String? imageUrl,  String? originalUrl,  String cardType,  ArticleSource source)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String slug,  String title,  String url,  String excerpt,  String creator,  String collection,  int readingTime,  DateTime? publishedAt,  String? imageUrl,  String? originalUrl,  String cardType, @JsonKey(unknownEnumValue: ArticleSource.unknown)  ArticleSource source)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ArticleCardEntity() when $default != null:
 return $default(_that.slug,_that.title,_that.url,_that.excerpt,_that.creator,_that.collection,_that.readingTime,_that.publishedAt,_that.imageUrl,_that.originalUrl,_that.cardType,_that.source);case _:
@@ -185,7 +185,7 @@ return $default(_that.slug,_that.title,_that.url,_that.excerpt,_that.creator,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String slug,  String title,  String url,  String excerpt,  String creator,  String collection,  int readingTime,  DateTime? publishedAt,  String? imageUrl,  String? originalUrl,  String cardType,  ArticleSource source)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String slug,  String title,  String url,  String excerpt,  String creator,  String collection,  int readingTime,  DateTime? publishedAt,  String? imageUrl,  String? originalUrl,  String cardType, @JsonKey(unknownEnumValue: ArticleSource.unknown)  ArticleSource source)  $default,) {final _that = this;
 switch (_that) {
 case _ArticleCardEntity():
 return $default(_that.slug,_that.title,_that.url,_that.excerpt,_that.creator,_that.collection,_that.readingTime,_that.publishedAt,_that.imageUrl,_that.originalUrl,_that.cardType,_that.source);case _:
@@ -205,7 +205,7 @@ return $default(_that.slug,_that.title,_that.url,_that.excerpt,_that.creator,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String slug,  String title,  String url,  String excerpt,  String creator,  String collection,  int readingTime,  DateTime? publishedAt,  String? imageUrl,  String? originalUrl,  String cardType,  ArticleSource source)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String slug,  String title,  String url,  String excerpt,  String creator,  String collection,  int readingTime,  DateTime? publishedAt,  String? imageUrl,  String? originalUrl,  String cardType, @JsonKey(unknownEnumValue: ArticleSource.unknown)  ArticleSource source)?  $default,) {final _that = this;
 switch (_that) {
 case _ArticleCardEntity() when $default != null:
 return $default(_that.slug,_that.title,_that.url,_that.excerpt,_that.creator,_that.collection,_that.readingTime,_that.publishedAt,_that.imageUrl,_that.originalUrl,_that.cardType,_that.source);case _:
@@ -220,7 +220,7 @@ return $default(_that.slug,_that.title,_that.url,_that.excerpt,_that.creator,_th
 @JsonSerializable()
 
 class _ArticleCardEntity extends ArticleCardEntity {
-  const _ArticleCardEntity({required this.slug, required this.title, required this.url, this.excerpt = '', this.creator = '', this.collection = '', this.readingTime = 0, this.publishedAt, this.imageUrl, this.originalUrl, this.cardType = 'standard', this.source = ArticleSource.feed}): super._();
+  const _ArticleCardEntity({required this.slug, required this.title, required this.url, this.excerpt = '', this.creator = '', this.collection = '', this.readingTime = 0, this.publishedAt, this.imageUrl, this.originalUrl, this.cardType = 'standard', @JsonKey(unknownEnumValue: ArticleSource.unknown) this.source = ArticleSource.feed}): super._();
   factory _ArticleCardEntity.fromJson(Map<String, dynamic> json) => _$ArticleCardEntityFromJson(json);
 
 @override final  String slug;
@@ -234,7 +234,7 @@ class _ArticleCardEntity extends ArticleCardEntity {
 @override final  String? imageUrl;
 @override final  String? originalUrl;
 @override@JsonKey() final  String cardType;
-@override@JsonKey() final  ArticleSource source;
+@override@JsonKey(unknownEnumValue: ArticleSource.unknown) final  ArticleSource source;
 
 /// Create a copy of ArticleCardEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -269,7 +269,7 @@ abstract mixin class _$ArticleCardEntityCopyWith<$Res> implements $ArticleCardEn
   factory _$ArticleCardEntityCopyWith(_ArticleCardEntity value, $Res Function(_ArticleCardEntity) _then) = __$ArticleCardEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String slug, String title, String url, String excerpt, String creator, String collection, int readingTime, DateTime? publishedAt, String? imageUrl, String? originalUrl, String cardType, ArticleSource source
+ String slug, String title, String url, String excerpt, String creator, String collection, int readingTime, DateTime? publishedAt, String? imageUrl, String? originalUrl, String cardType,@JsonKey(unknownEnumValue: ArticleSource.unknown) ArticleSource source
 });
 
 

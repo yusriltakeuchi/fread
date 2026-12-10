@@ -10,15 +10,27 @@ _ReaderPreferencesEntity _$ReaderPreferencesEntityFromJson(
   Map<String, dynamic> json,
 ) => _ReaderPreferencesEntity(
   themeMode:
-      $enumDecodeNullable(_$ReaderThemeModeEnumMap, json['theme_mode']) ??
+      $enumDecodeNullable(
+        _$ReaderThemeModeEnumMap,
+        json['theme_mode'],
+        unknownValue: ReaderThemeMode.system,
+      ) ??
       ReaderThemeMode.system,
   fontFamily:
-      $enumDecodeNullable(_$ReaderFontFamilyEnumMap, json['font_family']) ??
+      $enumDecodeNullable(
+        _$ReaderFontFamilyEnumMap,
+        json['font_family'],
+        unknownValue: ReaderFontFamily.sans,
+      ) ??
       ReaderFontFamily.sans,
   fontSize: (json['font_size'] as num?)?.toDouble() ?? 17.0,
   lineHeight: (json['line_height'] as num?)?.toDouble() ?? 1.6,
   textAlign:
-      $enumDecodeNullable(_$ReaderTextAlignEnumMap, json['text_align']) ??
+      $enumDecodeNullable(
+        _$ReaderTextAlignEnumMap,
+        json['text_align'],
+        unknownValue: ReaderTextAlign.start,
+      ) ??
       ReaderTextAlign.start,
   showProgress: json['show_progress'] as bool? ?? true,
 );
@@ -56,7 +68,7 @@ const _$ReaderTextAlignEnumMap = {
 
 _AppSettingsEntity _$AppSettingsEntityFromJson(Map<String, dynamic> json) =>
     _AppSettingsEntity(
-      localeCode: json['locale_code'] as String? ?? 'id',
+      localeCode: json['locale_code'] as String? ?? 'system',
       preferredMirrorId: json['preferred_mirror_id'] as String?,
       autoFallback: json['auto_fallback'] as bool? ?? true,
       onboardingDone: json['onboarding_done'] as bool? ?? false,

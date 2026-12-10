@@ -1,0 +1,9 @@
+Ubuntu Font Family
+Copyright 2010, 2011 Canonical Ltd.
+
+This Font Software is licensed under the Ubuntu Font Licence, Version 1.0.
+Full license text: https://ubuntu.com/legal/font-licence
+
+Permission is granted to use, study, copy, merge, embed, modify, redistribute,
+and sell modified and unmodified copies of the Font Software in accordance with
+the Ubuntu Font Licence, Version 1.0.

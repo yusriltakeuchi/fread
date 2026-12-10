@@ -1,25 +1,35 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:fread/core/constant/endpoint.dart';
 import 'package:fread/core/networks/api_client.dart';
 import 'package:fread/core/networks/exceptions.dart';
 import 'package:fread/core/parsing/sitemap_parser.dart';
+import 'package:fread/core/utils/cancellation_token.dart';
 import 'package:fread/core/utils/log_utils.dart';
 import 'package:fread/domain/entities/search/search_entities.dart';
 import 'package:path_provider/path_provider.dart';
 
+int _corpusTempCounter = 0;
+
 class CorpusCacheStore {
-  CorpusCacheStore({required ApiClient apiClient}) : _api = apiClient;
+  CorpusCacheStore({required ApiClient apiClient, Directory? rootOverride})
+    : _api = apiClient,
+      _root = rootOverride;
 
   final ApiClient _api;
   Directory? _root;
   List<CorpusSitemapEntity>? _indexCache;
   DateTime? _indexFetchedAt;
+  final Map<String, String> _dayFetchedAt = {};
 
   Future<Directory> _ensureRoot() async {
     final cached = _root;
-    if (cached != null) return cached;
+    if (cached != null) {
+      await Directory('${cached.path}/sitemaps').create(recursive: true);
+      return cached;
+    }
     final base = await getApplicationCacheDirectory();
     final root = Directory('${base.path}/fread/corpus');
     await root.create(recursive: true);
@@ -33,12 +43,15 @@ class CorpusCacheStore {
     return File('${root.path}/$name');
   }
 
-  Future<List<CorpusSitemapEntity>> index({bool refresh = false}) async {
+  Future<List<CorpusSitemapEntity>> index({
+    bool refresh = false,
+    CancellationToken? cancel,
+  }) async {
     final now = DateTime.now();
     if (!refresh &&
         _indexCache != null &&
         _indexFetchedAt != null &&
-        now.difference(_indexFetchedAt!) < Endpoint.sitemapIndexTtl) {
+        now.difference(_indexFetchedAt!) < Endpoint.sitemapIndexMemoryTtl) {
       return _indexCache!;
     }
 
@@ -53,9 +66,13 @@ class CorpusCacheStore {
       }
     }
 
+    cancel?.throwIfCancelled();
+    final dioCancel = CancelToken();
+    cancel?.addListener(dioCancel.cancel);
     final result = await _api.getText(
       Endpoint.mediumSitemapIndex,
       timeout: Endpoint.corpusTimeout,
+      cancelToken: dioCancel,
     );
     final xml = result.fold((failure) => throw failure, (value) => value);
     final parsed = SitemapParser.index(xml);
@@ -72,6 +89,7 @@ class CorpusCacheStore {
   Future<List<String>> dayUrls(
     CorpusSitemapEntity entry, {
     bool refresh = false,
+    CancellationToken? cancel,
   }) async {
     final root = await _ensureRoot();
     final file = File('${root.path}/sitemaps/${entry.filename}');
@@ -80,12 +98,17 @@ class CorpusCacheStore {
       return SitemapParser.day(await file.readAsString());
     }
 
+    cancel?.throwIfCancelled();
+    final dioCancel = CancelToken();
+    cancel?.addListener(dioCancel.cancel);
     final result = await _api.getText(
       entry.url,
       timeout: Endpoint.corpusTimeout,
+      cancelToken: dioCancel,
     );
     final xml = result.fold((failure) => throw failure, (value) => value);
     await _writeAtomic(file, xml);
+    _dayFetchedAt[entry.filename] = DateTime.now().toUtc().toIso8601String();
     await _writeMeta();
     return SitemapParser.day(xml);
   }
@@ -105,21 +128,37 @@ class CorpusCacheStore {
   }
 
   Future<void> _writeMeta() async {
-    final root = await _ensureRoot();
-    final meta = File('${root.path}/meta.json');
-    await _writeAtomic(
-      meta,
-      jsonEncode({
-        'index_fetched_at': _indexFetchedAt?.toUtc().toIso8601String(),
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      }),
-    );
+    try {
+      final root = await _ensureRoot();
+      final meta = File('${root.path}/meta.json');
+      await _writeAtomic(
+        meta,
+        jsonEncode({
+          'index_fetched_at': _indexFetchedAt?.toUtc().toIso8601String(),
+          'day_fetched_at': Map<String, String>.of(_dayFetchedAt),
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        }),
+      );
+    } catch (error) {
+      AppLog.w('Could not write corpus meta.json', error);
+    }
   }
 
   Future<void> _writeAtomic(File file, String content) async {
-    final temp = File('${file.path}.tmp');
-    await temp.writeAsString(content, flush: true);
-    await temp.rename(file.path);
+    final suffix =
+        '${DateTime.now().microsecondsSinceEpoch}_${++_corpusTempCounter}';
+    final temp = File('${file.path}.$suffix.tmp');
+    try {
+      await temp.writeAsString(content, flush: true);
+      await temp.rename(file.path);
+    } catch (_) {
+      if (await temp.exists()) {
+        try {
+          await temp.delete();
+        } catch (_) {}
+      }
+      rethrow;
+    }
   }
 
   Future<({int files, int bytes})> stats() async {
@@ -129,7 +168,7 @@ class CorpusCacheStore {
     var count = 0;
     var bytes = 0;
     await for (final entity in folder.list()) {
-      if (entity is File) {
+      if (entity is File && !entity.path.endsWith('.tmp')) {
         count++;
         try {
           bytes += await entity.length();
@@ -152,5 +191,6 @@ class CorpusCacheStore {
     if (await meta.exists()) await meta.delete();
     _indexCache = null;
     _indexFetchedAt = null;
+    _dayFetchedAt.clear();
   }
 }

@@ -18,6 +18,7 @@ abstract final class RssParser {
       throw ParseException('Could not parse the RSS feed: ${error.message}');
     }
 
+    final cleanBase = baseUrl.replaceAll(RegExp(r'/+$'), '');
     final cards = <ArticleCardEntity>[];
     for (final item in document.descendantElements.where(
       (element) => element.localName == 'item',
@@ -38,9 +39,9 @@ abstract final class RssParser {
         ).ifEmpty(_childText(item, 'author')),
       );
       final pubRaw = _childText(item, 'pubDate').trim();
-      final published = parseDateTime(pubRaw) ?? parseRfc822Date(pubRaw);
-      final original = link.startsWith('$baseUrl/')
-          ? link.substring(baseUrl.length + 1)
+      final published = parseDateTime(pubRaw);
+      final original = link.startsWith('$cleanBase/')
+          ? link.substring(cleanBase.length + 1)
           : null;
 
       cards.add(

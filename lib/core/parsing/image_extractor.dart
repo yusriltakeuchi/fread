@@ -3,13 +3,16 @@ import 'package:fread/core/parsing/text_utils.dart';
 import 'package:fread/domain/entities/article/article_entities.dart';
 
 final RegExp _imgTag = RegExp(r'<img\b([^>]*)>', caseSensitive: false);
-final RegExp _imgAttr = RegExp(r'''([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')''');
+final RegExp _imgAttr = RegExp(
+  r'''([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))''',
+);
 final RegExp _figcaption = RegExp(
   r'<figcaption[^>]*>(.*?)</figcaption>',
   caseSensitive: false,
   dotAll: true,
 );
 final RegExp _tags = RegExp(r'<[^>]+>');
+final RegExp _numericPrefix = RegExp(r'^\s*(\d+(?:\.\d+)?)');
 
 /// Extracts inline images and the text that precedes each one.
 List<ArticleImageEntity> extractArticleImages(
@@ -24,18 +27,21 @@ List<ArticleImageEntity> extractArticleImages(
   var position = 0;
 
   for (final match in _imgTag.allMatches(bodyHtml)) {
+    final rawAttrs = match.group(1) ?? '';
     final attrs = <String, String>{};
-    for (final attr in _imgAttr.allMatches(match.group(1)!)) {
-      final value = attr.group(2) ?? attr.group(3) ?? '';
-      attrs[attr.group(1)!.toLowerCase()] = value;
+    for (final attr in _imgAttr.allMatches(rawAttrs)) {
+      final name = (attr.group(1) ?? '').toLowerCase();
+      if (name.isEmpty) continue;
+      final value = attr.group(2) ?? attr.group(3) ?? attr.group(4) ?? '';
+      attrs[name] = value;
     }
 
-    final source = attrs['src'] ?? attrs['data-src'] ?? '';
-    if (source.isEmpty || source.startsWith('data:')) continue;
+    final source = (attrs['src'] ?? attrs['data-src'] ?? '').trim();
+    if (source.isEmpty || source.toLowerCase().startsWith('data:')) continue;
 
     final className = (attrs['class'] ?? '').toLowerCase();
-    final width = int.tryParse(attrs['width'] ?? '');
-    final height = int.tryParse(attrs['height'] ?? '');
+    final width = _parseIntAttr(attrs['width']);
+    final height = _parseIntAttr(attrs['height']);
     if (className.contains('rounded-full') || className.contains('avatar')) {
       continue;
     }
@@ -43,7 +49,7 @@ List<ArticleImageEntity> extractArticleImages(
       continue;
     }
 
-    final fullSource = attrs['data-zoom-src'] ?? source;
+    final fullSource = (attrs['data-zoom-src'] ?? source).trim();
     final url = absoluteUrl(baseUrl, source) ?? source;
     if (!seen.add(url)) continue;
 
@@ -79,6 +85,13 @@ List<ArticleImageEntity> extractArticleImages(
     position = match.end;
   }
   return images;
+}
+
+int? _parseIntAttr(String? value) {
+  if (value == null || value.isEmpty) return null;
+  final match = _numericPrefix.firstMatch(value);
+  if (match == null) return null;
+  return double.tryParse(match.group(1) ?? '')?.round();
 }
 
 String _plainFragment(String fragment) =>

@@ -20,7 +20,7 @@ abstract final class FeedParser {
     final unlockedMatch = _unlockedPattern.firstMatch(html);
     final unlocked = unlockedMatch == null
         ? null
-        : int.tryParse(unlockedMatch.group(1)!);
+        : int.tryParse(unlockedMatch.group(1) ?? '');
 
     var rawItems = <dynamic>[];
     var rawRandom = <dynamic>[];
@@ -79,7 +79,8 @@ abstract final class FeedParser {
     String baseUrl = Endpoint.mirrorBase,
   ]) {
     if (raw is! Map) return null;
-    final cardType = (raw['cardType'] as String?) ?? 'standard';
+    final rawCardType = raw['cardType'];
+    final cardType = rawCardType == null ? 'standard' : '$rawCardType'.trim();
     final slug = '${raw['slug'] ?? ''}'.trim();
     if (cardType == 'quote' || cardType == 'stat' || slug.isEmpty) return null;
 
@@ -99,7 +100,7 @@ abstract final class FeedParser {
       readingTime: parseCountValue(raw['readingTime']),
       publishedAt: parseDateTime(raw['publishedAt']),
       imageUrl: absoluteUrl(baseUrl, raw['imageUrl']),
-      cardType: cardType,
+      cardType: cardType.isEmpty ? 'standard' : cardType,
       source: ArticleSource.feed,
     );
   }

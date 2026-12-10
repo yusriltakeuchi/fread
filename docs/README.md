@@ -4,7 +4,7 @@ Welcome to the official documentation repository for **fread** — a calm, fast,
 
 Structure, architecture, and the dependency baseline strictly follow **`tuner-mobile`**. Data fetching and parsing logic is a **Dart rewrite** of the Python **`freedium`** engine (`client.py`, `models.py`, `devalue.py`, `corpus.py`). That rewrite runs **entirely on the device**: fread has no backend, so the mobile app itself performs every scrape, devalue decode, sitemap scan, and cache write. User-facing feature coverage adopts **`birmehto/Freedium`** (favorites, offline, reader themes, multi-mirror fallback, share intent) remapped onto the DDD/BLoC architecture above.
 
-> **Repository status:** documentation complete, **no implementation code yet**. Every document here is the source of truth before the coding phase begins.
+> **Repository status:** implemented (v1 candidate) — all 15 screens, pure-Dart parsers, 3-tier cache, flavors (`dev`/`staging`/`prod`), CI, Makefile, and full ID/EN localization are in place. `flutter analyze` passes with 0 issues and all **123 tests** pass (`core/parsing` 87.3%, `domain` 81.5%, overall 62.3% non-generated line coverage).
 
 ---
 

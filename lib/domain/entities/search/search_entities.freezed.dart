@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SearchCriteriaEntity {
 
- String get query; SearchMode get mode; DateTime? get since; DateTime? get until; int get page; int get perPage; int get deepLimit; int get workers; int get corpusMaxResults; int get hydrateLimit; bool get verifiedOnly;
+ String get query;@JsonKey(unknownEnumValue: SearchMode.quick) SearchMode get mode; DateTime? get since; DateTime? get until; int get page; int get perPage; int get deepLimit; int get workers; int get corpusMaxResults; int get hydrateLimit; bool get verifiedOnly;
 /// Create a copy of SearchCriteriaEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $SearchCriteriaEntityCopyWith<$Res>  {
   factory $SearchCriteriaEntityCopyWith(SearchCriteriaEntity value, $Res Function(SearchCriteriaEntity) _then) = _$SearchCriteriaEntityCopyWithImpl;
 @useResult
 $Res call({
- String query, SearchMode mode, DateTime? since, DateTime? until, int page, int perPage, int deepLimit, int workers, int corpusMaxResults, int hydrateLimit, bool verifiedOnly
+ String query,@JsonKey(unknownEnumValue: SearchMode.quick) SearchMode mode, DateTime? since, DateTime? until, int page, int perPage, int deepLimit, int workers, int corpusMaxResults, int hydrateLimit, bool verifiedOnly
 });
 
 
@@ -163,7 +163,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String query,  SearchMode mode,  DateTime? since,  DateTime? until,  int page,  int perPage,  int deepLimit,  int workers,  int corpusMaxResults,  int hydrateLimit,  bool verifiedOnly)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String query, @JsonKey(unknownEnumValue: SearchMode.quick)  SearchMode mode,  DateTime? since,  DateTime? until,  int page,  int perPage,  int deepLimit,  int workers,  int corpusMaxResults,  int hydrateLimit,  bool verifiedOnly)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SearchCriteriaEntity() when $default != null:
 return $default(_that.query,_that.mode,_that.since,_that.until,_that.page,_that.perPage,_that.deepLimit,_that.workers,_that.corpusMaxResults,_that.hydrateLimit,_that.verifiedOnly);case _:
@@ -184,7 +184,7 @@ return $default(_that.query,_that.mode,_that.since,_that.until,_that.page,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String query,  SearchMode mode,  DateTime? since,  DateTime? until,  int page,  int perPage,  int deepLimit,  int workers,  int corpusMaxResults,  int hydrateLimit,  bool verifiedOnly)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String query, @JsonKey(unknownEnumValue: SearchMode.quick)  SearchMode mode,  DateTime? since,  DateTime? until,  int page,  int perPage,  int deepLimit,  int workers,  int corpusMaxResults,  int hydrateLimit,  bool verifiedOnly)  $default,) {final _that = this;
 switch (_that) {
 case _SearchCriteriaEntity():
 return $default(_that.query,_that.mode,_that.since,_that.until,_that.page,_that.perPage,_that.deepLimit,_that.workers,_that.corpusMaxResults,_that.hydrateLimit,_that.verifiedOnly);case _:
@@ -204,7 +204,7 @@ return $default(_that.query,_that.mode,_that.since,_that.until,_that.page,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String query,  SearchMode mode,  DateTime? since,  DateTime? until,  int page,  int perPage,  int deepLimit,  int workers,  int corpusMaxResults,  int hydrateLimit,  bool verifiedOnly)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String query, @JsonKey(unknownEnumValue: SearchMode.quick)  SearchMode mode,  DateTime? since,  DateTime? until,  int page,  int perPage,  int deepLimit,  int workers,  int corpusMaxResults,  int hydrateLimit,  bool verifiedOnly)?  $default,) {final _that = this;
 switch (_that) {
 case _SearchCriteriaEntity() when $default != null:
 return $default(_that.query,_that.mode,_that.since,_that.until,_that.page,_that.perPage,_that.deepLimit,_that.workers,_that.corpusMaxResults,_that.hydrateLimit,_that.verifiedOnly);case _:
@@ -219,11 +219,11 @@ return $default(_that.query,_that.mode,_that.since,_that.until,_that.page,_that.
 @JsonSerializable()
 
 class _SearchCriteriaEntity extends SearchCriteriaEntity {
-  const _SearchCriteriaEntity({this.query = '', this.mode = SearchMode.quick, this.since, this.until, this.page = 1, this.perPage = 20, this.deepLimit = 60, this.workers = 6, this.corpusMaxResults = 4000, this.hydrateLimit = 15, this.verifiedOnly = false}): super._();
+  const _SearchCriteriaEntity({this.query = '', @JsonKey(unknownEnumValue: SearchMode.quick) this.mode = SearchMode.quick, this.since, this.until, this.page = 1, this.perPage = 20, this.deepLimit = 60, this.workers = 6, this.corpusMaxResults = 4000, this.hydrateLimit = 15, this.verifiedOnly = false}): super._();
   factory _SearchCriteriaEntity.fromJson(Map<String, dynamic> json) => _$SearchCriteriaEntityFromJson(json);
 
 @override@JsonKey() final  String query;
-@override@JsonKey() final  SearchMode mode;
+@override@JsonKey(unknownEnumValue: SearchMode.quick) final  SearchMode mode;
 @override final  DateTime? since;
 @override final  DateTime? until;
 @override@JsonKey() final  int page;
@@ -267,7 +267,7 @@ abstract mixin class _$SearchCriteriaEntityCopyWith<$Res> implements $SearchCrit
   factory _$SearchCriteriaEntityCopyWith(_SearchCriteriaEntity value, $Res Function(_SearchCriteriaEntity) _then) = __$SearchCriteriaEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String query, SearchMode mode, DateTime? since, DateTime? until, int page, int perPage, int deepLimit, int workers, int corpusMaxResults, int hydrateLimit, bool verifiedOnly
+ String query,@JsonKey(unknownEnumValue: SearchMode.quick) SearchMode mode, DateTime? since, DateTime? until, int page, int perPage, int deepLimit, int workers, int corpusMaxResults, int hydrateLimit, bool verifiedOnly
 });
 
 
@@ -858,7 +858,7 @@ as String?,
 /// @nodoc
 mixin _$SearchResultEntity {
 
- ArticleCardEntity get card; int get score; SearchMatchKind get matchKind; String get snippet; bool get verified; bool get isPartial;
+ ArticleCardEntity get card; int get score;@JsonKey(unknownEnumValue: SearchMatchKind.title) SearchMatchKind get matchKind; String get snippet; bool get verified; bool get isPartial;
 /// Create a copy of SearchResultEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -891,7 +891,7 @@ abstract mixin class $SearchResultEntityCopyWith<$Res>  {
   factory $SearchResultEntityCopyWith(SearchResultEntity value, $Res Function(SearchResultEntity) _then) = _$SearchResultEntityCopyWithImpl;
 @useResult
 $Res call({
- ArticleCardEntity card, int score, SearchMatchKind matchKind, String snippet, bool verified, bool isPartial
+ ArticleCardEntity card, int score,@JsonKey(unknownEnumValue: SearchMatchKind.title) SearchMatchKind matchKind, String snippet, bool verified, bool isPartial
 });
 
 
@@ -1010,7 +1010,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ArticleCardEntity card,  int score,  SearchMatchKind matchKind,  String snippet,  bool verified,  bool isPartial)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ArticleCardEntity card,  int score, @JsonKey(unknownEnumValue: SearchMatchKind.title)  SearchMatchKind matchKind,  String snippet,  bool verified,  bool isPartial)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SearchResultEntity() when $default != null:
 return $default(_that.card,_that.score,_that.matchKind,_that.snippet,_that.verified,_that.isPartial);case _:
@@ -1031,7 +1031,7 @@ return $default(_that.card,_that.score,_that.matchKind,_that.snippet,_that.verif
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ArticleCardEntity card,  int score,  SearchMatchKind matchKind,  String snippet,  bool verified,  bool isPartial)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ArticleCardEntity card,  int score, @JsonKey(unknownEnumValue: SearchMatchKind.title)  SearchMatchKind matchKind,  String snippet,  bool verified,  bool isPartial)  $default,) {final _that = this;
 switch (_that) {
 case _SearchResultEntity():
 return $default(_that.card,_that.score,_that.matchKind,_that.snippet,_that.verified,_that.isPartial);case _:
@@ -1051,7 +1051,7 @@ return $default(_that.card,_that.score,_that.matchKind,_that.snippet,_that.verif
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ArticleCardEntity card,  int score,  SearchMatchKind matchKind,  String snippet,  bool verified,  bool isPartial)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ArticleCardEntity card,  int score, @JsonKey(unknownEnumValue: SearchMatchKind.title)  SearchMatchKind matchKind,  String snippet,  bool verified,  bool isPartial)?  $default,) {final _that = this;
 switch (_that) {
 case _SearchResultEntity() when $default != null:
 return $default(_that.card,_that.score,_that.matchKind,_that.snippet,_that.verified,_that.isPartial);case _:
@@ -1066,12 +1066,12 @@ return $default(_that.card,_that.score,_that.matchKind,_that.snippet,_that.verif
 @JsonSerializable()
 
 class _SearchResultEntity implements SearchResultEntity {
-  const _SearchResultEntity({required this.card, this.score = 0, this.matchKind = SearchMatchKind.title, this.snippet = '', this.verified = false, this.isPartial = false});
+  const _SearchResultEntity({required this.card, this.score = 0, @JsonKey(unknownEnumValue: SearchMatchKind.title) this.matchKind = SearchMatchKind.title, this.snippet = '', this.verified = false, this.isPartial = false});
   factory _SearchResultEntity.fromJson(Map<String, dynamic> json) => _$SearchResultEntityFromJson(json);
 
 @override final  ArticleCardEntity card;
 @override@JsonKey() final  int score;
-@override@JsonKey() final  SearchMatchKind matchKind;
+@override@JsonKey(unknownEnumValue: SearchMatchKind.title) final  SearchMatchKind matchKind;
 @override@JsonKey() final  String snippet;
 @override@JsonKey() final  bool verified;
 @override@JsonKey() final  bool isPartial;
@@ -1109,7 +1109,7 @@ abstract mixin class _$SearchResultEntityCopyWith<$Res> implements $SearchResult
   factory _$SearchResultEntityCopyWith(_SearchResultEntity value, $Res Function(_SearchResultEntity) _then) = __$SearchResultEntityCopyWithImpl;
 @override @useResult
 $Res call({
- ArticleCardEntity card, int score, SearchMatchKind matchKind, String snippet, bool verified, bool isPartial
+ ArticleCardEntity card, int score,@JsonKey(unknownEnumValue: SearchMatchKind.title) SearchMatchKind matchKind, String snippet, bool verified, bool isPartial
 });
 
 

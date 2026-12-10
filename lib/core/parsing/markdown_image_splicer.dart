@@ -31,9 +31,12 @@ NormalizedMarkdown normalizeWithMap(String source) {
     final match = _linkPattern.matchAsPrefix(source, index);
     if (match != null) {
       final label = match.group(1) ?? '';
-      final base = source.indexOf(label, match.start);
+      // Map every character of the link's visible label to the link's final
+      // index (`match.end - 1`) so an anchor ending on a link splices after
+      // the closing `)` rather than inside `[label](url)`.
+      final safeEnd = match.end - 1;
       for (var i = 0; i < label.length; i++) {
-        emit(label[i], base + i);
+        emit(label[i], safeEnd);
       }
       index = match.end;
       continue;
@@ -86,17 +89,19 @@ String markdownWithImages({
 
     var found = -1;
     var used = 0;
-    for (final length in const [70, 50, 35, 25, 15]) {
-      if (anchor.length < length) continue;
+    final triedLengths = <int>{};
+    for (final rawLength in const [70, 50, 35, 25, 15]) {
+      final length = anchor.length < rawLength ? anchor.length : rawLength;
+      if (length <= 0 || !triedLengths.add(length)) continue;
       final candidate = anchor.substring(anchor.length - length);
       found = normalized.text.indexOf(candidate, searchFrom);
       if (found == -1) found = normalized.text.lastIndexOf(candidate);
       if (found != -1) {
-        used = length;
+        used = candidate.length;
         break;
       }
     }
-    if (found == -1) {
+    if (found == -1 || normalized.positions.isEmpty) {
       unplaced.add(marker.trim());
       continue;
     }

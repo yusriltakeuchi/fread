@@ -20,7 +20,9 @@ abstract class ArticleCardEntity with _$ArticleCardEntity {
     String? imageUrl,
     String? originalUrl,
     @Default('standard') String cardType,
-    @Default(ArticleSource.feed) ArticleSource source,
+    @JsonKey(unknownEnumValue: ArticleSource.unknown)
+    @Default(ArticleSource.feed)
+    ArticleSource source,
   }) = _ArticleCardEntity;
 
   factory ArticleCardEntity.fromJson(Map<String, dynamic> json) =>

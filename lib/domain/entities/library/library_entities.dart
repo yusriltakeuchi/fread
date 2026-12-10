@@ -28,6 +28,7 @@ abstract class OfflineArticleEntity with _$OfflineArticleEntity {
     required String directory,
     required DateTime savedAt,
     DateTime? updatedAt,
+    DateTime? lastOpenedAt,
     @Default(0) int imageCount,
     @Default(0) int sizeBytes,
     @Default('freedium') String mirrorId,
@@ -47,7 +48,9 @@ abstract class HistoryEntryEntity with _$HistoryEntryEntity {
     required String url,
     required DateTime readAt,
     @Default(0.0) double progress,
-    @Default(ArticleSource.unknown) ArticleSource source,
+    @JsonKey(unknownEnumValue: ArticleSource.unknown)
+    @Default(ArticleSource.unknown)
+    ArticleSource source,
     String? coverUrl,
     String? mirrorId,
   }) = _HistoryEntryEntity;

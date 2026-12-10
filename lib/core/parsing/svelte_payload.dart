@@ -24,30 +24,44 @@ dynamic extractStreamedPayload(String html) {
 /// Returns `data:[...]` passed to SvelteKit's `kit.start`.
 List<dynamic> extractKitData(String html) {
   final start = _findPayloadStart(html, _kitMarker);
-  final match = _kitData.firstMatch(html.substring(start));
-  if (match == null) throw DevalueException('kit data array not found');
+  final matches = _kitData.allMatches(html, start);
+  if (matches.isEmpty) throw DevalueException('kit data array not found');
+  final match = matches.first;
   // `match.end - 1` points at the opening bracket.
-  final parsed = parseJsLiteral(html, start + match.end - 1);
+  final parsed = parseJsLiteral(html, match.end - 1);
   final value = parsed.value;
   if (value is! List) throw DevalueException('kit data is not an array');
   return value;
 }
 
-/// Extracts and parses the object literal assigned to `key:`.
+/// Extracts and parses the first valid object/literal assigned to `key:`.
 dynamic extractJsObject(String html, String key) {
   final marker = RegExp(r'(?<![\w$])' + RegExp.escape(key) + r'\s*:\s*');
-  final match = marker.firstMatch(html);
-  if (match == null) throw DevalueException("'$key' not found");
-  return parseJsLiteral(html, match.end).value;
+  DevalueException? lastError;
+  for (final match in marker.allMatches(html)) {
+    try {
+      final value = parseJsLiteral(html, match.end).value;
+      if (value is Map || value is List) return value;
+    } on DevalueException catch (error) {
+      lastError = error;
+      continue;
+    }
+  }
+  throw lastError ?? DevalueException("'$key' not found");
 }
 
-/// Extracts a string literal assigned to `key:`.
+/// Extracts the first string literal assigned to `key:`.
 String? extractJsString(String html, String key) {
   final marker = RegExp(r'(?<![\w$])' + RegExp.escape(key) + r'\s*:\s*');
-  final match = marker.firstMatch(html);
-  if (match == null) return null;
-  final value = parseJsLiteral(html, match.end).value;
-  return value is String ? value : null;
+  for (final match in marker.allMatches(html)) {
+    try {
+      final value = parseJsLiteral(html, match.end).value;
+      if (value is String) return value;
+    } on DevalueException {
+      continue;
+    }
+  }
+  return null;
 }
 
 int _findPayloadStart(String html, RegExp marker) {
@@ -64,10 +78,11 @@ List<dynamic> extractCardArrays(String html) {
       final parsed = parseJsLiteral(html, match.end - 1);
       final value = parsed.value;
       if (value is List &&
-          value.isNotEmpty &&
-          value.first is Map &&
-          ((value.first as Map).containsKey('slug') ||
-              (value.first as Map).containsKey('cardType'))) {
+          value.any(
+            (item) =>
+                item is Map &&
+                (item.containsKey('slug') || item.containsKey('cardType')),
+          )) {
         return value;
       }
     } on DevalueException {

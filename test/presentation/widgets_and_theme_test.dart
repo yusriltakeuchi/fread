@@ -1,0 +1,240 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fread/core/design_system/app_theme.dart';
+import 'package:fread/core/design_system/app_typography.dart';
+import 'package:fread/core/design_system/reader_palette.dart';
+import 'package:fread/domain/entities/feed/article_card_entity.dart';
+import 'package:fread/domain/entities/search/search_entities.dart';
+import 'package:fread/domain/enums/app_enums.dart';
+import 'package:fread/l10n/app_localizations.dart';
+import 'package:fread/presentation/widgets/article/fread_article_card.dart';
+import 'package:fread/presentation/widgets/common/fread_controls.dart';
+import 'package:fread/presentation/widgets/feedback/fread_overlays.dart';
+import 'package:fread/presentation/widgets/feedback/fread_states.dart';
+import 'package:tabler_icons_plus/tabler_icons_plus.dart';
+
+double _contrastRatio(Color a, Color b) {
+  final l1 = a.computeLuminance();
+  final l2 = b.computeLuminance();
+  final light = math.max(l1, l2);
+  final dark = math.min(l1, l2);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+Widget _localizedHost(Widget child, {Locale locale = const Locale('en')}) {
+  return MaterialApp(
+    theme: AppTheme.dark,
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: SingleChildScrollView(child: child)),
+  );
+}
+
+void main() {
+  group('FreadArticleCard & FreadResultCard', () {
+    testWidgets('FreadArticleCard renders title, author, collection, offline badge and responds to tap', (tester) async {
+      var tapped = false;
+      const card = ArticleCardEntity(
+        slug: 'dev/flutter-clean-123',
+        title: 'Flutter Clean Architecture',
+        url: 'https://medium.com/@dev/flutter-clean-123',
+        creator: 'Nadia Pratama',
+        collection: 'Flutter Community',
+        excerpt: 'A practical breakdown of clean layers.',
+        readingTime: 7,
+      );
+
+      await tester.pumpWidget(
+        _localizedHost(
+          FreadArticleCard(
+            card: card,
+            hasOffline: true,
+            isFavorite: true,
+            showImage: false,
+            onTap: () => tapped = true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Flutter Clean Architecture'), findsOneWidget);
+      expect(find.text('FLUTTER COMMUNITY'), findsOneWidget);
+      expect(find.byIcon(TablerIcons.download), findsOneWidget);
+      expect(find.byIcon(TablerIcons.heartFilled), findsOneWidget);
+
+      await tester.tap(find.text('Flutter Clean Architecture'));
+      expect(tapped, isTrue);
+    });
+
+    testWidgets('FreadResultCard renders localized Corpus and Unverified badges plus mono score', (tester) async {
+      const result = SearchResultEntity(
+        card: ArticleCardEntity(
+          slug: 'dev/rust-async-123',
+          title: 'Rust Async Internals',
+          url: 'https://medium.com/@dev/rust-async-123',
+          creator: 'Raka',
+          source: ArticleSource.corpus,
+        ),
+        score: 14,
+        snippet: 'Zero-cost futures and executors.',
+        matchKind: SearchMatchKind.slug,
+        verified: false,
+      );
+
+      await tester.pumpWidget(
+        _localizedHost(
+          FreadResultCard(result: result, onTap: () {}),
+          locale: const Locale('id'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final l10nId = lookupAppLocalizations(const Locale('id'));
+      expect(find.text('Rust Async Internals'), findsOneWidget);
+      expect(find.text(l10nId.corpusBadge), findsOneWidget);
+      expect(find.text(l10nId.unverified), findsOneWidget);
+      expect(find.text('14'), findsOneWidget);
+    });
+  });
+
+  group('ReaderPalette & 5 reading themes WCAG AA compliance', () {
+    test('every reading theme meets >= 4.5:1 WCAG AA contrast for primary text and links', () {
+      for (final mode in ReaderThemeMode.values) {
+        for (final brightness in Brightness.values) {
+          final palette = ReaderPalette.resolve(mode, brightness);
+          final primaryContrast = _contrastRatio(
+            palette.textPrimary,
+            palette.background,
+          );
+          final secondaryContrast = _contrastRatio(
+            palette.textSecondary,
+            palette.background,
+          );
+          final linkContrast = _contrastRatio(palette.link, palette.background);
+
+          expect(
+            primaryContrast,
+            greaterThanOrEqualTo(4.5),
+            reason: 'Primary text contrast failed for $mode ($brightness): $primaryContrast',
+          );
+          expect(
+            secondaryContrast,
+            greaterThanOrEqualTo(4.5),
+            reason: 'Secondary text contrast failed for $mode ($brightness): $secondaryContrast',
+          );
+          expect(
+            linkContrast,
+            greaterThanOrEqualTo(4.5),
+            reason: 'Link contrast failed for $mode ($brightness): $linkContrast',
+          );
+        }
+      }
+    });
+
+    testWidgets('reader surface renders cleanly across all 5 themes and font sizes 12 & 24', (tester) async {
+      for (final mode in ReaderThemeMode.values) {
+        for (final size in [12.0, 24.0]) {
+          final palette = ReaderPalette.resolve(mode, Brightness.dark);
+          await tester.pumpWidget(
+            _localizedHost(
+              Container(
+                color: palette.background,
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Sample Reader Heading',
+                      style: AppTypography.title.copyWith(
+                        fontFamily: ReaderFontFamily.serif.assetFamily,
+                        fontSize: size + 6,
+                        height: 1.4,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Readable long-form paragraph body for theme $mode at $size px.',
+                      style: AppTypography.body.copyWith(
+                        fontFamily: ReaderFontFamily.sans.assetFamily,
+                        fontSize: size,
+                        height: 1.6,
+                        color: palette.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+          expect(find.text('Sample Reader Heading'), findsOneWidget);
+        }
+      }
+    });
+  });
+
+  group('Shared feedback & control widgets', () {
+    testWidgets('FreadChipButton and FreadSegmentedControl render labels and handle tap', (tester) async {
+      var tapped = false;
+      FeedFilter selected = FeedFilter.latest;
+      await tester.pumpWidget(
+        _localizedHost(
+          Column(
+            children: [
+              FreadChipButton(
+                label: 'Trending',
+                count: 12,
+                selected: true,
+                onTap: () => tapped = true,
+              ),
+              const SizedBox(height: 12),
+              FreadSegmentedControl<FeedFilter>(
+                values: const [FeedFilter.latest, FeedFilter.trending],
+                labels: const ['Latest', 'Popular'],
+                selected: selected,
+                onChanged: (v) => selected = v,
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(find.text('Trending'), findsOneWidget);
+      expect(find.text('12'), findsOneWidget);
+      await tester.tap(find.text('Trending'));
+      expect(tapped, isTrue);
+
+      await tester.tap(find.text('Popular'));
+      expect(selected, FeedFilter.trending);
+    });
+
+    testWidgets('FreadEmptyState and FreadErrorState render icon, copy and action button', (tester) async {
+      var retried = false;
+      await tester.pumpWidget(
+        _localizedHost(
+          Column(
+            children: [
+              const FreadEmptyState(
+                icon: TablerIcons.books,
+                title: 'Nothing here',
+                body: 'Save articles to read offline.',
+              ),
+              FreadErrorState(
+                message: 'Check your network.',
+                onRetry: () => retried = true,
+                retryLabel: 'Retry now',
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(find.text('Nothing here'), findsOneWidget);
+      expect(find.text('Check your network.'), findsOneWidget);
+      await tester.tap(find.text('Retry now'));
+      expect(retried, isTrue);
+    });
+  });
+}

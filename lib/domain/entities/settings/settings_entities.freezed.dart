@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ReaderPreferencesEntity {
 
- ReaderThemeMode get themeMode; ReaderFontFamily get fontFamily; double get fontSize; double get lineHeight; ReaderTextAlign get textAlign; bool get showProgress;
+@JsonKey(unknownEnumValue: ReaderThemeMode.system) ReaderThemeMode get themeMode;@JsonKey(unknownEnumValue: ReaderFontFamily.sans) ReaderFontFamily get fontFamily; double get fontSize; double get lineHeight;@JsonKey(unknownEnumValue: ReaderTextAlign.start) ReaderTextAlign get textAlign; bool get showProgress;
 /// Create a copy of ReaderPreferencesEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,7 +48,7 @@ abstract mixin class $ReaderPreferencesEntityCopyWith<$Res>  {
   factory $ReaderPreferencesEntityCopyWith(ReaderPreferencesEntity value, $Res Function(ReaderPreferencesEntity) _then) = _$ReaderPreferencesEntityCopyWithImpl;
 @useResult
 $Res call({
- ReaderThemeMode themeMode, ReaderFontFamily fontFamily, double fontSize, double lineHeight, ReaderTextAlign textAlign, bool showProgress
+@JsonKey(unknownEnumValue: ReaderThemeMode.system) ReaderThemeMode themeMode,@JsonKey(unknownEnumValue: ReaderFontFamily.sans) ReaderFontFamily fontFamily, double fontSize, double lineHeight,@JsonKey(unknownEnumValue: ReaderTextAlign.start) ReaderTextAlign textAlign, bool showProgress
 });
 
 
@@ -158,7 +158,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ReaderThemeMode themeMode,  ReaderFontFamily fontFamily,  double fontSize,  double lineHeight,  ReaderTextAlign textAlign,  bool showProgress)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: ReaderThemeMode.system)  ReaderThemeMode themeMode, @JsonKey(unknownEnumValue: ReaderFontFamily.sans)  ReaderFontFamily fontFamily,  double fontSize,  double lineHeight, @JsonKey(unknownEnumValue: ReaderTextAlign.start)  ReaderTextAlign textAlign,  bool showProgress)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ReaderPreferencesEntity() when $default != null:
 return $default(_that.themeMode,_that.fontFamily,_that.fontSize,_that.lineHeight,_that.textAlign,_that.showProgress);case _:
@@ -179,7 +179,7 @@ return $default(_that.themeMode,_that.fontFamily,_that.fontSize,_that.lineHeight
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ReaderThemeMode themeMode,  ReaderFontFamily fontFamily,  double fontSize,  double lineHeight,  ReaderTextAlign textAlign,  bool showProgress)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: ReaderThemeMode.system)  ReaderThemeMode themeMode, @JsonKey(unknownEnumValue: ReaderFontFamily.sans)  ReaderFontFamily fontFamily,  double fontSize,  double lineHeight, @JsonKey(unknownEnumValue: ReaderTextAlign.start)  ReaderTextAlign textAlign,  bool showProgress)  $default,) {final _that = this;
 switch (_that) {
 case _ReaderPreferencesEntity():
 return $default(_that.themeMode,_that.fontFamily,_that.fontSize,_that.lineHeight,_that.textAlign,_that.showProgress);case _:
@@ -199,7 +199,7 @@ return $default(_that.themeMode,_that.fontFamily,_that.fontSize,_that.lineHeight
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ReaderThemeMode themeMode,  ReaderFontFamily fontFamily,  double fontSize,  double lineHeight,  ReaderTextAlign textAlign,  bool showProgress)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: ReaderThemeMode.system)  ReaderThemeMode themeMode, @JsonKey(unknownEnumValue: ReaderFontFamily.sans)  ReaderFontFamily fontFamily,  double fontSize,  double lineHeight, @JsonKey(unknownEnumValue: ReaderTextAlign.start)  ReaderTextAlign textAlign,  bool showProgress)?  $default,) {final _that = this;
 switch (_that) {
 case _ReaderPreferencesEntity() when $default != null:
 return $default(_that.themeMode,_that.fontFamily,_that.fontSize,_that.lineHeight,_that.textAlign,_that.showProgress);case _:
@@ -214,14 +214,14 @@ return $default(_that.themeMode,_that.fontFamily,_that.fontSize,_that.lineHeight
 @JsonSerializable()
 
 class _ReaderPreferencesEntity extends ReaderPreferencesEntity {
-  const _ReaderPreferencesEntity({this.themeMode = ReaderThemeMode.system, this.fontFamily = ReaderFontFamily.sans, this.fontSize = 17.0, this.lineHeight = 1.6, this.textAlign = ReaderTextAlign.start, this.showProgress = true}): super._();
+  const _ReaderPreferencesEntity({@JsonKey(unknownEnumValue: ReaderThemeMode.system) this.themeMode = ReaderThemeMode.system, @JsonKey(unknownEnumValue: ReaderFontFamily.sans) this.fontFamily = ReaderFontFamily.sans, this.fontSize = 17.0, this.lineHeight = 1.6, @JsonKey(unknownEnumValue: ReaderTextAlign.start) this.textAlign = ReaderTextAlign.start, this.showProgress = true}): super._();
   factory _ReaderPreferencesEntity.fromJson(Map<String, dynamic> json) => _$ReaderPreferencesEntityFromJson(json);
 
-@override@JsonKey() final  ReaderThemeMode themeMode;
-@override@JsonKey() final  ReaderFontFamily fontFamily;
+@override@JsonKey(unknownEnumValue: ReaderThemeMode.system) final  ReaderThemeMode themeMode;
+@override@JsonKey(unknownEnumValue: ReaderFontFamily.sans) final  ReaderFontFamily fontFamily;
 @override@JsonKey() final  double fontSize;
 @override@JsonKey() final  double lineHeight;
-@override@JsonKey() final  ReaderTextAlign textAlign;
+@override@JsonKey(unknownEnumValue: ReaderTextAlign.start) final  ReaderTextAlign textAlign;
 @override@JsonKey() final  bool showProgress;
 
 /// Create a copy of ReaderPreferencesEntity
@@ -257,7 +257,7 @@ abstract mixin class _$ReaderPreferencesEntityCopyWith<$Res> implements $ReaderP
   factory _$ReaderPreferencesEntityCopyWith(_ReaderPreferencesEntity value, $Res Function(_ReaderPreferencesEntity) _then) = __$ReaderPreferencesEntityCopyWithImpl;
 @override @useResult
 $Res call({
- ReaderThemeMode themeMode, ReaderFontFamily fontFamily, double fontSize, double lineHeight, ReaderTextAlign textAlign, bool showProgress
+@JsonKey(unknownEnumValue: ReaderThemeMode.system) ReaderThemeMode themeMode,@JsonKey(unknownEnumValue: ReaderFontFamily.sans) ReaderFontFamily fontFamily, double fontSize, double lineHeight,@JsonKey(unknownEnumValue: ReaderTextAlign.start) ReaderTextAlign textAlign, bool showProgress
 });
 
 
@@ -494,7 +494,7 @@ return $default(_that.localeCode,_that.preferredMirrorId,_that.autoFallback,_tha
 @JsonSerializable()
 
 class _AppSettingsEntity implements AppSettingsEntity {
-  const _AppSettingsEntity({this.localeCode = 'id', this.preferredMirrorId, this.autoFallback = true, this.onboardingDone = false, this.autoOpenSharedUrl = true, this.cacheBudgetMb = 250, this.lastSharedUrl, this.updatedAt});
+  const _AppSettingsEntity({this.localeCode = 'system', this.preferredMirrorId, this.autoFallback = true, this.onboardingDone = false, this.autoOpenSharedUrl = true, this.cacheBudgetMb = 250, this.lastSharedUrl, this.updatedAt});
   factory _AppSettingsEntity.fromJson(Map<String, dynamic> json) => _$AppSettingsEntityFromJson(json);
 
 @override@JsonKey() final  String localeCode;

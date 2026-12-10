@@ -39,6 +39,9 @@ _OfflineArticleEntity _$OfflineArticleEntityFromJson(
   updatedAt: json['updated_at'] == null
       ? null
       : DateTime.parse(json['updated_at'] as String),
+  lastOpenedAt: json['last_opened_at'] == null
+      ? null
+      : DateTime.parse(json['last_opened_at'] as String),
   imageCount: (json['image_count'] as num?)?.toInt() ?? 0,
   sizeBytes: (json['size_bytes'] as num?)?.toInt() ?? 0,
   mirrorId: json['mirror_id'] as String? ?? 'freedium',
@@ -55,6 +58,7 @@ Map<String, dynamic> _$OfflineArticleEntityToJson(
   'directory': instance.directory,
   'saved_at': instance.savedAt.toIso8601String(),
   'updated_at': ?instance.updatedAt?.toIso8601String(),
+  'last_opened_at': ?instance.lastOpenedAt?.toIso8601String(),
   'image_count': instance.imageCount,
   'size_bytes': instance.sizeBytes,
   'mirror_id': instance.mirrorId,
@@ -70,7 +74,11 @@ _HistoryEntryEntity _$HistoryEntryEntityFromJson(Map<String, dynamic> json) =>
       readAt: DateTime.parse(json['read_at'] as String),
       progress: (json['progress'] as num?)?.toDouble() ?? 0.0,
       source:
-          $enumDecodeNullable(_$ArticleSourceEnumMap, json['source']) ??
+          $enumDecodeNullable(
+            _$ArticleSourceEnumMap,
+            json['source'],
+            unknownValue: ArticleSource.unknown,
+          ) ??
           ArticleSource.unknown,
       coverUrl: json['cover_url'] as String?,
       mirrorId: json['mirror_id'] as String?,

@@ -30,27 +30,35 @@ class ApiClient {
               },
             ),
           ) {
-    _dio.interceptors.add(
-      RetryInterceptor(
-        dio: _dio,
-        retries: Endpoint.retryCount,
-        retryDelays: Endpoint.retryDelays,
-        logPrint: (message) => AppLog.d(message),
-        retryEvaluator: (error, attempt) {
-          final status = error.response?.statusCode ?? 0;
-          if (status == 429) return false;
-          if (status >= 500) return true;
-          return error.type == DioExceptionType.connectionTimeout ||
-              error.type == DioExceptionType.connectionError ||
-              error.type == DioExceptionType.receiveTimeout;
-        },
-      ),
-    );
+    final hasRetry = _dio.interceptors.any((i) => i is RetryInterceptor);
+    if (!hasRetry) {
+      _dio.interceptors.add(
+        RetryInterceptor(
+          dio: _dio,
+          retries: Endpoint.retryCount,
+          retryDelays: Endpoint.retryDelays,
+          logPrint: (message) => AppLog.d(message),
+          retryEvaluator: (error, attempt) {
+            final status = error.response?.statusCode ?? 0;
+            if (status == 429) return false;
+            if (status >= 500) return true;
+            return error.type == DioExceptionType.connectionTimeout ||
+                error.type == DioExceptionType.connectionError ||
+                error.type == DioExceptionType.receiveTimeout ||
+                error.type == DioExceptionType.sendTimeout;
+          },
+        ),
+      );
+    }
   }
 
   final Dio _dio;
 
   Dio get dio => _dio;
+
+  void dispose() {
+    _dio.close();
+  }
 
   /// Fetches an HTML or XML document as text.
   FutureResult<String> getText(
@@ -58,6 +66,7 @@ class ApiClient {
     Duration? timeout,
     Map<String, String>? headers,
     bool expectMarkup = true,
+    CancelToken? cancelToken,
   }) async {
     if (!url.startsWith('http://') && !url.startsWith('https://')) {
       return const Left(
@@ -72,6 +81,7 @@ class ApiClient {
     try {
       final response = await _dio.get<String>(
         url,
+        cancelToken: cancelToken,
         options: Options(
           responseType: ResponseType.plain,
           receiveTimeout: timeout ?? Endpoint.receiveTimeout,
@@ -83,20 +93,22 @@ class ApiClient {
       if (data == null) {
         throw const ParseException('The response body was empty.');
       }
-      // Some CDNs serve XML with a generic content type. Trust a payload that
-      // clearly starts with a markup tag instead of rejecting it.
-      final contentType = response.headers.value('content-type') ?? '';
+      final contentType =
+          (response.headers.value('content-type') ?? '').toLowerCase();
+      final isExplicitNonMarkup = contentType.contains('application/json') ||
+          contentType.contains('application/octet-stream');
       final looksLikeMarkup = data.trimLeft().startsWith('<');
       if (expectMarkup &&
           contentType.isNotEmpty &&
-          !contentType.contains('html') &&
-          !contentType.contains('xml') &&
-          !looksLikeMarkup) {
+          (isExplicitNonMarkup ||
+              (!contentType.contains('html') &&
+                  !contentType.contains('xml') &&
+                  !looksLikeMarkup))) {
         throw ParseException('Expected HTML or XML but received $contentType.');
       }
       return Right(data);
     } catch (error) {
-      AppLog.w('GET $url failed', error);
+      AppLog.w('GET ${AppLog.redactUrl(url)} failed', error);
       return Left(ErrorHandler.fromException(error));
     }
   }
@@ -106,10 +118,22 @@ class ApiClient {
     String url, {
     Duration? timeout,
     Map<String, String>? headers,
+    CancelToken? cancelToken,
   }) async {
+    if (!url.startsWith('http://') && !url.startsWith('https://')) {
+      return const Left(
+        Failure(
+          code: ErrorCode.invalidUrl,
+          message: 'An image request needs an absolute URL.',
+          displayMessage: 'The link is not valid.',
+        ),
+      );
+    }
+
     try {
       final response = await _dio.get<List<int>>(
         url,
+        cancelToken: cancelToken,
         options: Options(
           responseType: ResponseType.bytes,
           receiveTimeout: timeout ?? Endpoint.corpusTimeout,
@@ -117,30 +141,48 @@ class ApiClient {
         ),
       );
       _checkStatus(response.statusCode);
+      final contentLength = int.tryParse(
+        response.headers.value('content-length') ?? '',
+      );
+      if (contentLength != null && contentLength > Endpoint.maxImageBytes) {
+        throw const ParseException('Image exceeds the 15 MB size cap.');
+      }
       final data = response.data;
       if (data == null || data.isEmpty) {
         throw const ParseException('The response body was empty.');
       }
-      final contentType = response.headers.value('content-type') ?? '';
-      if (contentType.isNotEmpty && !contentType.startsWith('image/')) {
-        throw ParseException('Expected an image but received $contentType.');
+      if (data.length > Endpoint.maxImageBytes) {
+        throw const ParseException('Image exceeds the 15 MB size cap.');
+      }
+      final contentType =
+          (response.headers.value('content-type') ?? '').toLowerCase();
+      if (contentType.isEmpty || !contentType.startsWith('image/')) {
+        throw ParseException(
+          'Expected an image/* content-type but received '
+          '${contentType.isEmpty ? 'none' : contentType}.',
+        );
       }
       return Right(data);
     } catch (error) {
-      AppLog.w('GET bytes $url failed', error);
+      AppLog.w('GET bytes ${AppLog.redactUrl(url)} failed', error);
       return Left(ErrorHandler.fromException(error));
     }
   }
 
-  /// Simple probe used by the mirror health screen.
-  Future<({int status, int latencyMs})> probe(String url) async {
+  /// Lightweight probe used by the mirror health screen (8s timeout).
+  Future<({int status, int latencyMs, bool cancelled})> probe(
+    String url, {
+    CancelToken? cancelToken,
+  }) async {
     final watch = Stopwatch()..start();
     try {
       final response = await _dio.get<String>(
         url,
+        cancelToken: cancelToken,
         options: Options(
           responseType: ResponseType.plain,
-          receiveTimeout: const Duration(seconds: 12),
+          connectTimeout: Endpoint.probeTimeout,
+          receiveTimeout: Endpoint.probeTimeout,
           followRedirects: true,
         ),
       );
@@ -148,17 +190,30 @@ class ApiClient {
       return (
         status: response.statusCode ?? 0,
         latencyMs: watch.elapsedMilliseconds,
+        cancelled: false,
       );
     } catch (error) {
       watch.stop();
       if (error is DioException) {
+        if (error.type == DioExceptionType.cancel) {
+          return (
+            status: 0,
+            latencyMs: watch.elapsedMilliseconds,
+            cancelled: true,
+          );
+        }
         return (
           status: error.response?.statusCode ?? 0,
           latencyMs: watch.elapsedMilliseconds,
+          cancelled: false,
         );
       }
       if (!EnvConfig.isProd) AppLog.d('probe failed', error);
-      return (status: 0, latencyMs: watch.elapsedMilliseconds);
+      return (
+        status: 0,
+        latencyMs: watch.elapsedMilliseconds,
+        cancelled: false,
+      );
     }
   }
 

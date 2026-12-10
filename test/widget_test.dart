@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:fread/presentation/widgets/fread_badge.dart';
+import 'package:fread/presentation/widgets/common/fread_badge.dart';
 
 void main() {
   testWidgets('badge renders its label', (tester) async {

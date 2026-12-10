@@ -21,13 +21,15 @@ abstract class FeedSnapshotEntity with _$FeedSnapshotEntity {
   factory FeedSnapshotEntity.fromJson(Map<String, dynamic> json) =>
       _$FeedSnapshotEntityFromJson(json);
 
-  List<ArticleCardEntity> cardsFor(FeedFilter filter) {
+  List<ArticleCardEntity> cardsFor(FeedFilter filter, {DateTime? now}) {
     final List<ArticleCardEntity> cards;
     switch (filter) {
       case FeedFilter.trending:
         cards = randomItems.isNotEmpty ? randomItems : items;
       case FeedFilter.week:
-        final cutoff = DateTime.now().toUtc().subtract(const Duration(days: 7));
+        final cutoff = (now ?? DateTime.now()).toUtc().subtract(
+          const Duration(days: 7),
+        );
         cards = items
             .where(
               (card) =>
@@ -42,6 +44,11 @@ abstract class FeedSnapshotEntity with _$FeedSnapshotEntity {
     }
     return dedupeCards(cards);
   }
+
+  Map<FeedFilter, int> filterCounts({DateTime? now}) => {
+    for (final filter in FeedFilter.values)
+      filter: cardsFor(filter, now: now).length,
+  };
 }
 
 @freezed
@@ -49,7 +56,7 @@ abstract class FeedViewEntity with _$FeedViewEntity {
   const FeedViewEntity._();
 
   const factory FeedViewEntity({
-    required FeedFilter filter,
+    @JsonKey(unknownEnumValue: FeedFilter.latest) required FeedFilter filter,
     @Default(<ArticleCardEntity>[]) List<ArticleCardEntity> cards,
     @Default(1) int page,
     @Default(20) int perPage,
@@ -57,6 +64,9 @@ abstract class FeedViewEntity with _$FeedViewEntity {
     int? unlockedCount,
     DateTime? fetchedAt,
     @Default(false) bool isStale,
+    @Default(false) bool isEmpty,
+    String? backendError,
+    @Default(<FeedFilter, int>{}) Map<FeedFilter, int> filterCounts,
   }) = _FeedViewEntity;
 
   factory FeedViewEntity.fromJson(Map<String, dynamic> json) =>

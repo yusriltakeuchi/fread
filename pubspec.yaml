@@ -80,6 +80,7 @@ flutter:
   assets:
     - assets/brand/
     - assets/illustrations/
+    - assets/licenses/
 
   fonts:
     - family: SpaceGrotesk

@@ -36,6 +36,9 @@ class DevalueParser {
         case 'false':
           return false;
         case 'null':
+        case 'undefined':
+        case 'NaN':
+        case 'Infinity':
           return null;
         case 'void':
           parseValue();
@@ -112,10 +115,10 @@ class DevalueParser {
       if (escape == 'u') {
         buffer.write(_parseUnicodeEscape());
       } else if (escape == 'x') {
-        final raw = _slice(pos, 2);
-        pos += 2;
-        final code = int.tryParse(raw, radix: 16);
-        buffer.write(code == null ? '\\x$raw' : String.fromCharCode(code));
+        buffer.write(_parseHexEscape());
+      } else if (escape == '\r') {
+        // Line continuation: \<CR><LF> or \<CR>.
+        if (pos < text.length && text[pos] == '\n') pos++;
       } else {
         const escapes = {
           'n': '\n',
@@ -136,13 +139,43 @@ class DevalueParser {
     throw _error('unterminated string');
   }
 
-  String _parseUnicodeEscape() {
-    final raw = _slice(pos, 4);
-    pos += 4;
+  String _parseHexEscape() {
+    if (pos + 2 > text.length) {
+      final raw = _slice(pos, text.length - pos);
+      pos = text.length;
+      return '\\x$raw';
+    }
+    final raw = text.substring(pos, pos + 2);
     final code = int.tryParse(raw, radix: 16);
-    if (code == null) return '\\u$raw';
-    if (code >= 0xD800 && code <= 0xDBFF && _slice(pos, 2) == r'\u') {
-      final lowRaw = _slice(pos + 2, 4);
+    if (code == null) {
+      // Do not consume a closing quote on malformed \x escapes.
+      if (raw.contains('"')) return r'\x';
+      pos += 2;
+      return '\\x$raw';
+    }
+    pos += 2;
+    return String.fromCharCode(code);
+  }
+
+  String _parseUnicodeEscape() {
+    if (pos + 4 > text.length) {
+      final raw = _slice(pos, text.length - pos);
+      pos = text.length;
+      return '\\u$raw';
+    }
+    final raw = text.substring(pos, pos + 4);
+    final code = int.tryParse(raw, radix: 16);
+    if (code == null) {
+      if (raw.contains('"')) return r'\u';
+      pos += 4;
+      return '\\u$raw';
+    }
+    pos += 4;
+    if (code >= 0xD800 &&
+        code <= 0xDBFF &&
+        pos + 6 <= text.length &&
+        text.substring(pos, pos + 2) == r'\u') {
+      final lowRaw = text.substring(pos + 2, pos + 6);
       final low = int.tryParse(lowRaw, radix: 16);
       if (low != null && low >= 0xDC00 && low <= 0xDFFF) {
         pos += 6;
@@ -153,18 +186,22 @@ class DevalueParser {
     return String.fromCharCode(code);
   }
 
-  num _parseNumber() {
+  num? _parseNumber() {
     _skipWhitespace();
+    if (text.startsWith('-Infinity', pos)) {
+      pos += 9;
+      return null;
+    }
     final match = RegExp(
       r'-?(?:\d+\.\d*|\.\d+|\d+)(?:[eE][+-]?\d+)?',
     ).matchAsPrefix(text, pos);
     if (match == null) throw _error('invalid number');
-    final raw = match.group(0)!;
+    final raw = match.group(0) ?? '';
     pos = match.end;
     if (raw.contains('.') || raw.toLowerCase().contains('e')) {
-      return double.tryParse(raw) ?? 0;
+      return double.tryParse(raw) ?? 0.0;
     }
-    return int.tryParse(raw) ?? 0;
+    return int.tryParse(raw) ?? double.tryParse(raw) ?? 0;
   }
 
   String _parseIdentifier() {
@@ -172,7 +209,7 @@ class DevalueParser {
     final match = RegExp(r'[A-Za-z_$][A-Za-z0-9_$]*').matchAsPrefix(text, pos);
     if (match == null) throw _error('invalid identifier');
     pos = match.end;
-    return match.group(0)!;
+    return match.group(0) ?? '';
   }
 
   void _skipWhitespace() {
@@ -195,7 +232,7 @@ class DevalueParser {
   }
 
   String _slice(int start, int length) {
-    if (start >= text.length) return '';
+    if (start >= text.length || length <= 0) return '';
     final end = (start + length).clamp(0, text.length);
     return text.substring(start, end);
   }

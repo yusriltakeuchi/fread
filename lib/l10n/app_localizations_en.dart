@@ -34,6 +34,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Paste a Medium link and fread opens it through a public mirror. No account, no ads.';
 
   @override
+  String get onboardingShareNoteAndroid =>
+      'On Android, you can also pick \"Share to fread\" directly from your browser or any other app.';
+
+  @override
   String get onboardingTitle2 => 'Read calmly';
 
   @override
@@ -84,6 +88,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thisWeek => 'This week';
 
   @override
+  String get thisMonth => 'This month';
+
+  @override
   String get longReads => 'Long reads';
 
   @override
@@ -105,8 +112,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offlineMode => 'Offline mode · showing the last snapshot';
 
   @override
+  String get staleSnapshot => 'Stale snapshot · pull to refresh';
+
+  @override
   String get backendError =>
       'The mirror reported a problem. The last feed is still shown.';
+
+  @override
+  String get mirrorEmptyFeed => 'The mirror has no articles yet.';
 
   @override
   String get searchHint => 'Search articles, authors, collections';
@@ -127,10 +140,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deepHint => 'Scans the top 60 articles for every keyword.';
 
   @override
+  String get deepCostWarning =>
+      'Scanning up to 60 articles. May take time and data.';
+
+  @override
   String get corpusHint => 'Searches Medium\'s public sitemap by slug.';
 
   @override
+  String get corpusAllConfirmTitle => 'Scan entire corpus?';
+
+  @override
+  String get corpusAllConfirmBody =>
+      'The All range may scan tens of thousands of URLs across many daily sitemaps. Continue?';
+
+  @override
   String get exploreLatest => 'Explore latest';
+
+  @override
+  String get reloadIndex => 'Reload index';
+
+  @override
+  String get fetchRealTitles => 'Fetch real titles';
+
+  @override
+  String get customRange => 'Custom range';
+
+  @override
+  String get sitemapsLabel => 'sitemaps';
+
+  @override
+  String get sitemapErrorsLabel => 'errors';
 
   @override
   String get cancel => 'Cancel';
@@ -180,6 +219,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearHistory => 'Clear history';
 
   @override
+  String get clearHistoryConfirm => 'Clear all reading history?';
+
+  @override
+  String get sortRecentlySaved => 'Recently saved';
+
+  @override
+  String get sortRecentlyPublished => 'Newest published';
+
+  @override
+  String get sortTitleAsc => 'Title A–Z';
+
+  @override
+  String get sortReadingTime => 'Reading time';
+
+  @override
+  String get deleteOfflineTooTitle => 'Delete offline copy too?';
+
+  @override
+  String get deleteOfflineTooBody =>
+      'This article also has an offline copy. Delete its offline files as well?';
+
+  @override
+  String get keepOffline => 'Keep offline';
+
+  @override
   String get favorite => 'Favorite';
 
   @override
@@ -187,6 +251,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get download => 'Download offline';
+
+  @override
+  String get fullSizeImages => 'Full-size images';
 
   @override
   String get updateCopy => 'Update copy';
@@ -198,10 +265,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String get share => 'Share';
 
   @override
+  String get shareOriginal => 'Share original Medium link';
+
+  @override
+  String get shareMirror => 'Share mirror link';
+
+  @override
   String get openOriginal => 'Open original';
 
   @override
+  String get openInMirror => 'Open in mirror';
+
+  @override
+  String get openInBrowser => 'Open in browser';
+
+  @override
   String get copyLink => 'Copy link';
+
+  @override
+  String get copyMirrorLink => 'Copy mirror link';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get shareImageLink => 'Share image link';
+
+  @override
+  String get unrecognizedLink =>
+      'Unrecognized link — enter a Medium article URL.';
 
   @override
   String get appearance => 'Appearance';
@@ -232,6 +324,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetDefaults => 'Reset to defaults';
+
+  @override
+  String get previewParagraph1 =>
+      'Good reading software is quiet. A paragraph should have enough room on both sides that your eyes do not tire before the thought finishes.';
+
+  @override
+  String get previewParagraph2 =>
+      'Deliberate typography lets the author\'s prose lead — no banners, no ads, and no noisy chrome competing for attention.';
 
   @override
   String get themeSystem => 'System';
@@ -285,16 +385,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get automaticFallback => 'Automatic fallback';
 
   @override
+  String get mirrorDisclaimer =>
+      'Third-party mirrors can change or go down at any time. Keep automatic fallback on to switch seamlessly.';
+
+  @override
+  String get mirrorDownWarning =>
+      'This mirror is currently marked unavailable, but it will still be tried first.';
+
+  @override
   String get testAll => 'Test all';
 
   @override
+  String get testMirror => 'Test mirror';
+
+  @override
   String get resetHealth => 'Reset health';
+
+  @override
+  String get webBadge => 'WEB';
 
   @override
   String get cache => 'Cache';
 
   @override
   String get cacheBudget => 'Budget';
+
+  @override
+  String get storageSummary => 'Storage summary';
+
+  @override
+  String get storageArticles => 'Offline articles';
+
+  @override
+  String get storageImages => 'Offline images';
+
+  @override
+  String get storageCorpus => 'Corpus cache';
+
+  @override
+  String get storageFeed => 'Feed snapshot';
+
+  @override
+  String get storageFavoritesSafeNote =>
+      'Favorites are never automatically deleted from this screen.';
 
   @override
   String get clearCorpus => 'Clear corpus cache';
@@ -312,6 +445,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get language => 'Language';
 
   @override
+  String get languageSystem => 'Follow system';
+
+  @override
   String get autoOpenShared => 'Open shared links automatically';
 
   @override
@@ -324,13 +460,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get credits => 'Credits';
 
   @override
+  String get creditsSummary =>
+      'Freedium · Medium Sitemap · Flutter & open-source libraries · Space Grotesk, Ubuntu, Space Mono, Literata';
+
+  @override
   String get support => 'Support';
+
+  @override
+  String get supportDialogBody =>
+      'Enjoying fread? Share feedback, report an issue, or reach out by email.';
+
+  @override
+  String get rateApp => 'Rate fread';
 
   @override
   String get licenses => 'Licenses';
 
   @override
   String get diagnostics => 'Copy diagnostics';
+
+  @override
+  String get diagnosticsCopied => 'Diagnostics copied';
 
   @override
   String get reportBug => 'Report a bug';
@@ -343,8 +493,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webFallback => 'Fallback mode';
 
   @override
-  String get webFallbackBody =>
-      'Native parsing failed. Rendering follows the mirror.';
+  String get webFallbackBody => 'Fallback mode. Rendering follows the mirror.';
+
+  @override
+  String get externalHostPrompt =>
+      'This link navigates outside the mirror host. Open in your external browser?';
 
   @override
   String get readOfflineCopy => 'Read offline copy';
@@ -357,6 +510,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offlineCopy => 'Offline copy';
+
+  @override
+  String get offlineActionUnavailable => 'Unavailable in offline mode';
 
   @override
   String get downloading => 'Downloading…';
@@ -408,6 +564,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnknown => 'Something went wrong.';
 
   @override
+  String rateLimitWait(int seconds) {
+    return 'Retry in ${seconds}s';
+  }
+
+  @override
+  String resumeFrom(int percent) {
+    return 'Resume from $percent%';
+  }
+
+  @override
+  String get resumeAction => 'Resume';
+
+  @override
+  String get unknownAuthor => 'Unknown author';
+
+  @override
   String get searchProgress => 'Searching';
 
   @override
@@ -456,6 +628,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unverified => 'Unverified';
 
   @override
+  String get matchTitle => 'TITLE';
+
+  @override
+  String get matchAuthor => 'AUTHOR';
+
+  @override
+  String get matchCollection => 'COLLECTION';
+
+  @override
+  String get matchSummary => 'SUMMARY';
+
+  @override
+  String get matchSlug => 'SLUG';
+
+  @override
+  String get matchBody => 'BODY';
+
+  @override
   String get lastError => 'Last error';
 
   @override
@@ -465,19 +655,46 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusHealthy => 'Ready';
 
   @override
-  String get statusDegraded => 'Degraded';
+  String get statusDegraded => 'Unstable';
 
   @override
-  String get statusDown => 'Down';
+  String get statusDown => 'Unavailable';
 
   @override
-  String get statusUnknown => 'Unknown';
+  String get statusUnknown => 'Not tested';
 
   @override
   String get articleActions => 'Article actions';
 
   @override
+  String get export => 'Export';
+
+  @override
   String get exportMarkdown => 'Export Markdown';
+
+  @override
+  String get copyMarkdown => 'Copy Markdown';
+
+  @override
+  String get copyMarkdownNoImages => 'Copy Markdown (no images)';
+
+  @override
+  String get copyPlainText => 'Copy plain text';
+
+  @override
+  String get copyHtml => 'Copy HTML';
+
+  @override
+  String get shareMarkdownFile => 'Share .md file';
+
+  @override
+  String get shareHtmlFile => 'Share .html file';
+
+  @override
+  String get includeMetadata => 'Include YAML metadata';
+
+  @override
+  String get copied => 'Copied to clipboard';
 
   @override
   String get tableOfContents => 'Contents';
@@ -492,7 +709,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get search => 'Search';
 
   @override
-  String get partialResults => 'Partial results — some sources timed out.';
+  String get partialResults =>
+      'Partial results — scan was cancelled or some sources timed out.';
 
   @override
   String get fontSizeLabel => 'Font size';
@@ -517,4 +735,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get confirm => 'Confirm';
+
+  @override
+  String get noImages => 'No images in this article';
 }
