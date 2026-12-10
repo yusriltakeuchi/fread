@@ -104,15 +104,24 @@ class SearchCubit extends SafeCubit<SearchState> {
       emit(SearchState.idle(_data.copyWith(results: const [], progress: null)));
       return;
     }
-    await _run(SearchMode.quick);
+    await _run(SearchMode.quick, recordHistory: false);
   }
 
   Future<void> submit({bool refreshIndex = false}) async {
     if (_data.query.trim().isEmpty) return;
-    await _run(_data.mode, refreshIndex: refreshIndex);
+    await _run(_data.mode, refreshIndex: refreshIndex, recordHistory: true);
   }
 
-  Future<void> _run(SearchMode mode, {bool refreshIndex = false}) async {
+  void recordCurrentQuery() {
+    final query = _data.query.trim();
+    if (query.length >= 2) _remember(query);
+  }
+
+  Future<void> _run(
+    SearchMode mode, {
+    bool refreshIndex = false,
+    bool recordHistory = true,
+  }) async {
     final gen = ++_loadGeneration;
     _quickDebounce?.cancel();
     _token?.cancel();
@@ -189,7 +198,9 @@ class SearchCubit extends SafeCubit<SearchState> {
     result.fold((failure) => emit(SearchState.failure(failure, _data)), (
       results,
     ) {
-      _remember(query);
+      if (recordHistory && query.length >= 2) {
+        _remember(query);
+      }
       emit(
         SearchState.completed(
           _data.copyWith(results: results, progress: null, isPartial: false),

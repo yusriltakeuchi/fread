@@ -6,11 +6,13 @@ import 'package:fread/application/cubits/unlock/unlock_cubit.dart';
 import 'package:fread/core/design_system/app_theme.dart';
 import 'package:fread/core/design_system/app_typography.dart';
 import 'package:fread/core/design_system/reader_palette.dart';
+import 'package:fread/domain/entities/article/article_entities.dart';
 import 'package:fread/domain/entities/feed/article_card_entity.dart';
 import 'package:fread/domain/entities/search/search_entities.dart';
 import 'package:fread/domain/enums/app_enums.dart';
 import 'package:fread/domain/services/mirror_resolver.dart';
 import 'package:fread/l10n/app_localizations.dart';
+import 'package:fread/presentation/screens/article/article_screen.dart';
 import 'package:fread/presentation/widgets/article/fread_article_card.dart';
 import 'package:fread/presentation/widgets/article/fread_image.dart';
 import 'package:fread/presentation/widgets/article/quick_reader_appearance_sheet.dart';
@@ -374,6 +376,96 @@ void main() {
 
       expect(openedTarget, 'https://medium.com/@writer/clean-reading-abc123');
       await unlockCubit.close();
+    });
+
+    testWidgets('FreadChipButton sizes to content inside Wrap and FreadHtmlBody separates paragraphs vertically', (tester) async {
+      await tester.pumpWidget(
+        _localizedHost(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: 360,
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    FreadChipButton(label: 'rust', selected: false, onTap: () {}),
+                    FreadChipButton(label: 'design', selected: false, onTap: () {}),
+                  ],
+                ),
+              ),
+              const FreadHtmlBody(
+                html: '<p>First paragraph block.</p><p>Second paragraph block.</p>',
+                palette: ReaderPalette.dark,
+                fontFamily: AppTypography.bodyFamily,
+                fontSize: 17,
+                lineHeight: 1.6,
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final rustSize = tester.getSize(find.widgetWithText(FreadChipButton, 'rust'));
+      expect(rustSize.width, lessThan(150));
+
+      final p1Rect = tester.getRect(
+        find.textContaining('First paragraph block.', findRichText: true),
+      );
+      final p2Rect = tester.getRect(
+        find.textContaining('Second paragraph block.', findRichText: true),
+      );
+      expect(p2Rect.top - p1Rect.bottom, greaterThanOrEqualTo(15));
+    });
+
+    test('buildArticleGalleryArgs opens the exact index even when src differs from data-zoom-src or mirror host', () {
+      final article = ArticleEntity(
+        slug: 'dev/multi-img',
+        title: 'Multi Image Article',
+        freediumUrl: 'https://freedium-mirror.cfd/dev/multi-img',
+        fetchedAt: DateTime.utc(2026, 12, 11),
+        imageUrl: 'https://freedium-mirror.cfd/img/medium/700/cover.png',
+        images: const [
+          ArticleImageEntity(
+            url: 'https://freedium-mirror.cfd/img/medium/700/shot-1.png',
+            fullUrl: 'https://freedium-mirror.cfd/img/medium/4000/shot-1.png',
+          ),
+          ArticleImageEntity(
+            url: 'https://freedium-mirror.cfd/img/medium/700/shot-2.png',
+            fullUrl: 'https://freedium-mirror.cfd/img/medium/4000/shot-2.png',
+          ),
+          ArticleImageEntity(
+            url: 'https://freedium-mirror.cfd/img/medium/700/shot-3.png',
+            fullUrl: 'https://freedium-mirror.cfd/img/medium/4000/shot-3.png',
+          ),
+        ],
+      );
+
+      // Tapping cover -> index 0
+      expect(
+        buildArticleGalleryArgs(
+          article,
+          tappedUrl: 'https://freedium-mirror.cfd/img/medium/700/cover.png',
+        ).initialIndex,
+        0,
+      );
+      // Tapping inline thumbnail src (700) when gallery stores fullUrl (4000) -> index 3 (last!)
+      expect(
+        buildArticleGalleryArgs(
+          article,
+          tappedUrl: 'https://freedium-mirror.cfd/img/medium/700/shot-3.png',
+        ).initialIndex,
+        3,
+      );
+      // Tapping inline image across a different mirror origin -> still resolves to index 2!
+      expect(
+        buildArticleGalleryArgs(
+          article,
+          tappedUrl: 'https://freedium.cfd/img/medium/1200/shot-2.png',
+        ).initialIndex,
+        2,
+      );
     });
   });
 }

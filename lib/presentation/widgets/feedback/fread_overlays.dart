@@ -379,9 +379,9 @@ class FreadChipButton extends StatelessWidget {
                 color: selected ? AppColors.primaryContainer : AppColors.border,
               ),
             ),
-            alignment: Alignment.center,
             child: Row(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Text(
                   label,

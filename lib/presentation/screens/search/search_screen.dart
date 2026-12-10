@@ -14,7 +14,6 @@ import 'package:fread/core/utils/date_utils.dart';
 import 'package:fread/domain/enums/app_enums.dart';
 import 'package:fread/presentation/widgets/article/article_card_actions_sheet.dart';
 import 'package:fread/presentation/widgets/article/fread_article_card.dart';
-import 'package:fread/presentation/widgets/common/fread_badge.dart';
 import 'package:fread/presentation/widgets/common/fread_controls.dart';
 import 'package:fread/presentation/widgets/feedback/fread_overlays.dart';
 import 'package:fread/presentation/widgets/feedback/fread_states.dart';
@@ -22,7 +21,7 @@ import 'package:fread/routing/route_args.dart';
 import 'package:fread/routing/router.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
-const List<String> _suggestionChips = ['rust', 'design', 'startup', 'ai'];
+const List<String> _suggestionChips = ['rust', 'design', 'startup', 'ai', 'flutter'];
 
 @RoutePage()
 class SearchScreen extends StatefulWidget {
@@ -47,6 +46,7 @@ class _SearchScreenState extends State<SearchScreen>
 
   void _applyQuery(String query) {
     _controller.text = query;
+    _controller.selection = TextSelection.collapsed(offset: query.length);
     final cubit = context.read<SearchCubit>()..setQuery(query);
     cubit.submit();
   }
@@ -120,7 +120,8 @@ class _SearchScreenState extends State<SearchScreen>
               return CustomScrollView(
                 slivers: [
                   SliverToBoxAdapter(child: _header(data)),
-                  SliverToBoxAdapter(child: _modePanel(data)),
+                  if (data.mode != SearchMode.quick)
+                    SliverToBoxAdapter(child: _modeControls(data)),
                   if (isLoading) SliverToBoxAdapter(child: _progress(data)),
                   if (data.isPartial)
                     SliverToBoxAdapter(
@@ -156,7 +157,7 @@ class _SearchScreenState extends State<SearchScreen>
         AppSpacing.screenHorizontal,
         AppSpacing.md,
         AppSpacing.screenHorizontal,
-        AppSpacing.sm,
+        AppSpacing.md,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,7 +166,7 @@ class _SearchScreenState extends State<SearchScreen>
             l10n.search,
             style: AppTypography.display.copyWith(fontSize: 26),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.md),
           FreadSearchField(
             controller: _controller,
             hintText: l10n.searchHint,
@@ -194,20 +195,8 @@ class _SearchScreenState extends State<SearchScreen>
     );
   }
 
-  Widget _modePanel(SearchData data) {
+  Widget _modeControls(SearchData data) {
     final l10n = context.l10n;
-    if (data.mode == SearchMode.quick) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenHorizontal,
-          0,
-          AppSpacing.screenHorizontal,
-          AppSpacing.md,
-        ),
-        child: Text(l10n.quickHint, style: AppTypography.caption),
-      );
-    }
-
     if (data.mode == SearchMode.deep) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -219,10 +208,7 @@ class _SearchScreenState extends State<SearchScreen>
         child: Row(
           children: [
             Expanded(
-              child: Text(
-                l10n.deepCostWarning,
-                style: AppTypography.caption,
-              ),
+              child: Text(l10n.deepHint, style: AppTypography.caption),
             ),
             const SizedBox(width: AppSpacing.sm),
             FreadButton(
@@ -409,8 +395,7 @@ class _SearchScreenState extends State<SearchScreen>
     }
     if (data.query.trim().isEmpty) {
       return [
-        SliverToBoxAdapter(child: _suggestions()),
-        if (data.history.isNotEmpty) SliverToBoxAdapter(child: _history(data)),
+        SliverToBoxAdapter(child: _idleDiscover(data)),
       ];
     }
     if (data.results.isEmpty && !isLoading && failure == null) {
@@ -447,17 +432,20 @@ class _SearchScreenState extends State<SearchScreen>
             return FreadResultCard(
               result: result,
               isFavorite: favoriteSlugs.contains(result.card.slug),
-              onTap: () => context.router.push(
-                ArticleRoute(
-                  args: ArticlePageArgs(
-                    target: result.card.url,
-                    card: result.card,
-                    source: result.card.source == ArticleSource.corpus
-                        ? ArticleSource.corpus
-                        : ArticleSource.search,
+              onTap: () {
+                context.read<SearchCubit>().recordCurrentQuery();
+                context.router.push(
+                  ArticleRoute(
+                    args: ArticlePageArgs(
+                      target: result.card.url,
+                      card: result.card,
+                      source: result.card.source == ArticleSource.corpus
+                          ? ArticleSource.corpus
+                          : ArticleSource.search,
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
               onLongPress: () => showArticleCardActionsSheet(
                 context,
                 card: result.card,
@@ -470,60 +458,88 @@ class _SearchScreenState extends State<SearchScreen>
     ];
   }
 
-  Widget _suggestions() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenHorizontal,
-        0,
-        AppSpacing.screenHorizontal,
-        AppSpacing.md,
-      ),
-      child: Wrap(
-        spacing: AppSpacing.xs,
-        runSpacing: AppSpacing.xs,
-        children: [
-          for (final suggestion in _suggestionChips)
-            FreadChipButton(
-              label: suggestion,
-              selected: false,
-              onTap: () => _applyQuery(suggestion),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _history(SearchData data) {
+  Widget _idleDiscover(SearchData data) {
     final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.screenHorizontal,
-        0,
+        AppSpacing.xs,
         AppSpacing.screenHorizontal,
         AppSpacing.md,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          FreadSectionHeader(
-            title: l10n.searchHistory,
-            trailing: TextButton(
-              onPressed: () => context.read<SearchCubit>().clearHistory(),
-              child: Text(l10n.clear),
-            ),
-          ),
           Wrap(
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
             children: [
-              for (final query in data.history)
+              for (final suggestion in _suggestionChips)
                 FreadChipButton(
-                  label: query,
+                  label: suggestion,
                   selected: false,
-                  onTap: () => _applyQuery(query),
+                  onTap: () => _applyQuery(suggestion),
                 ),
             ],
           ),
+          if (data.history.isNotEmpty) ...[
+            const SizedBox(height: AppSpacing.xl),
+            Row(
+              children: [
+                Text(
+                  l10n.searchHistory.toUpperCase(),
+                  style: AppTypography.monoSmall.copyWith(
+                    letterSpacing: 1.2,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const Spacer(),
+                TextButton(
+                  onPressed: () => context.read<SearchCubit>().clearHistory(),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  child: Text(l10n.clear),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            for (final query in data.history)
+              InkWell(
+                onTap: () => _applyQuery(query),
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 11,
+                    horizontal: 2,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        TablerIcons.history,
+                        size: 16,
+                        color: AppColors.textTertiary,
+                      ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          query,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.body,
+                        ),
+                      ),
+                      const Icon(
+                        TablerIcons.arrowUpRight,
+                        size: 15,
+                        color: AppColors.textTertiary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
         ],
       ),
     );

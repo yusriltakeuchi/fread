@@ -153,47 +153,18 @@ class _ArticleViewState extends State<_ArticleView> {
     );
   }
 
-  void _openGallery(ArticleEntity article, String tappedUrl, {String? coverLocal}) {
-    final images = <GalleryImage>[
-      if (article.imageUrl != null &&
-          article.imageUrl!.isNotEmpty &&
-          !article.images.any(
-            (img) =>
-                _stripQuery(img.url) == _stripQuery(article.imageUrl!) ||
-                _stripQuery(img.fullUrl) == _stripQuery(article.imageUrl!),
-          ))
-        GalleryImage(
-          url: article.imageUrl!,
-          localPath: coverLocal,
-          caption: article.title,
-        ),
-      ...article.images.map(
-        (image) => GalleryImage(
-          url: image.fullUrl.isNotEmpty ? image.fullUrl : image.url,
-          localPath: image.localPath,
-          caption: image.caption.isNotEmpty ? image.caption : image.alt,
-        ),
-      ),
-    ];
-    if (images.isEmpty) return;
-    final key = _stripQuery(tappedUrl);
-    var index = images.indexWhere(
-      (image) =>
-          _stripQuery(image.url) == key ||
-          (image.localPath != null && image.localPath == tappedUrl),
+  void _openGallery(
+    ArticleEntity article,
+    String tappedUrl, {
+    String? coverLocal,
+  }) {
+    final galleryArgs = buildArticleGalleryArgs(
+      article,
+      tappedUrl: tappedUrl,
+      coverLocal: coverLocal,
     );
-    if (index < 0) index = 0;
-    context.router.push(
-      ImageGalleryRoute(
-        args: ImageGalleryPageArgs(images: images, initialIndex: index),
-      ),
-    );
-  }
-
-  String _stripQuery(String url) {
-    final uri = Uri.tryParse(url);
-    if (uri == null) return url;
-    return uri.replace(query: '', fragment: '').toString();
+    if (galleryArgs.images.isEmpty) return;
+    context.router.push(ImageGalleryRoute(args: galleryArgs));
   }
 
   Future<void> _showShareSheet(ArticleEntity article) async {
@@ -943,36 +914,6 @@ class _ArticleViewState extends State<_ArticleView> {
                     onImageTap: (url) => _openGallery(article, url),
                   ),
                   const SizedBox(height: AppSpacing.xl),
-                  Divider(color: palette.divider),
-                  const SizedBox(height: AppSpacing.sm),
-                  Text(
-                    '${l10n.source}: ${article.mirrorId}'
-                    '${article.cacheStatus.isNotEmpty ? ' · ${article.cacheStatus.toUpperCase()}' : ''}',
-                    style: AppTypography.monoSmall.copyWith(
-                      color: palette.textSecondary,
-                    ),
-                  ),
-                  if (article.url.isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    InkWell(
-                      onTap: isOffline ? null : () => _openExternal(article.url),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 44),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            article.url,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.monoSmall.copyWith(
-                              color: palette.link,
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),
@@ -1164,4 +1105,134 @@ class _DownloadBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Builds deduplicated [ImageGalleryPageArgs] for an article and resolves the
+/// matching [ImageGalleryPageArgs.initialIndex] against `url`, `fullUrl`
+/// (`data-zoom-src`), `localPath`, and normalized Medium/Freedium asset IDs.
+ImageGalleryPageArgs buildArticleGalleryArgs(
+  ArticleEntity article, {
+  required String tappedUrl,
+  String? coverLocal,
+}) {
+  final entries = <_GalleryEntry>[];
+
+  final cover = article.imageUrl;
+  if (cover != null && cover.isNotEmpty) {
+    final coverExact = _exactKeys(cover, localPath: coverLocal);
+    final coverAsset = _assetKey(cover);
+    final duplicatedInBody = article.images.any((img) {
+      final imgExact = _exactKeys(
+        img.url,
+        fullUrl: img.fullUrl,
+        localPath: img.localPath,
+      );
+      if (imgExact.any(coverExact.contains)) return true;
+      return coverAsset.isNotEmpty &&
+          (_assetKey(img.url) == coverAsset ||
+              _assetKey(img.fullUrl) == coverAsset);
+    });
+    if (!duplicatedInBody) {
+      entries.add(
+        _GalleryEntry(
+          image: GalleryImage(
+            url: cover,
+            localPath: coverLocal,
+            caption: article.title,
+          ),
+          exactKeys: coverExact,
+          assetKeys: {if (coverAsset.isNotEmpty) coverAsset},
+        ),
+      );
+    }
+  }
+
+  for (final img in article.images) {
+    final displayUrl = img.fullUrl.isNotEmpty ? img.fullUrl : img.url;
+    final caption = img.caption.isNotEmpty ? img.caption : img.alt;
+    final urlAsset = _assetKey(img.url);
+    final fullAsset = _assetKey(img.fullUrl);
+    entries.add(
+      _GalleryEntry(
+        image: GalleryImage(
+          url: displayUrl,
+          localPath: img.localPath,
+          caption: caption,
+        ),
+        exactKeys: _exactKeys(
+          img.url,
+          fullUrl: img.fullUrl,
+          localPath: img.localPath,
+        ),
+        assetKeys: {
+          if (urlAsset.isNotEmpty) urlAsset,
+          if (fullAsset.isNotEmpty) fullAsset,
+        },
+      ),
+    );
+  }
+
+  final images = entries.map((e) => e.image).toList();
+  if (images.isEmpty) {
+    return const ImageGalleryPageArgs(images: [], initialIndex: 0);
+  }
+
+  final tappedExact = _exactKeys(tappedUrl, localPath: tappedUrl);
+  var index = entries.indexWhere(
+    (entry) => entry.exactKeys.any(tappedExact.contains),
+  );
+  if (index < 0) {
+    final tappedAsset = _assetKey(tappedUrl);
+    if (tappedAsset.isNotEmpty) {
+      index = entries.indexWhere((entry) => entry.assetKeys.contains(tappedAsset));
+    }
+  }
+  if (index < 0) index = 0;
+
+  return ImageGalleryPageArgs(images: images, initialIndex: index);
+}
+
+class _GalleryEntry {
+  const _GalleryEntry({
+    required this.image,
+    required this.exactKeys,
+    required this.assetKeys,
+  });
+
+  final GalleryImage image;
+  final Set<String> exactKeys;
+  final Set<String> assetKeys;
+}
+
+Set<String> _exactKeys(String url, {String? fullUrl, String? localPath}) {
+  final keys = <String>{};
+  for (final raw in [url, fullUrl]) {
+    if (raw == null || raw.trim().isEmpty) continue;
+    final normalized = _normalizeGalleryUrl(raw);
+    if (normalized.isNotEmpty) keys.add(normalized);
+  }
+  if (localPath != null && localPath.trim().isNotEmpty) {
+    keys.add(localPath.trim());
+  }
+  return keys;
+}
+
+String _normalizeGalleryUrl(String raw) {
+  final clean = raw.trim().replaceAll('&amp;', '&');
+  final uri = Uri.tryParse(clean);
+  if (uri == null) return clean;
+  return uri.replace(query: '', fragment: '').toString();
+}
+
+String _assetKey(String raw) {
+  final normalized = _normalizeGalleryUrl(raw);
+  if (normalized.isEmpty) return '';
+  final uri = Uri.tryParse(normalized);
+  var path = uri?.path ?? normalized;
+  if (path.isEmpty) return '';
+  // Strip Freedium /img/medium/<width>/ or Medium /v2/resize:fit:<width>/ prefixes
+  // so thumbnail src and high-res zoom URLs resolve to the same asset identity.
+  path = path.replaceFirst(RegExp(r'^/img/medium/\d+/'), '');
+  path = path.replaceFirst(RegExp(r'^/v2/resize:[^/]+/'), '');
+  return path.replaceFirst(RegExp(r'^/+'), '').toLowerCase();
 }

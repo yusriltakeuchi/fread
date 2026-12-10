@@ -22,7 +22,7 @@ abstract final class FreadReaderScale {
   static double inlineCode(double body) => (body * 0.84).clamp(11.5, 20.0);
   static double codeBlock(double body) => (body * 0.82).clamp(11.5, 19.0);
   static double caption(double body) => (body * 0.78).clamp(11.5, 15.5);
-  static int paragraphGap(double body) => (body * 1.05).round();
+  static int paragraphGap(double body) => (body * 1.15).round();
 }
 
 class FreadImage extends StatelessWidget {
@@ -233,7 +233,8 @@ class FreadHtmlBody extends StatelessWidget {
               'font-size': '${h1Px.round()}px',
               'font-weight': '700',
               'line-height': '1.24',
-              'margin': '32px 0 12px',
+              'margin-top': '32px',
+              'margin-bottom': '12px',
               'color': _hex(palette.textPrimary),
             };
           case 'h2':
@@ -241,7 +242,8 @@ class FreadHtmlBody extends StatelessWidget {
               'font-size': '${h2Px.round()}px',
               'font-weight': '700',
               'line-height': '1.28',
-              'margin': '30px 0 10px',
+              'margin-top': '30px',
+              'margin-bottom': '10px',
               'color': _hex(palette.textPrimary),
             };
           case 'h3':
@@ -249,7 +251,8 @@ class FreadHtmlBody extends StatelessWidget {
               'font-size': '${h3Px.round()}px',
               'font-weight': '600',
               'line-height': '1.32',
-              'margin': '24px 0 8px',
+              'margin-top': '26px',
+              'margin-bottom': '8px',
               'color': _hex(palette.textPrimary),
             };
           case 'h4':
@@ -257,23 +260,27 @@ class FreadHtmlBody extends StatelessWidget {
               'font-size': '${h4Px.round()}px',
               'font-weight': '600',
               'line-height': '1.35',
-              'margin': '20px 0 6px',
+              'margin-top': '20px',
+              'margin-bottom': '6px',
               'color': _hex(palette.textPrimary),
             };
           case 'p':
             return {
-              'margin': '0 0 ${pGap}px',
+              'margin-top': '0',
+              'margin-bottom': '${pGap}px',
               'text-align': textAlign == TextAlign.justify ? 'justify' : 'left',
             };
           case 'ul':
           case 'ol':
             return {
-              'margin': '0 0 ${pGap}px',
+              'margin-top': '0',
+              'margin-bottom': '${pGap}px',
               'padding-left': '22px',
             };
           case 'li':
             return {
-              'margin': '0 0 8px',
+              'margin-top': '0',
+              'margin-bottom': '8px',
               'line-height': '$lineHeight',
             };
           case 'a':
@@ -284,8 +291,9 @@ class FreadHtmlBody extends StatelessWidget {
           case 'blockquote':
             return {
               'border-left': '3px solid ${_rgba(palette.link, 0.45)}',
-              'margin': '22px 0',
-              'padding': '6px 0 6px 16px',
+              'margin-top': '22px',
+              'margin-bottom': '22px',
+              'padding': '8px 0 8px 16px',
               'font-style': 'italic',
               'color': _hex(palette.textSecondary),
             };
@@ -304,7 +312,8 @@ class FreadHtmlBody extends StatelessWidget {
               'background-color': _hex(palette.codeBackground),
               'color': _hex(palette.textPrimary),
               'padding': '14px 16px',
-              'margin': '20px 0',
+              'margin-top': '20px',
+              'margin-bottom': '20px',
               'border-radius': '10px',
               'overflow-x': 'auto',
               'font-size': '${prePx}px',
@@ -314,11 +323,13 @@ class FreadHtmlBody extends StatelessWidget {
             return {
               'border': 'none',
               'border-top': '1px solid ${_hex(palette.divider)}',
-              'margin': '28px 0',
+              'margin-top': '28px',
+              'margin-bottom': '28px',
             };
           case 'figure':
             return {
-              'margin': '20px 0 22px',
+              'margin-top': '22px',
+              'margin-bottom': '22px',
             };
           case 'img':
             return {
@@ -326,7 +337,8 @@ class FreadHtmlBody extends StatelessWidget {
               'height': 'auto',
               'border-radius': '10px',
               'display': 'block',
-              'margin': '16px auto 8px',
+              'margin-top': '18px',
+              'margin-bottom': '10px',
             };
           case 'figcaption':
             return {
@@ -334,7 +346,8 @@ class FreadHtmlBody extends StatelessWidget {
               'line-height': '1.45',
               'color': _hex(palette.textSecondary),
               'text-align': 'center',
-              'margin': '4px 0 20px',
+              'margin-top': '4px',
+              'margin-bottom': '20px',
             };
         }
         return null;

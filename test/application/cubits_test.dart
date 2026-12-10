@@ -348,10 +348,20 @@ void main() {
       await cubit.quickSearch();
       expect(
         cubit.state.maybeWhen(
-          completed: (data) => data.results.length == 1,
+          completed: (data) => data.results.length == 1 && data.history.isEmpty,
           orElse: () => false,
         ),
         isTrue,
+      );
+
+      // Explicit record or submit records the query cleanly in history.
+      cubit.recordCurrentQuery();
+      expect(
+        cubit.state.maybeWhen(
+          completed: (data) => data.history,
+          orElse: () => const <String>[],
+        ),
+        ['flutter'],
       );
 
       // Cancel a running deep search -> emits cancelled with isPartial: true.

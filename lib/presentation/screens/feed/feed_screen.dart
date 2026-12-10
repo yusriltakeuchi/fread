@@ -3,18 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fread/application/cubits/feed/feed_cubit.dart';
 import 'package:fread/application/cubits/library/library_cubit.dart';
-import 'package:fread/application/cubits/mirror/mirror_cubit.dart';
 import 'package:fread/application/states/feed/feed_states.dart';
-import 'package:fread/application/states/library/library_states.dart';
-import 'package:fread/core/constant/endpoint.dart';
-import 'package:fread/core/constant/mirror_catalog.dart';
 import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_spacing.dart';
-import 'package:fread/core/design_system/app_typography.dart';
 import 'package:fread/core/extensions/l10n_ext.dart';
 import 'package:fread/core/extensions/state_ext.dart';
 import 'package:fread/core/networks/failure.dart';
-import 'package:fread/core/parsing/text_utils.dart';
 import 'package:fread/domain/enums/app_enums.dart';
 import 'package:fread/presentation/widgets/article/article_card_actions_sheet.dart';
 import 'package:fread/presentation/widgets/article/fread_article_card.dart';
@@ -104,7 +98,7 @@ class _FeedScreenState extends State<FeedScreen>
                   controller: _scrollController,
                   physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
-                    SliverToBoxAdapter(child: _header(data)),
+                    const SliverToBoxAdapter(child: _FeedHeader()),
                     SliverToBoxAdapter(child: _filters(data)),
                     if (data.backendError != null &&
                         data.backendError!.isNotEmpty)
@@ -252,81 +246,6 @@ class _FeedScreenState extends State<FeedScreen>
     ];
   }
 
-  Widget _header(FeedData data) {
-    final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenHorizontal,
-        AppSpacing.md,
-        AppSpacing.screenHorizontal,
-        AppSpacing.sm,
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const FreadWordmark(size: 26),
-              if (data.unlockedCount != null) ...[
-                const SizedBox(height: 3),
-                Text(
-                  '${formatCount(data.unlockedCount)} ${l10n.unlocked}',
-                  style: AppTypography.monoSmall,
-                ),
-              ],
-            ],
-          ),
-          const Spacer(),
-          BlocBuilder<MirrorCubit, MirrorState>(
-            builder: (context, mirror) {
-              final mirrorData = mirror.current;
-              final catalog = Endpoint.mirrorCatalog;
-              final activeSource =
-                  MirrorCatalog.byId(catalog, mirrorData.preferredId) ??
-                  catalog.first;
-              final status =
-                  mirrorData.healthFor(activeSource.id)?.effectiveStatus() ??
-                  MirrorStatus.unknown;
-              final color = switch (status) {
-                MirrorStatus.healthy => AppColors.success,
-                MirrorStatus.degraded => AppColors.warning,
-                MirrorStatus.down => AppColors.error,
-                MirrorStatus.unknown => AppColors.textTertiary,
-              };
-              final mirrorName = mirrorData.preferredId == null
-                  ? l10n.auto
-                  : activeSource.name;
-              return Material(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  onTap: () =>
-                      context.router.push(const MirrorSettingsRoute()),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    child: FreadStatusDot(
-                      label: '$mirrorName · ${l10n.mirrorStatusLabel(status)}',
-                      color: color,
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _filters(FeedData data) {
     final l10n = context.l10n;
     final filters = [
@@ -336,7 +255,7 @@ class _FeedScreenState extends State<FeedScreen>
       (FeedFilter.long, l10n.longReads),
     ];
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xs, bottom: AppSpacing.md),
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(
@@ -355,6 +274,26 @@ class _FeedScreenState extends State<FeedScreen>
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _FeedHeader extends StatelessWidget {
+  const _FeedHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screenHorizontal,
+        AppSpacing.md,
+        AppSpacing.screenHorizontal,
+        AppSpacing.md,
+      ),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: FreadWordmark(size: 26),
       ),
     );
   }
