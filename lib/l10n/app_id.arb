@@ -248,5 +248,8 @@
   "smaller": "Lebih kecil",
   "larger": "Lebih besar",
   "confirm": "Konfirmasi",
-  "noImages": "Tidak ada gambar dalam artikel ini"
+  "noImages": "Tidak ada gambar dalam artikel ini",
+  "pasteClipboardLink": "Tempel dari papan klip",
+  "moreOptions": "Pengaturan lengkap",
+  "mirrorBehavior": "Perilaku"
 }

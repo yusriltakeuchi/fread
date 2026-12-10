@@ -44,36 +44,34 @@ class FreadArticleCard extends StatelessWidget {
         DateUtilsFread.relative(card.publishedAt, locale: locale),
     ];
 
-    final hasHeader =
-        card.collection.isNotEmpty ||
-        isFavorite ||
-        hasOffline ||
-        headerTrailing != null;
+    final hasEyebrow = card.collection.isNotEmpty || headerTrailing != null;
+    final hasImage =
+        showImage && card.imageUrl != null && card.imageUrl!.isNotEmpty;
 
     return Semantics(
       button: true,
       label: '${card.title}. ${meta.join(', ')}',
       child: Material(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         child: InkWell(
           onTap: onTap,
           onLongPress: onLongPress,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
+          borderRadius: BorderRadius.circular(AppRadius.lg),
           child: Container(
             padding: EdgeInsets.all(compact ? AppSpacing.sm : AppSpacing.md),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.xl),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(color: AppColors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (hasHeader) ...[
+                if (hasEyebrow) ...[
                   Row(
                     children: [
-                      if (card.collection.isNotEmpty) ...[
-                        Flexible(
+                      if (card.collection.isNotEmpty)
+                        Expanded(
                           child: Text(
                             card.collection.toUpperCase(),
                             maxLines: 1,
@@ -83,25 +81,11 @@ class FreadArticleCard extends StatelessWidget {
                               letterSpacing: 0.8,
                             ),
                           ),
-                        ),
-                        const SizedBox(width: AppSpacing.xs),
-                      ],
-                      if (isFavorite)
-                        const Icon(
-                          TablerIcons.heartFilled,
-                          size: 13,
-                          color: AppColors.primary,
-                        ),
-                      if (hasOffline) ...[
-                        const SizedBox(width: 4),
-                        const Icon(
-                          TablerIcons.download,
-                          size: 13,
-                          color: AppColors.success,
-                        ),
-                      ],
-                      if (headerTrailing != null) ...[
+                        )
+                      else
                         const Spacer(),
+                      if (headerTrailing != null) ...[
+                        const SizedBox(width: AppSpacing.xs),
                         headerTrailing!,
                       ],
                     ],
@@ -117,46 +101,71 @@ class FreadArticleCard extends StatelessWidget {
                         children: [
                           Text(
                             card.title,
-                            maxLines: compact ? 2 : 3,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.title.copyWith(
-                              fontSize: compact ? 15 : 17,
-                              height: 1.3,
+                              fontSize: compact ? 15 : 16,
+                              height: 1.32,
                             ),
                           ),
                           if (!compact && card.excerpt.isNotEmpty) ...[
-                            const SizedBox(height: 6),
+                            const SizedBox(height: 5),
                             Text(
                               card.excerpt,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.bodySecondary.copyWith(
-                                fontSize: 12.5,
+                                fontSize: 13,
+                                height: 1.45,
                               ),
                             ),
                           ],
-                          const SizedBox(height: 10),
-                          Text(
-                            meta.join(' · '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.monoSmall,
-                          ),
                         ],
                       ),
                     ),
-                    if (showImage && (card.imageUrl?.isNotEmpty ?? false)) ...[
+                    if (hasImage) ...[
                       const SizedBox(width: AppSpacing.md),
                       FreadImage(
                         url: card.imageUrl,
-                        width: compact ? 68 : 88,
-                        height: compact ? 51 : 66,
+                        width: compact ? 64 : 84,
+                        height: compact ? 48 : 64,
                         borderRadius: AppRadius.sm,
                         semanticLabel: card.title,
                       ),
                     ],
                   ],
                 ),
+                if (meta.isNotEmpty || isFavorite || hasOffline) ...[
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          meta.join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.monoSmall,
+                        ),
+                      ),
+                      if (isFavorite) ...[
+                        const SizedBox(width: 6),
+                        const Icon(
+                          TablerIcons.heartFilled,
+                          size: 13,
+                          color: AppColors.primary,
+                        ),
+                      ],
+                      if (hasOffline) ...[
+                        const SizedBox(width: 6),
+                        const Icon(
+                          TablerIcons.download,
+                          size: 13,
+                          color: AppColors.success,
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

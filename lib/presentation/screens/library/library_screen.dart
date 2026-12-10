@@ -7,11 +7,13 @@ import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_spacing.dart';
 import 'package:fread/core/design_system/app_typography.dart';
 import 'package:fread/core/extensions/l10n_ext.dart';
+import 'package:fread/core/extensions/state_ext.dart';
 import 'package:fread/core/networks/failure.dart';
 import 'package:fread/core/parsing/text_utils.dart';
 import 'package:fread/core/utils/date_utils.dart';
 import 'package:fread/domain/entities/library/library_entities.dart';
 import 'package:fread/domain/enums/app_enums.dart';
+import 'package:fread/presentation/widgets/article/article_card_actions_sheet.dart';
 import 'package:fread/presentation/widgets/article/fread_article_card.dart';
 import 'package:fread/presentation/widgets/common/fread_badge.dart';
 import 'package:fread/presentation/widgets/common/fread_controls.dart';
@@ -19,7 +21,6 @@ import 'package:fread/presentation/widgets/feedback/fread_overlays.dart';
 import 'package:fread/presentation/widgets/feedback/fread_states.dart';
 import 'package:fread/routing/route_args.dart';
 import 'package:fread/routing/router.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 @RoutePage()
@@ -78,6 +79,7 @@ class _LibraryScreenState extends State<LibraryScreen>
     return ScaffoldMessenger(
       child: Scaffold(
         body: SafeArea(
+          bottom: false,
           child: BlocBuilder<LibraryCubit, LibraryState>(
             builder: (context, libraryState) {
               final isLoading = libraryState.maybeWhen(
@@ -88,13 +90,7 @@ class _LibraryScreenState extends State<LibraryScreen>
                 failure: (f, _) => f,
                 orElse: () => null as Failure?,
               );
-              final data = libraryState.when(
-                initial: (data) => data,
-                loading: (data) => data,
-                loaded: (data) => data,
-                empty: (data) => data,
-                failure: (_, data) => data,
-              );
+              final data = libraryState.current;
               return RefreshIndicator(
                 onRefresh: () => context.read<LibraryCubit>().load(),
                 child: ListView(
@@ -103,14 +99,14 @@ class _LibraryScreenState extends State<LibraryScreen>
                     AppSpacing.screenHorizontal,
                     AppSpacing.md,
                     AppSpacing.screenHorizontal,
-                    AppSpacing.xxl,
+                    96,
                   ),
                   children: [
                     Text(
                       l10n.library,
                       style: AppTypography.display.copyWith(fontSize: 26),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
+                    const SizedBox(height: 3),
                     Text(
                       '${data.favoriteCount} ${l10n.favorites} · '
                       '${data.offlineCount} ${l10n.offline} · '
@@ -135,7 +131,9 @@ class _LibraryScreenState extends State<LibraryScreen>
                         onRetry: () => context.read<LibraryCubit>().load(),
                       )
                     else ...[
-                      if (data.tab == LibraryTab.favorites) _sortRow(data),
+                      if (data.tab == LibraryTab.favorites &&
+                          data.favorites.isNotEmpty)
+                        _sortRow(data),
                       if (isLoading &&
                           data.favorites.isEmpty &&
                           data.offline.isEmpty)
@@ -159,12 +157,6 @@ class _LibraryScreenState extends State<LibraryScreen>
       padding: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Row(
         children: [
-          const Icon(
-            TablerIcons.sortAscending,
-            size: 15,
-            color: AppColors.textTertiary,
-          ),
-          const SizedBox(width: AppSpacing.xs),
           PopupMenuButton<SortOrder>(
             initialValue: data.sortOrder,
             onSelected: (order) =>
@@ -176,13 +168,35 @@ class _LibraryScreenState extends State<LibraryScreen>
                   child: Text(l10n.sortOrderLabel(order)),
                 ),
             ],
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(
-                l10n.sortOrderLabel(data.sortOrder),
-                style: AppTypography.monoSmall.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    TablerIcons.sortAscending,
+                    size: 14,
+                    color: AppColors.textTertiary,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    l10n.sortOrderLabel(data.sortOrder),
+                    style: AppTypography.monoSmall.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  const Icon(
+                    TablerIcons.chevronDown,
+                    size: 14,
+                    color: AppColors.textTertiary,
+                  ),
+                ],
               ),
             ),
           ),
@@ -227,7 +241,7 @@ class _LibraryScreenState extends State<LibraryScreen>
               padding: const EdgeInsets.only(right: AppSpacing.lg),
               decoration: BoxDecoration(
                 color: AppColors.errorContainer,
-                borderRadius: BorderRadius.circular(AppRadius.xl),
+                borderRadius: BorderRadius.circular(AppRadius.lg),
               ),
               child: const Icon(
                 TablerIcons.trash,
@@ -254,67 +268,16 @@ class _LibraryScreenState extends State<LibraryScreen>
                   ),
                 );
               },
-              onLongPress: () => _favoriteSheet(favorite),
+              onLongPress: () => showArticleCardActionsSheet(
+                context,
+                card: favorite.card,
+                hasOffline: favorite.hasOffline,
+                onRemoveFavorite: () => _removeFavoriteWithUndo(favorite),
+              ),
             ),
           ),
         ),
     ];
-  }
-
-  Future<void> _favoriteSheet(FavoriteEntity favorite) async {
-    final l10n = context.l10n;
-    final cubit = context.read<LibraryCubit>();
-    final card = favorite.card;
-    final url = card.originalUrl?.isNotEmpty == true
-        ? card.originalUrl!
-        : card.url;
-
-    await showFreadSheet<void>(
-      context,
-      title: card.title,
-      children: [
-        FreadSheetAction(
-          icon: favorite.hasOffline ? TablerIcons.trash : TablerIcons.download,
-          label: favorite.hasOffline ? l10n.removeOffline : l10n.download,
-          onTap: () {
-            Navigator.of(context).pop();
-            if (favorite.hasOffline) {
-              cubit.removeOffline(card.slug);
-            } else {
-              context.router.push(
-                ArticleRoute(
-                  args: ArticlePageArgs(
-                    target: card.url,
-                    card: card,
-                    source: card.source,
-                    autoDownload: true,
-                  ),
-                ),
-              );
-            }
-          },
-        ),
-        FreadSheetAction(
-          icon: TablerIcons.share3,
-          label: l10n.share,
-          onTap: () {
-            Navigator.of(context).pop();
-            SharePlus.instance.share(
-              ShareParams(text: url, subject: card.title),
-            );
-          },
-        ),
-        FreadSheetAction(
-          icon: TablerIcons.heartFilled,
-          label: l10n.unfavorite,
-          destructive: true,
-          onTap: () {
-            Navigator.of(context).pop();
-            _removeFavoriteWithUndo(favorite);
-          },
-        ),
-      ],
-    );
   }
 
   List<Widget> _offline(LibraryData data) {
@@ -421,22 +384,27 @@ class _LibraryScreenState extends State<LibraryScreen>
         child: Row(
           children: [
             Expanded(
-              child: Wrap(
-                spacing: AppSpacing.xs,
-                children: [
-                  for (final (filter, label) in filters)
-                    FreadChipButton(
-                      label: label,
-                      selected: data.historyFilter == filter,
-                      onTap: () =>
-                          context.read<LibraryCubit>().setHistoryFilter(filter),
-                    ),
-                ],
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    for (final (filter, label) in filters) ...[
+                      FreadChipButton(
+                        label: label,
+                        selected: data.historyFilter == filter,
+                        onTap: () => context
+                            .read<LibraryCubit>()
+                            .setHistoryFilter(filter),
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                    ],
+                  ],
+                ),
               ),
             ),
             TextButton(
               onPressed: () => _confirmClearHistory(data.history.length),
-              child: Text(l10n.clearHistory),
+              child: Text(l10n.clear),
             ),
           ],
         ),
@@ -458,7 +426,6 @@ class _LibraryScreenState extends State<LibraryScreen>
                   args: ArticlePageArgs(
                     target: entry.url,
                     source: entry.source,
-                    // Spec (`FEATURES.md §8`): resume only in 5–95% range.
                     resumeProgress:
                         entry.progress >= 0.05 && entry.progress <= 0.95
                         ? entry.progress
@@ -505,14 +472,19 @@ class _OfflineRow extends StatelessWidget {
     final l10n = context.l10n;
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadius.md),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       child: InkWell(
         onTap: onOpen,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.sm),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.sm,
+            AppSpacing.xs,
+            AppSpacing.sm,
+          ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.md),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(color: AppColors.border),
           ),
           child: Row(
@@ -531,7 +503,7 @@ class _OfflineRow extends StatelessWidget {
                       item.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title.copyWith(fontSize: 14.5),
+                      style: AppTypography.title.copyWith(fontSize: 15),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -544,10 +516,13 @@ class _OfflineRow extends StatelessWidget {
                 ),
               ),
               if (busy)
-                const SizedBox(
-                  width: 16,
-                  height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
                 )
               else ...[
                 IconButton(
@@ -579,14 +554,14 @@ class _HistoryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadius.md),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.sm),
+          padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.md),
+            borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(color: AppColors.border),
           ),
           child: Column(
@@ -594,12 +569,6 @@ class _HistoryRow extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(
-                    TablerIcons.clock,
-                    size: 14,
-                    color: AppColors.textTertiary,
-                  ),
-                  const SizedBox(width: 4),
                   Text(
                     DateUtilsFread.relative(
                       entry.readAt,
@@ -614,14 +583,14 @@ class _HistoryRow extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Text(
                 entry.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title.copyWith(fontSize: 14.5),
+                style: AppTypography.title.copyWith(fontSize: 15),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.pill),
                 child: LinearProgressIndicator(

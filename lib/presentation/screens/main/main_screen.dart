@@ -12,8 +12,10 @@ import 'package:fread/application/states/library/library_states.dart';
 import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_spacing.dart';
 import 'package:fread/core/extensions/l10n_ext.dart';
+import 'package:fread/core/extensions/state_ext.dart';
 import 'package:fread/core/parsing/url_normalizer.dart';
 import 'package:fread/injection/injector.dart';
+import 'package:fread/presentation/widgets/article/unlock_sheet.dart';
 import 'package:fread/presentation/widgets/feedback/fread_overlays.dart';
 import 'package:fread/presentation/widgets/feedback/fread_states.dart';
 import 'package:fread/presentation/widgets/navigation/fread_navigation_bar.dart';
@@ -70,12 +72,7 @@ class _MainScreenState extends State<MainScreen> {
         showFreadSnackBar(context, context.l10n.unrecognizedLink);
       },
       pending: (url, _) {
-        final autoOpen = context.read<AppSettingsCubit>().state.when(
-          initial: (settings) => settings.autoOpenSharedUrl,
-          loading: (settings) => settings.autoOpenSharedUrl,
-          ready: (settings) => settings.autoOpenSharedUrl,
-          failure: (_, settings) => settings.autoOpenSharedUrl,
-        );
+        final autoOpen = context.read<AppSettingsCubit>().state.current.autoOpenSharedUrl;
         if (!autoOpen) return;
         context.read<ShareIntakeCubit>().consume();
         _pushArticleDeduped(url);
@@ -111,14 +108,7 @@ class _MainScreenState extends State<MainScreen> {
             bottomNavigationBuilder: (context, tabsRouter) {
               return BlocBuilder<LibraryCubit, LibraryState>(
                 builder: (context, library) {
-                  // `SCREEN_INVENTORY.md §3`: badge shows active downloads.
-                  final activeDownloads = library.when(
-                    initial: (data) => data.activeDownloads,
-                    loading: (data) => data.activeDownloads,
-                    loaded: (data) => data.activeDownloads,
-                    empty: (data) => data.activeDownloads,
-                    failure: (_, data) => data.activeDownloads,
-                  );
+                  final activeDownloads = library.current.activeDownloads;
                   return Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -165,6 +155,12 @@ class _MainScreenState extends State<MainScreen> {
                         ],
                         activeIndex: tabsRouter.activeIndex,
                         onTap: tabsRouter.setActiveIndex,
+                        centerTooltip: l10n.unlockTitle,
+                        onCenterTap: () => showUnlockSheet(
+                          context,
+                          unlockCubit: _unlockCubit,
+                          onOpen: _pushArticleDeduped,
+                        ),
                       ),
                     ],
                   );

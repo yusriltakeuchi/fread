@@ -307,7 +307,7 @@ void main() {
       cubit.state.maybeWhen(
         ready: (prefs) {
           expect(prefs.fontSize, 17.0);
-          expect(prefs.themeMode, ReaderThemeMode.system);
+          expect(prefs.themeMode, ReaderThemeMode.dark);
         },
         orElse: () => fail('Expected ready state'),
       );

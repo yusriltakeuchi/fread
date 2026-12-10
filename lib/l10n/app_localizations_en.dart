@@ -738,4 +738,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noImages => 'No images in this article';
+
+  @override
+  String get pasteClipboardLink => 'Paste from clipboard';
+
+  @override
+  String get moreOptions => 'All reader settings';
+
+  @override
+  String get mirrorBehavior => 'Behavior';
 }

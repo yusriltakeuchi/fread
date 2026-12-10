@@ -2,14 +2,16 @@ import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fread/application/cubits/settings/reader_settings_cubit.dart';
-import 'package:fread/application/states/app/app_states.dart';
 import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_spacing.dart';
 import 'package:fread/core/design_system/app_typography.dart';
 import 'package:fread/core/design_system/reader_palette.dart';
 import 'package:fread/core/extensions/l10n_ext.dart';
+import 'package:fread/core/extensions/state_ext.dart';
 import 'package:fread/domain/entities/settings/settings_entities.dart';
 import 'package:fread/domain/enums/app_enums.dart';
+import 'package:fread/presentation/widgets/article/fread_image.dart';
+import 'package:fread/presentation/widgets/article/quick_reader_appearance_sheet.dart';
 import 'package:fread/presentation/widgets/common/fread_badge.dart';
 import 'package:fread/presentation/widgets/common/fread_controls.dart';
 import 'package:fread/presentation/widgets/feedback/fread_overlays.dart';
@@ -22,12 +24,7 @@ class ReaderAppearanceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final state = context.watch<ReaderSettingsCubit>().state;
-    final prefs = state.when(
-      initial: (prefs) => prefs,
-      ready: (prefs) => prefs,
-      failure: (_, prefs) => prefs,
-    );
+    final prefs = context.watch<ReaderSettingsCubit>().state.current;
     final cubit = context.read<ReaderSettingsCubit>();
     final platformBrightness = MediaQuery.platformBrightnessOf(context);
     final palette = ReaderPalette.resolve(prefs.themeMode, platformBrightness);
@@ -40,6 +37,12 @@ class ReaderAppearanceScreen extends StatelessWidget {
           icon: const Icon(TablerIcons.arrowLeft),
         ),
         title: Text(l10n.appearance),
+        actions: [
+          TextButton(
+            onPressed: cubit.reset,
+            child: Text(l10n.resetDefaults),
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
@@ -52,15 +55,22 @@ class ReaderAppearanceScreen extends StatelessWidget {
           _preview(context, palette, prefs),
           const SizedBox(height: AppSpacing.lg),
           FreadSectionHeader(title: l10n.readingTheme),
-          _themeGrid(context, prefs, platformBrightness),
+          ReaderThemeSwatchRow(
+            selected: prefs.themeMode,
+            platformBrightness: platformBrightness,
+            onChanged: cubit.setTheme,
+          ),
           const SizedBox(height: AppSpacing.lg),
           FreadSectionHeader(title: l10n.font),
-          _fontRow(context, cubit, prefs),
+          ReaderFontPickerRow(
+            selected: prefs.fontFamily,
+            onChanged: cubit.setFont,
+          ),
           const SizedBox(height: AppSpacing.lg),
           FreadSectionHeader(
             title: l10n.fontSizeLabel,
             trailing: Text(
-              '${prefs.fontSize.round()}',
+              '${prefs.fontSize.round()} px',
               style: AppTypography.monoSmall.copyWith(color: AppColors.primary),
             ),
           ),
@@ -111,26 +121,21 @@ class ReaderAppearanceScreen extends StatelessWidget {
             onChanged: cubit.setTextAlign,
           ),
           const SizedBox(height: AppSpacing.lg),
-          FreadGroup(
-            title: l10n.settingsReading,
-            children: [
-              FreadSettingRow(
-                label: l10n.showProgress,
-                icon: TablerIcons.adjustments,
-                trailing: Switch.adaptive(
-                  value: prefs.showProgress,
-                  onChanged: cubit.setShowProgress,
-                ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: FreadSettingRow(
+              label: l10n.showProgress,
+              icon: TablerIcons.adjustments,
+              trailing: Switch.adaptive(
+                value: prefs.showProgress,
+                onChanged: cubit.setShowProgress,
               ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          FreadButton(
-            label: l10n.resetDefaults,
-            onPressed: cubit.reset,
-            icon: TablerIcons.refresh,
-            variant: FreadButtonVariant.secondary,
-            expand: true,
+            ),
           ),
         ],
       ),
@@ -147,6 +152,9 @@ class ReaderAppearanceScreen extends StatelessWidget {
     final align = prefs.textAlign == ReaderTextAlign.justify
         ? TextAlign.justify
         : TextAlign.start;
+    final titleFamily = prefs.fontFamily == ReaderFontFamily.serif
+        ? AppTypography.serifFamily
+        : AppTypography.displayFamily;
     final bodyStyle = TextStyle(
       fontFamily: prefs.fontFamily.assetFamily,
       fontSize: prefs.fontSize,
@@ -168,132 +176,29 @@ class ReaderAppearanceScreen extends StatelessWidget {
           Text(
             '${l10n.appName}.',
             style: TextStyle(
-              fontFamily: AppTypography.displayFamily,
-              fontSize: prefs.fontSize + 6,
+              fontFamily: titleFamily,
+              fontSize: FreadReaderScale.title(prefs.fontSize),
               fontWeight: FontWeight.w700,
               color: palette.textPrimary,
-              height: 1.2,
+              height: 1.18,
+              letterSpacing: -0.4,
             ),
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(l10n.previewParagraph1, textAlign: align, style: bodyStyle),
-          const SizedBox(height: AppSpacing.md),
+          SizedBox(height: FreadReaderScale.paragraphGap(prefs.fontSize).toDouble()),
           Text(l10n.previewParagraph2, textAlign: align, style: bodyStyle),
         ],
       ),
     );
 
-    if (prefs.themeMode == ReaderThemeMode.system) return card;
+    final media = MediaQuery.of(context);
+    final scaler = prefs.themeMode == ReaderThemeMode.system
+        ? media.textScaler.clamp(minScaleFactor: 0.85, maxScaleFactor: 1.35)
+        : TextScaler.noScaling;
     return MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+      data: media.copyWith(textScaler: scaler),
       child: card,
-    );
-  }
-
-  Widget _themeGrid(
-    BuildContext context,
-    ReaderPreferencesEntity prefs,
-    Brightness platformBrightness,
-  ) {
-    final l10n = context.l10n;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final systemPalette = ReaderPalette.resolve(
-      ReaderThemeMode.system,
-      platformBrightness,
-    );
-    final options = [
-      (ReaderThemeMode.system, l10n.themeSystem, systemPalette),
-      (ReaderThemeMode.light, l10n.themeLight, ReaderPalette.light),
-      (ReaderThemeMode.dark, l10n.themeDark, ReaderPalette.dark),
-      (ReaderThemeMode.sepia, l10n.themeSepia, ReaderPalette.sepia),
-      (ReaderThemeMode.oled, l10n.themeOled, ReaderPalette.oled),
-    ];
-    return Wrap(
-      spacing: AppSpacing.xs,
-      runSpacing: AppSpacing.xs,
-      children: [
-        for (final (mode, label, palette) in options)
-          Semantics(
-            button: true,
-            selected: prefs.themeMode == mode,
-            label: label,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              onTap: () => context.read<ReaderSettingsCubit>().setTheme(mode),
-              child: AnimatedContainer(
-                duration: reduceMotion ? Duration.zero : AppDurations.fast,
-                width: 74,
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: palette.background,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  border: Border.all(
-                    color: prefs.themeMode == mode
-                        ? AppColors.primary
-                        : AppColors.border,
-                    width: prefs.themeMode == mode ? 1.6 : 1,
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Container(
-                      height: 26,
-                      alignment: Alignment.center,
-                      child: Text(
-                        'Aa',
-                        style: TextStyle(
-                          fontFamily: AppTypography.displayFamily,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: palette.textPrimary,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontFamily: AppTypography.monoFamily,
-                        fontSize: 8.5,
-                        color: palette.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _fontRow(
-    BuildContext context,
-    ReaderSettingsCubit cubit,
-    ReaderPreferencesEntity prefs,
-  ) {
-    final l10n = context.l10n;
-    final fonts = [
-      (ReaderFontFamily.sans, l10n.fontSans),
-      (ReaderFontFamily.grotesk, l10n.fontGrotesk),
-      (ReaderFontFamily.mono, l10n.fontMono),
-      (ReaderFontFamily.serif, l10n.fontSerif),
-    ];
-    return Wrap(
-      spacing: AppSpacing.xs,
-      runSpacing: AppSpacing.xs,
-      children: [
-        for (final (family, label) in fonts)
-          ChoiceChip(
-            label: Text(
-              label,
-              style: TextStyle(fontFamily: family.assetFamily),
-            ),
-            selected: prefs.fontFamily == family,
-            onSelected: (_) => cubit.setFont(family),
-          ),
-      ],
     );
   }
 }

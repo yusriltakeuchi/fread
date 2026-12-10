@@ -64,43 +64,78 @@ Future<bool> showFreadConfirm(
   return result ?? false;
 }
 
+Future<T?> showFreadCustomSheet<T>(
+  BuildContext context, {
+  required String title,
+  required WidgetBuilder builder,
+  Widget? trailing,
+}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    isScrollControlled: true,
+    builder: (sheetContext) {
+      final viewInsets = MediaQuery.viewInsetsOf(sheetContext);
+      return SafeArea(
+        child: Padding(
+          padding: EdgeInsets.only(bottom: viewInsets.bottom),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.lg,
+              AppSpacing.xl,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Container(
+                    width: 32,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppColors.borderStrong,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.title,
+                      ),
+                    ),
+                    ?trailing,
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                builder(sheetContext),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
 Future<T?> showFreadSheet<T>(
   BuildContext context, {
   required String title,
   required List<Widget> children,
 }) {
-  return showModalBottomSheet<T>(
-    context: context,
-    isScrollControlled: true,
-    builder: (context) => SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.lg,
-          AppSpacing.md,
-          AppSpacing.lg,
-          AppSpacing.xl,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: Container(
-                width: 32,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.borderStrong,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(title, style: AppTypography.title),
-            const SizedBox(height: AppSpacing.md),
-            ...children,
-          ],
-        ),
-      ),
+  return showFreadCustomSheet<T>(
+    context,
+    title: title,
+    builder: (_) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: children,
     ),
   );
 }
@@ -140,7 +175,7 @@ class FreadSheetAction extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           child: Row(
             children: [
               Icon(icon, size: 20, color: color),
@@ -169,6 +204,7 @@ class FreadSettingRow extends StatelessWidget {
   const FreadSettingRow({
     super.key,
     required this.label,
+    this.subtitle,
     this.value,
     this.icon,
     this.onTap,
@@ -177,6 +213,7 @@ class FreadSettingRow extends StatelessWidget {
   });
 
   final String label;
+  final String? subtitle;
   final String? value;
   final IconData? icon;
   final VoidCallback? onTap;
@@ -204,20 +241,39 @@ class FreadSettingRow extends StatelessWidget {
                 const SizedBox(width: AppSpacing.md),
               ],
               Expanded(
-                child: Text(
-                  label,
-                  style: AppTypography.body.copyWith(
-                    color: destructive ? AppColors.error : AppColors.textPrimary,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      label,
+                      style: AppTypography.body.copyWith(
+                        color: destructive
+                            ? AppColors.error
+                            : AppColors.textPrimary,
+                      ),
+                    ),
+                    if (subtitle != null && subtitle!.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle!,
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
               ),
-              if (value != null)
+              if (value != null) ...[
+                const SizedBox(width: AppSpacing.xs),
                 Text(
                   value!,
                   style: AppTypography.monoSmall.copyWith(
                     color: AppColors.textTertiary,
                   ),
                 ),
+              ],
               if (trailing != null) ...[
                 const SizedBox(width: AppSpacing.xs),
                 trailing!,
@@ -284,8 +340,8 @@ class FreadGroup extends StatelessWidget {
   }
 }
 
-/// Pill-shaped selectable chip (`DESIGN_SYSTEM.md §6`: height 32, pill radius,
-/// `primaryContainer` selected fill, 44px minimum hit area).
+/// Clean pill-shaped selectable chip (34px visual height, crisp padding,
+/// `primaryContainer` selected fill).
 class FreadChipButton extends StatelessWidget {
   const FreadChipButton({
     super.key,
@@ -307,54 +363,47 @@ class FreadChipButton extends StatelessWidget {
       selected: selected,
       label: count != null ? '$label $count' : label,
       child: Material(
-        color: Colors.transparent,
+        color: selected
+            ? AppColors.primaryContainer
+            : AppColors.surfaceContainer,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(AppRadius.pill),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
-            child: Center(
-              child: Container(
-                height: 32,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? AppColors.primaryContainer
-                      : AppColors.surfaceContainer,
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
-                  border: Border.all(
+          child: Container(
+            height: 34,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+              border: Border.all(
+                color: selected ? AppColors.primaryContainer : AppColors.border,
+              ),
+            ),
+            alignment: Alignment.center,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: AppTypography.label.copyWith(
+                    fontSize: 12.5,
                     color: selected
-                        ? AppColors.primaryContainer
-                        : AppColors.border,
+                        ? AppColors.textOnPrimary
+                        : AppColors.textSecondary,
                   ),
                 ),
-                alignment: Alignment.center,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      label,
-                      style: AppTypography.label.copyWith(
-                        fontSize: 12.5,
-                        color: selected
-                            ? AppColors.textOnPrimary
-                            : AppColors.textSecondary,
-                      ),
+                if (count != null && count! > 0) ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    '$count',
+                    style: AppTypography.monoSmall.copyWith(
+                      color: selected
+                          ? AppColors.textOnPrimary.withValues(alpha: 0.78)
+                          : AppColors.textTertiary,
                     ),
-                    if (count != null && count! > 0) ...[
-                      const SizedBox(width: 6),
-                      Text(
-                        '$count',
-                        style: AppTypography.monoSmall.copyWith(
-                          color: selected
-                              ? AppColors.textOnPrimary.withValues(alpha: 0.78)
-                              : AppColors.textTertiary,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),

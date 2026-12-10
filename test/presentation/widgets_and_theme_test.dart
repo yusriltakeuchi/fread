@@ -2,17 +2,23 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fread/application/cubits/unlock/unlock_cubit.dart';
 import 'package:fread/core/design_system/app_theme.dart';
 import 'package:fread/core/design_system/app_typography.dart';
 import 'package:fread/core/design_system/reader_palette.dart';
 import 'package:fread/domain/entities/feed/article_card_entity.dart';
 import 'package:fread/domain/entities/search/search_entities.dart';
 import 'package:fread/domain/enums/app_enums.dart';
+import 'package:fread/domain/services/mirror_resolver.dart';
 import 'package:fread/l10n/app_localizations.dart';
 import 'package:fread/presentation/widgets/article/fread_article_card.dart';
+import 'package:fread/presentation/widgets/article/fread_image.dart';
+import 'package:fread/presentation/widgets/article/quick_reader_appearance_sheet.dart';
+import 'package:fread/presentation/widgets/article/unlock_sheet.dart';
 import 'package:fread/presentation/widgets/common/fread_controls.dart';
 import 'package:fread/presentation/widgets/feedback/fread_overlays.dart';
 import 'package:fread/presentation/widgets/feedback/fread_states.dart';
+import 'package:fread/presentation/widgets/navigation/fread_navigation_bar.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 double _contrastRatio(Color a, Color b) {
@@ -235,6 +241,139 @@ void main() {
       expect(find.text('Check your network.'), findsOneWidget);
       await tester.tap(find.text('Retry now'));
       expect(retried, isTrue);
+    });
+  });
+
+  group('Center-notch navbar, UnlockSheet & proportional reader scale', () {
+    test('FreadReaderScale keeps strict typographic hierarchy at 12, 17, and 26px', () {
+      for (final body in [12.0, 17.0, 26.0]) {
+        expect(FreadReaderScale.title(body), greaterThan(FreadReaderScale.h1(body)));
+        expect(FreadReaderScale.h1(body), greaterThan(FreadReaderScale.h2(body)));
+        expect(FreadReaderScale.h2(body), greaterThan(FreadReaderScale.h3(body)));
+        expect(FreadReaderScale.h3(body), greaterThan(FreadReaderScale.h4(body)));
+        expect(FreadReaderScale.h4(body), greaterThanOrEqualTo(body));
+        expect(body, greaterThan(FreadReaderScale.inlineCode(body)));
+        expect(body, greaterThan(FreadReaderScale.caption(body)));
+      }
+    });
+
+    testWidgets('FreadNavigationBar renders 4 tabs + center + notch button and fires callbacks', (tester) async {
+      int? activeTab;
+      var centerTapped = false;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            bottomNavigationBar: FreadNavigationBar(
+              items: const [
+                FreadNavItem(
+                  icon: TablerIcons.home,
+                  activeIcon: TablerIcons.homeFilled,
+                  label: 'Feed',
+                ),
+                FreadNavItem(
+                  icon: TablerIcons.search,
+                  activeIcon: TablerIcons.search,
+                  label: 'Search',
+                ),
+                FreadNavItem(
+                  icon: TablerIcons.bookmark,
+                  activeIcon: TablerIcons.bookmarkFilled,
+                  label: 'Library',
+                ),
+                FreadNavItem(
+                  icon: TablerIcons.settings,
+                  activeIcon: TablerIcons.settingsFilled,
+                  label: 'Settings',
+                ),
+              ],
+              activeIndex: 0,
+              onTap: (i) => activeTab = i,
+              onCenterTap: () => centerTapped = true,
+              centerTooltip: 'Unlock link',
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Library'));
+      expect(activeTab, 2);
+
+      await tester.tap(find.byIcon(TablerIcons.plus));
+      expect(centerTapped, isTrue);
+    });
+
+    testWidgets('ReaderThemeSwatchRow and ReaderFontPickerRow render single-row controls and update selection', (tester) async {
+      ReaderThemeMode? chosenTheme;
+      ReaderFontFamily? chosenFont;
+
+      await tester.pumpWidget(
+        _localizedHost(
+          Column(
+            children: [
+              ReaderThemeSwatchRow(
+                selected: ReaderThemeMode.dark,
+                platformBrightness: Brightness.dark,
+                onChanged: (t) => chosenTheme = t,
+              ),
+              const SizedBox(height: 12),
+              ReaderFontPickerRow(
+                selected: ReaderFontFamily.sans,
+                onChanged: (f) => chosenFont = f,
+              ),
+            ],
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Sepia'));
+      expect(chosenTheme, ReaderThemeMode.sepia);
+
+      await tester.tap(find.text('Serif'));
+      expect(chosenFont, ReaderFontFamily.serif);
+    });
+
+    testWidgets('UnlockSheet validates Medium URL and invokes onOpen', (tester) async {
+      final unlockCubit = UnlockCubit(resolver: MirrorResolver());
+      String? openedTarget;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => showUnlockSheet(
+                  context,
+                  unlockCubit: unlockCubit,
+                  onOpen: (target) => openedTarget = target,
+                ),
+                child: const Text('Trigger'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Trigger'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byType(TextField),
+        'https://medium.com/@writer/clean-reading-abc123',
+      );
+      await tester.pump();
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      expect(openedTarget, 'https://medium.com/@writer/clean-reading-abc123');
+      await unlockCubit.close();
     });
   });
 }

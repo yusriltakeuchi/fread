@@ -8,13 +8,11 @@ import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_spacing.dart';
 import 'package:fread/core/design_system/app_typography.dart';
 import 'package:fread/core/extensions/l10n_ext.dart';
-import 'package:fread/core/utils/date_utils.dart';
+import 'package:fread/core/extensions/state_ext.dart';
 import 'package:fread/domain/entities/mirror/mirror_entities.dart';
 import 'package:fread/domain/enums/app_enums.dart';
-import 'package:fread/presentation/widgets/common/fread_badge.dart';
-import 'package:fread/presentation/widgets/common/fread_controls.dart';
+import 'package:fread/presentation/widgets/common/fread_brand.dart';
 import 'package:fread/presentation/widgets/feedback/fread_overlays.dart';
-import 'package:fread/presentation/widgets/feedback/fread_states.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 @RoutePage()
@@ -24,32 +22,39 @@ class MirrorSettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: l10n.back,
-          onPressed: () => context.router.maybePop(),
-          icon: const Icon(TablerIcons.arrowLeft),
-        ),
-        title: Text(l10n.primaryMirror),
-      ),
-      body: BlocConsumer<MirrorCubit, MirrorState>(
-        listenWhen: (previous, current) => previous != current,
-        listener: (context, state) {
-          state.maybeWhen(
-            failure: (failure, _) =>
-                showFreadSnackBar(context, context.failureMessage(failure)),
-            orElse: () {},
-          );
-        },
-        builder: (context, state) {
-          final data = state.when(
-            initial: (data) => data,
-            loading: (data) => data,
-            ready: (data) => data,
-            failure: (_, data) => data,
-          );
-          return ListView(
+    return BlocConsumer<MirrorCubit, MirrorState>(
+      listenWhen: (previous, current) => previous != current,
+      listener: (context, state) {
+        state.maybeWhen(
+          failure: (failure, _) =>
+              showFreadSnackBar(context, context.failureMessage(failure)),
+          orElse: () {},
+        );
+      },
+      builder: (context, state) {
+        final data = state.current;
+        return Scaffold(
+          appBar: AppBar(
+            leading: IconButton(
+              tooltip: l10n.back,
+              onPressed: () => context.router.maybePop(),
+              icon: const Icon(TablerIcons.arrowLeft),
+            ),
+            title: Text(l10n.primaryMirror),
+            actions: [
+              if (data.isBusy)
+                TextButton(
+                  onPressed: () => context.read<MirrorCubit>().cancelProbe(),
+                  child: Text(l10n.cancel),
+                )
+              else
+                TextButton(
+                  onPressed: () => context.read<MirrorCubit>().testAll(),
+                  child: Text(l10n.testAll),
+                ),
+            ],
+          ),
+          body: ListView(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.screenHorizontal,
               AppSpacing.sm,
@@ -57,47 +62,19 @@ class MirrorSettingsScreen extends StatelessWidget {
               AppSpacing.xxl,
             ),
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.settingsSource,
-                      style: AppTypography.headline,
-                    ),
-                  ),
-                  if (data.isBusy)
-                    FreadButton(
-                      label: l10n.cancel,
-                      onPressed: () =>
-                          context.read<MirrorCubit>().cancelProbe(),
-                      icon: TablerIcons.x,
-                      variant: FreadButtonVariant.secondary,
-                    )
-                  else
-                    FreadButton(
-                      label: l10n.testAll,
-                      onPressed: () => context.read<MirrorCubit>().testAll(),
-                      icon: TablerIcons.refresh,
-                      variant: FreadButtonVariant.secondary,
-                    ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
               FreadGroup(
-                title: l10n.primaryMirror,
+                title: l10n.settingsSource,
                 children: [
                   FreadSettingRow(
                     label: l10n.auto,
                     icon: TablerIcons.world,
-                    trailing: Icon(
-                      data.preferredId == null
-                          ? TablerIcons.check
-                          : TablerIcons.chevronRight,
-                      size: 18,
-                      color: data.preferredId == null
-                          ? AppColors.primary
-                          : AppColors.textTertiary,
-                    ),
+                    trailing: data.preferredId == null
+                        ? const Icon(
+                            TablerIcons.check,
+                            size: 18,
+                            color: AppColors.primary,
+                          )
+                        : const SizedBox.shrink(),
                     onTap: () => context.read<MirrorCubit>().setPreferred(null),
                   ),
                   ...Endpoint.mirrorCatalog.map((source) {
@@ -116,7 +93,7 @@ class MirrorSettingsScreen extends StatelessWidget {
                       },
                       onTest: () =>
                           context.read<MirrorCubit>().testOne(source.id),
-                      onReset: () =>
+                      onLongPress: () =>
                           context.read<MirrorCubit>().resetHealth(source.id),
                     );
                   }),
@@ -124,7 +101,7 @@ class MirrorSettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.lg),
               FreadGroup(
-                title: l10n.settingsSource,
+                title: l10n.mirrorBehavior,
                 children: [
                   FreadSettingRow(
                     label: l10n.automaticFallback,
@@ -143,14 +120,19 @@ class MirrorSettingsScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              FreadBanner(
-                icon: TablerIcons.infoCircle,
-                message: l10n.mirrorDisclaimer,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                child: Text(
+                  l10n.mirrorDisclaimer,
+                  style: AppTypography.caption.copyWith(
+                    color: AppColors.textTertiary,
+                  ),
+                ),
               ),
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -163,7 +145,7 @@ class _MirrorRow extends StatelessWidget {
     required this.busy,
     required this.onSelect,
     required this.onTest,
-    required this.onReset,
+    required this.onLongPress,
   });
 
   final MirrorSourceEntity source;
@@ -172,22 +154,30 @@ class _MirrorRow extends StatelessWidget {
   final bool busy;
   final VoidCallback onSelect;
   final VoidCallback onTest;
-  final VoidCallback onReset;
+  final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final status = health?.effectiveStatus() ?? MirrorStatus.unknown;
-    final (label, tone) = switch (status) {
-      MirrorStatus.healthy => (l10n.statusHealthy, FreadBadgeTone.success),
-      MirrorStatus.degraded => (l10n.statusDegraded, FreadBadgeTone.warning),
-      MirrorStatus.down => (l10n.statusDown, FreadBadgeTone.danger),
-      MirrorStatus.unknown => (l10n.statusUnknown, FreadBadgeTone.neutral),
+    final statusColor = switch (status) {
+      MirrorStatus.healthy => AppColors.success,
+      MirrorStatus.degraded => AppColors.warning,
+      MirrorStatus.down => AppColors.error,
+      MirrorStatus.unknown => AppColors.textTertiary,
     };
+
+    final meta = <String>[
+      source.displayUrl,
+      if (health?.latencyMs != null) '${health!.latencyMs} ms',
+      if (source.kind == MirrorKind.web) l10n.webBadge,
+    ];
+
     return InkWell(
       onTap: onSelect,
+      onLongPress: onLongPress,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           children: [
             Icon(
@@ -210,42 +200,27 @@ class _MirrorRow extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: AppSpacing.xs),
-                      FreadBadge(label: label, tone: tone),
-                      if (source.kind == MirrorKind.web) ...[
-                        const SizedBox(width: 4),
-                        FreadBadge(
-                          label: l10n.webBadge,
-                          tone: FreadBadgeTone.neutral,
-                        ),
-                      ],
+                      FreadStatusDot(
+                        label: l10n.mirrorStatusLabel(status),
+                        color: statusColor,
+                      ),
                     ],
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    [
-                      source.displayUrl,
-                      if (health?.latencyMs != null) '${health!.latencyMs} ms',
-                      if (health?.lastSuccessAt != null)
-                        DateUtilsFread.relative(
-                          health!.lastSuccessAt,
-                          locale: l10n.localeName,
-                        ),
-                    ].join(' · '),
+                    meta.join(' · '),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTypography.monoSmall,
                   ),
                   if (health?.lastErrorMessage != null) ...[
                     const SizedBox(height: 2),
-                    Tooltip(
-                      message: health!.lastErrorMessage!,
-                      child: Text(
-                        health!.lastErrorMessage!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.monoSmall.copyWith(
-                          color: AppColors.warning,
-                        ),
+                    Text(
+                      health!.lastErrorMessage!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.monoSmall.copyWith(
+                        color: AppColors.warning,
                       ),
                     ),
                   ],
@@ -267,11 +242,6 @@ class _MirrorRow extends StatelessWidget {
                 onPressed: onTest,
                 icon: const Icon(TablerIcons.playerPlay, size: 17),
               ),
-            IconButton(
-              tooltip: l10n.resetHealth,
-              onPressed: onReset,
-              icon: const Icon(TablerIcons.refresh, size: 17),
-            ),
           ],
         ),
       ),

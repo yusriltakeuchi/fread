@@ -9,8 +9,8 @@ abstract class ReaderPreferencesEntity with _$ReaderPreferencesEntity {
   const ReaderPreferencesEntity._();
 
   const factory ReaderPreferencesEntity({
-    @JsonKey(unknownEnumValue: ReaderThemeMode.system)
-    @Default(ReaderThemeMode.system)
+    @JsonKey(unknownEnumValue: ReaderThemeMode.dark)
+    @Default(ReaderThemeMode.dark)
     ReaderThemeMode themeMode,
     @JsonKey(unknownEnumValue: ReaderFontFamily.sans)
     @Default(ReaderFontFamily.sans)

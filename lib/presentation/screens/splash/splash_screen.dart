@@ -7,9 +7,9 @@ import 'package:fread/application/cubits/settings/reader_settings_cubit.dart';
 import 'package:fread/application/cubits/share/share_intake_cubit.dart';
 import 'package:fread/application/states/app/app_states.dart';
 import 'package:fread/config/app_config.dart';
-import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_spacing.dart';
 import 'package:fread/core/extensions/l10n_ext.dart';
+import 'package:fread/core/extensions/state_ext.dart';
 import 'package:fread/presentation/widgets/common/fread_brand.dart';
 import 'package:fread/routing/route_args.dart';
 import 'package:fread/routing/router.dart';
@@ -35,8 +35,6 @@ class _SplashScreenState extends State<SplashScreen> {
     final readerCubit = context.read<ReaderSettingsCubit>();
     final shareCubit = context.read<ShareIntakeCubit>();
 
-    // Cold-start share intent resolves quickly; do not let a slow platform
-    // channel block first frame.
     final shareReady = shareCubit.init();
     await Future.wait([
       settingsCubit.load(),
@@ -50,12 +48,7 @@ class _SplashScreenState extends State<SplashScreen> {
     );
 
     if (!mounted) return;
-    final settings = settingsCubit.state.when(
-      initial: (settings) => settings,
-      loading: (settings) => settings,
-      ready: (settings) => settings,
-      failure: (_, settings) => settings,
-    );
+    final settings = settingsCubit.state.current;
     final sharedUrl = shareCubit.state.maybeWhen(
       pending: (url, _) => url,
       orElse: () => null,
@@ -64,8 +57,6 @@ class _SplashScreenState extends State<SplashScreen> {
     if (sharedUrl != null && settings.autoOpenSharedUrl) {
       await shareCubit.consume();
       if (!mounted) return;
-      // Place MainRoute underneath so pressing Back from the shared article
-      // lands cleanly on the feed rather than exiting the app.
       await context.router.replaceAll([
         const MainRoute(),
         ArticleRoute(args: ArticlePageArgs(target: sharedUrl)),
@@ -87,22 +78,11 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const FreadMark(size: 72),
+            const FreadMark(size: 68),
             const SizedBox(height: AppSpacing.lg),
-            const FreadWordmark(size: 34),
+            const FreadWordmark(size: 32),
             const SizedBox(height: AppSpacing.xs),
             FreadTagline(text: context.l10n.tagline),
-            const SizedBox(height: AppSpacing.xxl),
-            SizedBox(
-              width: 120,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                child: const LinearProgressIndicator(
-                  minHeight: 2,
-                  backgroundColor: AppColors.border,
-                ),
-              ),
-            ),
           ],
         ),
       ),

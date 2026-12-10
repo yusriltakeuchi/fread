@@ -1507,6 +1507,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tidak ada gambar dalam artikel ini'**
   String get noImages;
+
+  /// No description provided for @pasteClipboardLink.
+  ///
+  /// In id, this message translates to:
+  /// **'Tempel dari papan klip'**
+  String get pasteClipboardLink;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In id, this message translates to:
+  /// **'Pengaturan lengkap'**
+  String get moreOptions;
+
+  /// No description provided for @mirrorBehavior.
+  ///
+  /// In id, this message translates to:
+  /// **'Perilaku'**
+  String get mirrorBehavior;
 }
 
 class _AppLocalizationsDelegate

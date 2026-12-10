@@ -1,30 +1,28 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fread/application/cubits/corpus/corpus_cubit.dart';
-import 'package:fread/application/cubits/library/library_cubit.dart';
 import 'package:fread/application/states/search/search_states.dart';
 import 'package:fread/core/constant/endpoint.dart';
 import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_spacing.dart';
 import 'package:fread/core/design_system/app_typography.dart';
 import 'package:fread/core/extensions/l10n_ext.dart';
+import 'package:fread/core/extensions/state_ext.dart';
 import 'package:fread/core/utils/date_utils.dart';
 import 'package:fread/domain/entities/feed/article_card_entity.dart';
 import 'package:fread/domain/entities/search/search_entities.dart';
 import 'package:fread/domain/enums/app_enums.dart';
 import 'package:fread/domain/services/mirror_resolver.dart';
 import 'package:fread/injection/injector.dart';
+import 'package:fread/presentation/widgets/article/article_card_actions_sheet.dart';
 import 'package:fread/presentation/widgets/article/fread_image.dart';
-import 'package:fread/presentation/widgets/common/fread_badge.dart';
 import 'package:fread/presentation/widgets/common/fread_controls.dart';
 import 'package:fread/presentation/widgets/feedback/fread_overlays.dart';
 import 'package:fread/presentation/widgets/feedback/fread_states.dart';
 import 'package:fread/routing/route_args.dart';
 import 'package:fread/routing/router.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 @RoutePage()
 class CorpusLatestScreen extends StatelessWidget {
@@ -113,57 +111,6 @@ class _CorpusViewState extends State<_CorpusView> {
     await context.read<CorpusCubit>().setCustomRange(picked.start, picked.end);
   }
 
-  Future<void> _showItemSheet(
-    CorpusHitEntity hit,
-    ArticleCardEntity? hydrated,
-  ) async {
-    final l10n = context.l10n;
-    final card =
-        hydrated ??
-        ArticleCardEntity(
-          slug: hit.slug,
-          title: hit.title.isNotEmpty ? hit.title : hit.slug,
-          url: hit.url,
-          publishedAt: hit.publishedAt,
-          originalUrl: hit.url,
-          source: ArticleSource.corpus,
-        );
-    await showFreadSheet<void>(
-      context,
-      title: card.title,
-      children: [
-        FreadSheetAction(
-          icon: TablerIcons.heart,
-          label: l10n.favorite,
-          onTap: () {
-            Navigator.of(context).pop();
-            context.read<LibraryCubit>().toggleFavorite(card);
-          },
-        ),
-        FreadSheetAction(
-          icon: TablerIcons.copy,
-          label: l10n.copyLink,
-          onTap: () {
-            Navigator.of(context).pop();
-            Clipboard.setData(ClipboardData(text: hit.url));
-            showFreadSnackBar(context, l10n.linkCopied);
-          },
-        ),
-        FreadSheetAction(
-          icon: TablerIcons.externalLink,
-          label: l10n.openOriginal,
-          onTap: () {
-            Navigator.of(context).pop();
-            final uri = Uri.tryParse(hit.url);
-            if (uri != null) {
-              launchUrl(uri, mode: LaunchMode.externalApplication);
-            }
-          },
-        ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -201,13 +148,7 @@ class _CorpusViewState extends State<_CorpusView> {
             failure: (failure, _) => failure,
             orElse: () => null,
           );
-          final data = state.when(
-            idle: (data) => data,
-            loading: (data) => data,
-            loaded: (data) => data,
-            empty: (data) => data,
-            failure: (_, data) => data,
-          );
+          final data = state.current;
 
           if (data.hits.isEmpty && isLoading) {
             return const FreadLoadingState(count: 5);
@@ -265,12 +206,26 @@ class _CorpusViewState extends State<_CorpusView> {
                 }
                 final hit = data.hits[index - 1];
                 final hydrated = data.hydratedCards[hit.slug];
+                final card =
+                    hydrated ??
+                    ArticleCardEntity(
+                      slug: hit.slug,
+                      title: hit.title.isNotEmpty ? hit.title : hit.slug,
+                      url: hit.url,
+                      publishedAt: hit.publishedAt,
+                      originalUrl: hit.url,
+                      source: ArticleSource.corpus,
+                    );
                 return _HitRow(
                   hit: hit,
                   hydrated: hydrated,
                   busy: data.hydratingSlug == hit.slug,
                   onTap: () => _open(hit),
-                  onLongPress: () => _showItemSheet(hit, hydrated),
+                  onLongPress: () => showArticleCardActionsSheet(
+                    context,
+                    card: card,
+                    showDownload: false,
+                  ),
                 );
               },
             ),
@@ -296,22 +251,25 @@ class _CorpusViewState extends State<_CorpusView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              for (final (days, label) in ranges)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final (days, label) in ranges) ...[
+                  FreadChipButton(
+                    label: label,
+                    selected: !hasCustom && data.days == days,
+                    onTap: () => context.read<CorpusCubit>().setDays(days),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                ],
                 FreadChipButton(
-                  label: label,
-                  selected: !hasCustom && data.days == days,
-                  onTap: () => context.read<CorpusCubit>().setDays(days),
+                  label: l10n.customRange,
+                  selected: hasCustom,
+                  onTap: _pickCustomRange,
                 ),
-              FreadChipButton(
-                label: l10n.customRange,
-                selected: hasCustom,
-                onTap: _pickCustomRange,
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           Row(
@@ -392,7 +350,7 @@ class _HitRow extends StatelessWidget {
             border: Border.all(color: AppColors.border),
           ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (imageUrl != null && imageUrl.isNotEmpty)
                 FreadImage(
@@ -452,10 +410,13 @@ class _HitRow extends StatelessWidget {
                   ),
                 )
               else if (hydrated != null || hit.verified)
-                const FreadBadge(
-                  label: '',
-                  tone: FreadBadgeTone.success,
-                  icon: TablerIcons.circleCheck,
+                const Padding(
+                  padding: EdgeInsets.only(left: AppSpacing.xs),
+                  child: Icon(
+                    TablerIcons.circleCheck,
+                    size: 16,
+                    color: AppColors.success,
+                  ),
                 ),
             ],
           ),

@@ -6,15 +6,14 @@ import 'package:fread/application/cubits/article/article_cubit.dart';
 import 'package:fread/application/cubits/library/library_cubit.dart';
 import 'package:fread/application/cubits/mirror/mirror_cubit.dart';
 import 'package:fread/application/cubits/settings/reader_settings_cubit.dart';
-import 'package:fread/application/states/app/app_states.dart';
 import 'package:fread/application/states/article/article_states.dart';
-import 'package:fread/application/states/library/library_states.dart';
 import 'package:fread/config/app_config.dart';
 import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_spacing.dart';
 import 'package:fread/core/design_system/app_typography.dart';
 import 'package:fread/core/design_system/reader_palette.dart';
 import 'package:fread/core/extensions/l10n_ext.dart';
+import 'package:fread/core/extensions/state_ext.dart';
 import 'package:fread/core/networks/failure.dart';
 import 'package:fread/core/utils/date_utils.dart';
 import 'package:fread/domain/entities/article/article_entities.dart';
@@ -22,6 +21,7 @@ import 'package:fread/domain/entities/settings/settings_entities.dart';
 import 'package:fread/domain/enums/app_enums.dart';
 import 'package:fread/injection/injector.dart';
 import 'package:fread/presentation/widgets/article/fread_image.dart';
+import 'package:fread/presentation/widgets/article/quick_reader_appearance_sheet.dart';
 import 'package:fread/presentation/widgets/common/fread_badge.dart';
 import 'package:fread/presentation/widgets/common/fread_controls.dart';
 import 'package:fread/presentation/widgets/feedback/fread_overlays.dart';
@@ -31,14 +31,6 @@ import 'package:fread/routing/router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
-
-ArticleData _dataOf(ArticleState state) => state.when(
-  initial: () => const ArticleData(),
-  loading: (data) => data,
-  loaded: (data) => data,
-  offline: (data) => data,
-  failure: (_, data) => data,
-);
 
 @RoutePage()
 class ArticleScreen extends StatelessWidget {
@@ -161,22 +153,33 @@ class _ArticleViewState extends State<_ArticleView> {
     );
   }
 
-  void _openGallery(ArticleEntity article, String tappedUrl) {
-    if (article.images.isEmpty) return;
-    final images = article.images
-        .map(
-          (image) => GalleryImage(
-            url: image.fullUrl.isNotEmpty ? image.fullUrl : image.url,
-            localPath: image.localPath,
-            caption: image.caption.isNotEmpty ? image.caption : image.alt,
-          ),
-        )
-        .toList();
+  void _openGallery(ArticleEntity article, String tappedUrl, {String? coverLocal}) {
+    final images = <GalleryImage>[
+      if (article.imageUrl != null &&
+          article.imageUrl!.isNotEmpty &&
+          !article.images.any(
+            (img) =>
+                _stripQuery(img.url) == _stripQuery(article.imageUrl!) ||
+                _stripQuery(img.fullUrl) == _stripQuery(article.imageUrl!),
+          ))
+        GalleryImage(
+          url: article.imageUrl!,
+          localPath: coverLocal,
+          caption: article.title,
+        ),
+      ...article.images.map(
+        (image) => GalleryImage(
+          url: image.fullUrl.isNotEmpty ? image.fullUrl : image.url,
+          localPath: image.localPath,
+          caption: image.caption.isNotEmpty ? image.caption : image.alt,
+        ),
+      ),
+    ];
+    if (images.isEmpty) return;
     final key = _stripQuery(tappedUrl);
-    var index = article.images.indexWhere(
+    var index = images.indexWhere(
       (image) =>
           _stripQuery(image.url) == key ||
-          _stripQuery(image.fullUrl) == key ||
           (image.localPath != null && image.localPath == tappedUrl),
     );
     if (index < 0) index = 0;
@@ -250,56 +253,31 @@ class _ArticleViewState extends State<_ArticleView> {
     final l10n = context.l10n;
     final cubit = context.read<ArticleCubit>();
     var fullSize = false;
-    await showModalBottomSheet<void>(
-      context: context,
+    await showFreadCustomSheet<void>(
+      context,
+      title: data.hasOfflineCopy ? l10n.updateCopy : l10n.download,
       builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, setSheetState) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.xl,
+        builder: (sheetContext, setSheetState) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.fullSizeImages, style: AppTypography.body),
+              value: fullSize,
+              onChanged: (value) => setSheetState(() => fullSize = value),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 32,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppColors.borderStrong,
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  data.hasOfflineCopy ? l10n.updateCopy : l10n.download,
-                  style: AppTypography.title,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.fullSizeImages, style: AppTypography.body),
-                  value: fullSize,
-                  onChanged: (value) => setSheetState(() => fullSize = value),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                FreadButton(
-                  label: data.hasOfflineCopy ? l10n.updateCopy : l10n.download,
-                  icon: TablerIcons.download,
-                  expand: true,
-                  onPressed: () {
-                    Navigator.of(sheetContext).pop();
-                    cubit.downloadOffline(fullSizeImages: fullSize);
-                  },
-                ),
-              ],
+            const SizedBox(height: AppSpacing.md),
+            FreadButton(
+              label: data.hasOfflineCopy ? l10n.updateCopy : l10n.download,
+              icon: TablerIcons.download,
+              expand: true,
+              onPressed: () {
+                Navigator.of(sheetContext).pop();
+                cubit.downloadOffline(fullSizeImages: fullSize);
+              },
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -310,118 +288,95 @@ class _ArticleViewState extends State<_ArticleView> {
     final cubit = context.read<ArticleCubit>();
     var includeMetadata = false;
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
+    await showFreadCustomSheet<void>(
+      context,
+      title: l10n.export,
       builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, setSheetState) => SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.xl,
+        builder: (sheetContext, setSheetState) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.includeMetadata, style: AppTypography.body),
+              value: includeMetadata,
+              onChanged: (value) =>
+                  setSheetState(() => includeMetadata = value),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    width: 32,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: AppColors.borderStrong,
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Text(l10n.export, style: AppTypography.title),
-                const SizedBox(height: AppSpacing.xs),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.includeMetadata, style: AppTypography.body),
-                  value: includeMetadata,
-                  onChanged: (value) =>
-                      setSheetState(() => includeMetadata = value),
-                ),
-                const Divider(height: 1),
-                FreadSheetAction(
-                  icon: TablerIcons.markdown,
-                  label: l10n.copyMarkdown,
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    final text = cubit.exportMarkdown(
-                      includeImages: true,
-                      includeMetadata: includeMetadata,
-                    );
-                    if (text != null) _copyText(text, l10n.copied);
-                  },
-                ),
-                FreadSheetAction(
-                  icon: TablerIcons.fileText,
-                  label: l10n.copyMarkdownNoImages,
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    final text = cubit.exportMarkdown(
-                      includeImages: false,
-                      includeMetadata: includeMetadata,
-                    );
-                    if (text != null) _copyText(text, l10n.copied);
-                  },
-                ),
-                FreadSheetAction(
-                  icon: TablerIcons.alignLeft,
-                  label: l10n.copyPlainText,
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    final text = cubit.exportPlainText();
-                    if (text != null) _copyText(text, l10n.copied);
-                  },
-                ),
-                FreadSheetAction(
-                  icon: TablerIcons.code,
-                  label: l10n.copyHtml,
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    final text = cubit.exportHtml();
-                    if (text != null) _copyText(text, l10n.copied);
-                  },
-                ),
-                FreadSheetAction(
-                  icon: TablerIcons.share3,
-                  label: l10n.shareMarkdownFile,
-                  onTap: () async {
-                    Navigator.of(sheetContext).pop();
-                    final file = await cubit.writeExportFile(
-                      html: false,
-                      includeImages: true,
-                      includeMetadata: includeMetadata,
-                    );
-                    if (file != null) {
-                      await SharePlus.instance.share(
-                        ShareParams(files: [XFile(file.path)]),
-                      );
-                    }
-                  },
-                ),
-                FreadSheetAction(
-                  icon: TablerIcons.share3,
-                  label: l10n.shareHtmlFile,
-                  onTap: () async {
-                    Navigator.of(sheetContext).pop();
-                    final file = await cubit.writeExportFile(html: true);
-                    if (file != null) {
-                      await SharePlus.instance.share(
-                        ShareParams(files: [XFile(file.path)]),
-                      );
-                    }
-                  },
-                ),
-              ],
+            const Divider(height: 1),
+            FreadSheetAction(
+              icon: TablerIcons.markdown,
+              label: l10n.copyMarkdown,
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                final text = cubit.exportMarkdown(
+                  includeImages: true,
+                  includeMetadata: includeMetadata,
+                );
+                if (text != null) _copyText(text, l10n.copied);
+              },
             ),
-          ),
+            FreadSheetAction(
+              icon: TablerIcons.fileText,
+              label: l10n.copyMarkdownNoImages,
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                final text = cubit.exportMarkdown(
+                  includeImages: false,
+                  includeMetadata: includeMetadata,
+                );
+                if (text != null) _copyText(text, l10n.copied);
+              },
+            ),
+            FreadSheetAction(
+              icon: TablerIcons.alignLeft,
+              label: l10n.copyPlainText,
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                final text = cubit.exportPlainText();
+                if (text != null) _copyText(text, l10n.copied);
+              },
+            ),
+            FreadSheetAction(
+              icon: TablerIcons.code,
+              label: l10n.copyHtml,
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                final text = cubit.exportHtml();
+                if (text != null) _copyText(text, l10n.copied);
+              },
+            ),
+            FreadSheetAction(
+              icon: TablerIcons.share3,
+              label: l10n.shareMarkdownFile,
+              onTap: () async {
+                Navigator.of(sheetContext).pop();
+                final file = await cubit.writeExportFile(
+                  html: false,
+                  includeImages: true,
+                  includeMetadata: includeMetadata,
+                );
+                if (file != null) {
+                  await SharePlus.instance.share(
+                    ShareParams(files: [XFile(file.path)]),
+                  );
+                }
+              },
+            ),
+            FreadSheetAction(
+              icon: TablerIcons.share3,
+              label: l10n.shareHtmlFile,
+              onTap: () async {
+                Navigator.of(sheetContext).pop();
+                final file = await cubit.writeExportFile(html: true);
+                if (file != null) {
+                  await SharePlus.instance.share(
+                    ShareParams(files: [XFile(file.path)]),
+                  );
+                }
+              },
+            ),
+          ],
         ),
       ),
     );
@@ -434,13 +389,7 @@ class _ArticleViewState extends State<_ArticleView> {
   }
 
   Future<void> _copyDiagnostics(Failure? failure) async {
-    final mirrorState = context.read<MirrorCubit>().state;
-    final mirrorData = mirrorState.when(
-      initial: (d) => d,
-      loading: (d) => d,
-      ready: (d) => d,
-      failure: (_, d) => d,
-    );
+    final mirrorData = context.read<MirrorCubit>().state.current;
     final summary = [
       'fread v${AppConfig.version}+${AppConfig.buildNumber}',
       'preferred_mirror: ${mirrorData.preferredId ?? 'auto'}',
@@ -583,12 +532,7 @@ class _ArticleViewState extends State<_ArticleView> {
 
   @override
   Widget build(BuildContext context) {
-    final readerState = context.watch<ReaderSettingsCubit>().state;
-    final prefs = readerState.when(
-      initial: (prefs) => prefs,
-      ready: (prefs) => prefs,
-      failure: (_, prefs) => prefs,
-    );
+    final prefs = context.watch<ReaderSettingsCubit>().state.current;
     final palette = ReaderPalette.resolve(
       prefs.themeMode,
       MediaQuery.platformBrightnessOf(context),
@@ -597,7 +541,7 @@ class _ArticleViewState extends State<_ArticleView> {
     return BlocConsumer<ArticleCubit, ArticleState>(
       listenWhen: (previous, current) => previous != current,
       listener: (context, articleState) {
-        final data = _dataOf(articleState);
+        final data = articleState.current;
         final isLoaded = articleState.maybeWhen(
           loaded: (_) => true,
           offline: (_) => true,
@@ -636,7 +580,7 @@ class _ArticleViewState extends State<_ArticleView> {
         }
       },
       builder: (context, articleState) {
-        final data = _dataOf(articleState);
+        final data = articleState.current;
         final failure = articleState.maybeWhen(
           failure: (failure, _) => failure,
           orElse: () => null,
@@ -794,30 +738,47 @@ class _ArticleViewState extends State<_ArticleView> {
                     : null),
         );
       }
-      // Instant header preview from card snapshot while body is loading (`SCREEN_INVENTORY §4.8`).
       final previewCard = data.card ?? widget.args.card;
       if (previewCard != null) {
-        return ListView(
-          padding: const EdgeInsets.all(AppConfig.readerHorizontalPadding),
-          children: [
-            Text(previewCard.title, style: AppTypography.display),
-            if (previewCard.creator.isNotEmpty) ...[
-              const SizedBox(height: AppSpacing.xs),
-              Text(previewCard.creator, style: AppTypography.monoSmall),
+        return Container(
+          color: palette.background,
+          child: ListView(
+            padding: const EdgeInsets.all(AppConfig.readerHorizontalPadding),
+            children: [
+              Text(
+                previewCard.title,
+                style: AppTypography.display.copyWith(
+                  color: palette.textPrimary,
+                  fontSize: FreadReaderScale.title(prefs.fontSize),
+                  height: 1.2,
+                ),
+              ),
+              if (previewCard.creator.isNotEmpty) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  previewCard.creator,
+                  style: AppTypography.bodySecondary.copyWith(
+                    color: palette.textSecondary,
+                  ),
+                ),
+              ],
+              const SizedBox(height: AppSpacing.xl),
+              const FreadSkeleton(height: 16),
+              const SizedBox(height: AppSpacing.sm),
+              const FreadSkeleton(height: 16),
+              const SizedBox(height: AppSpacing.sm),
+              const FreadSkeleton(width: 240, height: 16),
             ],
-            const SizedBox(height: AppSpacing.lg),
-            const FreadSkeleton(height: 16),
-            const SizedBox(height: AppSpacing.sm),
-            const FreadSkeleton(height: 16),
-            const SizedBox(height: AppSpacing.sm),
-            const FreadSkeleton(width: 240, height: 16),
-          ],
+          ),
         );
       }
       return const FreadLoadingState(count: 3);
     }
 
     final fontFamily = prefs.fontFamily.assetFamily;
+    final titleFamily = prefs.fontFamily == ReaderFontFamily.serif
+        ? AppTypography.serifFamily
+        : AppTypography.displayFamily;
     final fontSize = prefs.fontSize;
     final lineHeight = prefs.lineHeight;
     final textAlign = prefs.textAlign == ReaderTextAlign.justify
@@ -841,6 +802,11 @@ class _ArticleViewState extends State<_ArticleView> {
     final authorText = article.authors.isEmpty
         ? l10n.unknownAuthor
         : article.authors.join(', ');
+    final bylineMeta = <String>[
+      if (article.publishedAt != null)
+        DateUtilsFread.formatDate(article.publishedAt, locale: l10n.localeName),
+      if (article.readingTime.isNotEmpty) article.readingTime,
+    ];
 
     final content = Container(
       color: palette.background,
@@ -851,7 +817,7 @@ class _ArticleViewState extends State<_ArticleView> {
           AppConfig.readerHorizontalPadding,
           AppSpacing.lg,
           AppConfig.readerHorizontalPadding,
-          AppSpacing.xxxl,
+          80,
         ),
         children: [
           Center(
@@ -864,118 +830,94 @@ class _ArticleViewState extends State<_ArticleView> {
                 children: [
                   if (isOffline || data.hasOfflineCopy)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
                       child: FreadBadge(
                         label: l10n.offlineCopy,
                         tone: FreadBadgeTone.success,
                         icon: TablerIcons.download,
                       ),
                     ),
-                  if (article.imageUrl?.isNotEmpty ?? false) ...[
-                    FreadImage(
-                      url: localCoverPath == null ? article.imageUrl : null,
-                      localPath: localCoverPath,
-                      height: 220,
-                      borderRadius: AppRadius.sm,
-                      semanticLabel: article.title,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                  ],
                   Text(
                     article.title,
-                    style: AppTypography.display.copyWith(
-                      color: palette.textPrimary,
-                      fontSize: 30,
+                    style: TextStyle(
+                      fontFamily: titleFamily,
+                      fontWeight: FontWeight.w700,
+                      fontSize: FreadReaderScale.title(fontSize),
                       height: 1.18,
+                      letterSpacing: -0.45,
+                      color: palette.textPrimary,
                     ),
                   ),
                   if (article.subtitle.isNotEmpty) ...[
                     const SizedBox(height: AppSpacing.sm),
                     Text(
                       article.subtitle,
-                      style: AppTypography.subtitle.copyWith(
+                      style: TextStyle(
+                        fontFamily: fontFamily,
+                        fontWeight: FontWeight.w400,
+                        fontSize: FreadReaderScale.subtitle(fontSize),
+                        height: 1.45,
                         color: palette.textSecondary,
-                        fontSize: 15,
                       ),
                     ),
                   ],
                   const SizedBox(height: AppSpacing.md),
-                  Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(
-                        authorText,
-                        style: AppTypography.monoSmall.copyWith(
-                          color: palette.textSecondary,
-                        ),
-                      ),
-                      if (article.publishedAt != null)
-                        Text(
-                          '· ${DateUtilsFread.formatDate(article.publishedAt, locale: l10n.localeName)}',
-                          style: AppTypography.monoSmall.copyWith(
-                            color: palette.textSecondary,
-                          ),
-                        ),
-                      if (article.readingTime.isNotEmpty)
-                        Text(
-                          '· ${article.readingTime}',
-                          style: AppTypography.monoSmall.copyWith(
-                            color: palette.textSecondary,
-                          ),
-                        ),
-                      if (article.isFree)
-                        FreadBadge(
-                          label: l10n.free,
-                          tone: FreadBadgeTone.primary,
-                        ),
-                    ],
+                  Text(
+                    authorText,
+                    style: AppTypography.label.copyWith(
+                      color: palette.textPrimary,
+                      fontSize: 14,
+                    ),
                   ),
+                  if (bylineMeta.isNotEmpty) ...[
+                    const SizedBox(height: 3),
+                    Text(
+                      bylineMeta.join(' · '),
+                      style: AppTypography.bodySecondary.copyWith(
+                        color: palette.textSecondary,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.md),
-                  Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: [
-                      Tooltip(
-                        message: isOffline ? l10n.offlineActionUnavailable : '',
-                        child: FreadButton(
-                          label: data.hasUpdateAvailable || data.hasOfflineCopy
-                              ? l10n.updateCopy
-                              : l10n.download,
-                          onPressed: isOffline || data.isDownloading
-                              ? null
-                              : () => _showDownloadSheet(data),
-                          icon: TablerIcons.download,
-                          variant: FreadButtonVariant.secondary,
-                        ),
-                      ),
-                      FreadButton(
-                        label: l10n.share,
-                        onPressed: () => _showShareSheet(article),
-                        icon: TablerIcons.share3,
-                        variant: FreadButtonVariant.text,
-                      ),
-                      Tooltip(
-                        message: isOffline ? l10n.offlineActionUnavailable : '',
-                        child: FreadButton(
-                          label: l10n.openOriginal,
-                          onPressed: isOffline
-                              ? null
-                              : () => _openExternal(
-                                  article.url.isNotEmpty
-                                      ? article.url
-                                      : article.freediumUrl,
-                                ),
-                          icon: TablerIcons.externalLink,
-                          variant: FreadButtonVariant.text,
-                        ),
-                      ),
-                    ],
+                  _EditorialActionStrip(
+                    palette: palette,
+                    isOffline: isOffline,
+                    hasOfflineCopy: data.hasOfflineCopy,
+                    isDownloading: data.isDownloading,
+                    onDownload: () => _showDownloadSheet(data),
+                    onShare: () => _showShareSheet(article),
+                    onAppearance: () => showQuickReaderAppearanceSheet(
+                      context,
+                      onOpenFullSettings: () =>
+                          context.router.push(const ReaderAppearanceRoute()),
+                    ),
+                    onOpenOriginal: () => _openExternal(
+                      article.url.isNotEmpty
+                          ? article.url
+                          : article.freediumUrl,
+                    ),
                   ),
-                  const SizedBox(height: AppSpacing.md),
-                  Divider(color: palette.divider),
-                  const SizedBox(height: AppSpacing.md),
+                  if (article.imageUrl?.isNotEmpty ?? false) ...[
+                    const SizedBox(height: AppSpacing.lg),
+                    GestureDetector(
+                      onTap: () => _openGallery(
+                        article,
+                        article.imageUrl!,
+                        coverLocal: localCoverPath,
+                      ),
+                      child: AspectRatio(
+                        aspectRatio: 16 / 9,
+                        child: FreadImage(
+                          url: localCoverPath == null ? article.imageUrl : null,
+                          localPath: localCoverPath,
+                          borderRadius: AppRadius.md,
+                          semanticLabel: article.title,
+                        ),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: AppSpacing.lg),
                   FreadHtmlBody(
                     html: article.html.isNotEmpty
                         ? article.html
@@ -1002,7 +944,7 @@ class _ArticleViewState extends State<_ArticleView> {
                   ),
                   const SizedBox(height: AppSpacing.xl),
                   Divider(color: palette.divider),
-                  const SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     '${l10n.source}: ${article.mirrorId}'
                     '${article.cacheStatus.isNotEmpty ? ' · ${article.cacheStatus.toUpperCase()}' : ''}',
@@ -1011,7 +953,7 @@ class _ArticleViewState extends State<_ArticleView> {
                     ),
                   ),
                   if (article.url.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xs),
+                    const SizedBox(height: 2),
                     InkWell(
                       onTap: isOffline ? null : () => _openExternal(article.url),
                       child: ConstrainedBox(
@@ -1020,6 +962,8 @@ class _ArticleViewState extends State<_ArticleView> {
                           alignment: Alignment.centerLeft,
                           child: Text(
                             article.url,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: AppTypography.monoSmall.copyWith(
                               color: palette.link,
                               decoration: TextDecoration.underline,
@@ -1037,16 +981,16 @@ class _ArticleViewState extends State<_ArticleView> {
       ),
     );
 
-    // `DESIGN_SYSTEM.md §11`: Reader font follows the slider, not system
-    // textScaler, except in System mode.
-    final scaled = prefs.themeMode == ReaderThemeMode.system
-        ? content
-        : MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: TextScaler.noScaling,
-            ),
-            child: content,
-          );
+    // Reader font follows the slider directly; in System mode clamp platform
+    // scaling so extreme OS fonts never break headings/layout.
+    final media = MediaQuery.of(context);
+    final scaler = prefs.themeMode == ReaderThemeMode.system
+        ? media.textScaler.clamp(minScaleFactor: 0.85, maxScaleFactor: 1.35)
+        : TextScaler.noScaling;
+    final scaled = MediaQuery(
+      data: media.copyWith(textScaler: scaler),
+      child: content,
+    );
 
     if (isOffline) return scaled;
     return RefreshIndicator(
@@ -1057,6 +1001,124 @@ class _ArticleViewState extends State<_ArticleView> {
         refresh: true,
       ),
       child: scaled,
+    );
+  }
+}
+
+/// Quiet, hairline-framed utility strip replacing the bulky 3-button row.
+class _EditorialActionStrip extends StatelessWidget {
+  const _EditorialActionStrip({
+    required this.palette,
+    required this.isOffline,
+    required this.hasOfflineCopy,
+    required this.isDownloading,
+    required this.onDownload,
+    required this.onShare,
+    required this.onAppearance,
+    required this.onOpenOriginal,
+  });
+
+  final ReaderPalette palette;
+  final bool isOffline;
+  final bool hasOfflineCopy;
+  final bool isDownloading;
+  final VoidCallback onDownload;
+  final VoidCallback onShare;
+  final VoidCallback onAppearance;
+  final VoidCallback onOpenOriginal;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final muted = palette.textSecondary;
+    final disabled = muted.withValues(alpha: 0.35);
+
+    return Container(
+      height: 44,
+      decoration: BoxDecoration(
+        border: Border.symmetric(
+          horizontal: BorderSide(color: palette.divider),
+        ),
+      ),
+      child: Row(
+        children: [
+          _StripIconButton(
+            icon: hasOfflineCopy
+                ? TablerIcons.circleCheck
+                : TablerIcons.download,
+            tooltip: isOffline
+                ? l10n.offlineActionUnavailable
+                : (hasOfflineCopy ? l10n.updateCopy : l10n.download),
+            color: isOffline || isDownloading
+                ? disabled
+                : (hasOfflineCopy ? palette.link : muted),
+            onPressed: isOffline || isDownloading ? null : onDownload,
+          ),
+          _StripIconButton(
+            icon: TablerIcons.share3,
+            tooltip: l10n.share,
+            color: muted,
+            onPressed: onShare,
+          ),
+          _StripIconButton(
+            icon: TablerIcons.externalLink,
+            tooltip: isOffline
+                ? l10n.offlineActionUnavailable
+                : l10n.openOriginal,
+            color: isOffline ? disabled : muted,
+            onPressed: isOffline ? null : onOpenOriginal,
+          ),
+          const Spacer(),
+          Semantics(
+            button: true,
+            label: l10n.appearance,
+            child: InkWell(
+              onTap: onAppearance,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                child: Text(
+                  'Aa',
+                  style: TextStyle(
+                    fontFamily: AppTypography.displayFamily,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: palette.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StripIconButton extends StatelessWidget {
+  const _StripIconButton({
+    required this.icon,
+    required this.tooltip,
+    required this.color,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final Color color;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: Icon(icon, size: 19, color: color),
+      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
     );
   }
 }

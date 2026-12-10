@@ -234,5 +234,8 @@
   "smaller": "Smaller",
   "larger": "Larger",
   "confirm": "Confirm",
-  "noImages": "No images in this article"
+  "noImages": "No images in this article",
+  "pasteClipboardLink": "Paste from clipboard",
+  "moreOptions": "All reader settings",
+  "mirrorBehavior": "Behavior"
 }

@@ -75,7 +75,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
               child: Row(
                 children: [
-                  const FreadMark(size: 28),
+                  const FreadMark(size: 26),
                   const SizedBox(width: AppSpacing.xs),
                   const FreadWordmark(size: 20),
                   const Spacer(),
@@ -91,60 +91,46 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 itemBuilder: (context, index) {
                   final page = pages[index];
                   return Padding(
-                    padding: const EdgeInsets.all(AppSpacing.xl),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xl,
+                    ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(
-                          padding: const EdgeInsets.all(AppSpacing.lg),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceContainer,
-                            borderRadius: BorderRadius.circular(AppRadius.xl),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Icon(
-                            page.icon,
-                            size: 36,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xl),
+                        Icon(page.icon, size: 40, color: AppColors.primary),
+                        const SizedBox(height: AppSpacing.lg),
                         Text(page.title, style: AppTypography.display),
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           page.body,
                           style: AppTypography.body.copyWith(
                             color: AppColors.textSecondary,
-                            fontSize: 15,
-                            height: 1.55,
+                            fontSize: 15.5,
+                            height: 1.6,
                           ),
                         ),
                         if (page.note != null) ...[
                           const SizedBox(height: AppSpacing.md),
-                          Container(
-                            padding: const EdgeInsets.all(AppSpacing.sm),
-                            decoration: BoxDecoration(
-                              color: AppColors.surface,
-                              borderRadius: BorderRadius.circular(AppRadius.md),
-                              border: Border.all(color: AppColors.border),
-                            ),
-                            child: Row(
-                              children: [
-                                const Icon(
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Padding(
+                                padding: EdgeInsets.only(top: 2),
+                                child: Icon(
                                   TablerIcons.share3,
-                                  size: 16,
+                                  size: 15,
                                   color: AppColors.primary,
                                 ),
-                                const SizedBox(width: AppSpacing.xs),
-                                Expanded(
-                                  child: Text(
-                                    page.note!,
-                                    style: AppTypography.bodySecondary,
-                                  ),
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Expanded(
+                                child: Text(
+                                  page.note!,
+                                  style: AppTypography.bodySecondary,
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ],
                       ],

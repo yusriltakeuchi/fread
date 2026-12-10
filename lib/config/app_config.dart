@@ -32,6 +32,6 @@ abstract final class AppConfig {
   /// Rate-limit (HTTP 429) retry lockout duration.
   static const Duration rateLimitCooldown = Duration(seconds: 15);
 
-  static const double readerMaxWidth = 680;
-  static const double readerHorizontalPadding = 20;
+  static const double readerMaxWidth = 640;
+  static const double readerHorizontalPadding = 22;
 }

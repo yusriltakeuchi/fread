@@ -3,12 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fread/application/cubits/mirror/mirror_cubit.dart';
-import 'package:fread/application/states/library/library_states.dart';
 import 'package:fread/config/app_config.dart';
-import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_spacing.dart';
 import 'package:fread/core/design_system/app_typography.dart';
 import 'package:fread/core/extensions/l10n_ext.dart';
+import 'package:fread/core/extensions/state_ext.dart';
 import 'package:fread/presentation/widgets/common/fread_badge.dart';
 import 'package:fread/presentation/widgets/common/fread_brand.dart';
 import 'package:fread/presentation/widgets/feedback/fread_overlays.dart';
@@ -28,13 +27,7 @@ class AboutScreen extends StatelessWidget {
   /// Copies privacy-safe diagnostics (version, selected mirror, health status,
   /// last error codes — NEVER full article URLs per `FEATURES.md §18`).
   Future<void> _copyDiagnostics(BuildContext context) async {
-    final mirrorState = context.read<MirrorCubit>().state;
-    final data = mirrorState.when(
-      initial: (d) => d,
-      loading: (d) => d,
-      ready: (d) => d,
-      failure: (_, d) => d,
-    );
+    final data = context.read<MirrorCubit>().state.current;
     final lines = <String>[
       'app: ${AppConfig.appName} v${AppConfig.version}+${AppConfig.buildNumber}',
       'flavor: ${EnvConfig.currentFlavor.name}',
@@ -122,9 +115,9 @@ class AboutScreen extends StatelessWidget {
           Center(
             child: Column(
               children: [
-                const FreadMark(size: 64),
+                const FreadMark(size: 56),
                 const SizedBox(height: AppSpacing.sm),
-                const FreadWordmark(size: 28),
+                const FreadWordmark(size: 26),
                 const SizedBox(height: AppSpacing.xxs),
                 FreadTagline(text: l10n.tagline),
                 const SizedBox(height: AppSpacing.sm),
@@ -135,7 +128,7 @@ class AboutScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
+          const SizedBox(height: AppSpacing.lg),
           Text(
             l10n.contentDisclaimer,
             textAlign: TextAlign.center,
@@ -146,36 +139,19 @@ class AboutScreen extends StatelessWidget {
             title: l10n.settingsAbout,
             children: [
               FreadSettingRow(
-                label: l10n.version,
-                value: '${AppConfig.version} (${AppConfig.buildNumber})',
-                icon: TablerIcons.infoCircle,
+                label: l10n.credits,
+                subtitle: l10n.creditsSummary,
+                icon: TablerIcons.heart,
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const Icon(
-                          TablerIcons.heart,
-                          size: 18,
-                          color: AppColors.textSecondary,
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Text(l10n.credits, style: AppTypography.body),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 34),
-                      child: Text(
-                        l10n.creditsSummary,
-                        style: AppTypography.caption,
-                      ),
-                    ),
-                  ],
-                ),
+              FreadSettingRow(
+                label: l10n.support,
+                icon: TablerIcons.lifebuoy,
+                onTap: () => _showSupportDialog(context),
+              ),
+              FreadSettingRow(
+                label: l10n.diagnostics,
+                icon: TablerIcons.clipboard,
+                onTap: () => _copyDiagnostics(context),
               ),
               FreadSettingRow(
                 label: l10n.licenses,
@@ -190,29 +166,6 @@ class AboutScreen extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.lg),
-          FreadGroup(
-            title: l10n.support,
-            children: [
-              FreadSettingRow(
-                label: l10n.support,
-                icon: TablerIcons.lifebuoy,
-                onTap: () => _showSupportDialog(context),
-              ),
-              FreadSettingRow(
-                label: l10n.reportBug,
-                icon: TablerIcons.bug,
-                onTap: () => _open(AppConfig.repositoryUrl),
-              ),
-              FreadSettingRow(
-                label: l10n.diagnostics,
-                icon: TablerIcons.clipboard,
-                onTap: () => _copyDiagnostics(context),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          Center(child: FreadTagline(text: l10n.tagline)),
         ],
       ),
     );

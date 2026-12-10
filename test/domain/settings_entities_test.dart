@@ -50,9 +50,14 @@ void main() {
       });
       expect(parsed.fontSize, 28);
       expect(parsed.lineHeight, 1.6);
-      expect(parsed.themeMode, ReaderThemeMode.system);
+      expect(parsed.themeMode, ReaderThemeMode.dark);
       expect(parsed.fontFamily, ReaderFontFamily.sans);
       expect(parsed.textAlign, ReaderTextAlign.start);
+    });
+
+    test('default themeMode is dark', () {
+      const defaults = ReaderPreferencesEntity();
+      expect(defaults.themeMode, ReaderThemeMode.dark);
     });
   });
 

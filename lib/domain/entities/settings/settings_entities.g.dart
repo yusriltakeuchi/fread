@@ -13,9 +13,9 @@ _ReaderPreferencesEntity _$ReaderPreferencesEntityFromJson(
       $enumDecodeNullable(
         _$ReaderThemeModeEnumMap,
         json['theme_mode'],
-        unknownValue: ReaderThemeMode.system,
+        unknownValue: ReaderThemeMode.dark,
       ) ??
-      ReaderThemeMode.system,
+      ReaderThemeMode.dark,
   fontFamily:
       $enumDecodeNullable(
         _$ReaderFontFamilyEnumMap,

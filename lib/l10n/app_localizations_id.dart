@@ -739,4 +739,13 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get noImages => 'Tidak ada gambar dalam artikel ini';
+
+  @override
+  String get pasteClipboardLink => 'Tempel dari papan klip';
+
+  @override
+  String get moreOptions => 'Pengaturan lengkap';
+
+  @override
+  String get mirrorBehavior => 'Perilaku';
 }

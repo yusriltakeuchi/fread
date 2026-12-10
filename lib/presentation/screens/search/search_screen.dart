@@ -1,19 +1,18 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fread/application/cubits/library/library_cubit.dart';
 import 'package:fread/application/cubits/search/search_cubit.dart';
-import 'package:fread/application/states/library/library_states.dart';
 import 'package:fread/application/states/search/search_states.dart';
 import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_spacing.dart';
 import 'package:fread/core/design_system/app_typography.dart';
 import 'package:fread/core/extensions/l10n_ext.dart';
+import 'package:fread/core/extensions/state_ext.dart';
 import 'package:fread/core/networks/failure.dart';
 import 'package:fread/core/utils/date_utils.dart';
-import 'package:fread/domain/entities/feed/article_card_entity.dart';
 import 'package:fread/domain/enums/app_enums.dart';
+import 'package:fread/presentation/widgets/article/article_card_actions_sheet.dart';
 import 'package:fread/presentation/widgets/article/fread_article_card.dart';
 import 'package:fread/presentation/widgets/common/fread_badge.dart';
 import 'package:fread/presentation/widgets/common/fread_controls.dart';
@@ -21,7 +20,6 @@ import 'package:fread/presentation/widgets/feedback/fread_overlays.dart';
 import 'package:fread/presentation/widgets/feedback/fread_states.dart';
 import 'package:fread/routing/route_args.dart';
 import 'package:fread/routing/router.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 const List<String> _suggestionChips = ['rust', 'design', 'startup', 'ai'];
@@ -92,55 +90,6 @@ class _SearchScreenState extends State<SearchScreen>
     }
   }
 
-  Future<void> _showCardSheet(ArticleCardEntity card) async {
-    final library = context.read<LibraryCubit>();
-    final favorite = library.state.when(
-      initial: (data) => data.isFavorite(card.slug),
-      loading: (data) => data.isFavorite(card.slug),
-      loaded: (data) => data.isFavorite(card.slug),
-      empty: (data) => data.isFavorite(card.slug),
-      failure: (_, data) => data.isFavorite(card.slug),
-    );
-    final l10n = context.l10n;
-    final url = card.originalUrl?.isNotEmpty == true
-        ? card.originalUrl!
-        : card.url;
-
-    await showFreadSheet<void>(
-      context,
-      title: card.title,
-      children: [
-        FreadSheetAction(
-          icon: favorite ? TablerIcons.heartFilled : TablerIcons.heart,
-          label: favorite ? l10n.unfavorite : l10n.favorite,
-          onTap: () {
-            Navigator.of(context).pop();
-            library.toggleFavorite(card);
-          },
-        ),
-        FreadSheetAction(
-          icon: TablerIcons.share3,
-          label: l10n.share,
-          onTap: () {
-            Navigator.of(context).pop();
-            SharePlus.instance.share(
-              ShareParams(text: url, subject: card.title),
-            );
-          },
-        ),
-        FreadSheetAction(
-          icon: TablerIcons.copy,
-          label: l10n.copyLink,
-          onTap: () {
-            Navigator.of(context).pop();
-            Clipboard.setData(ClipboardData(text: url));
-            showFreadSnackBar(context, l10n.linkCopied);
-          },
-        ),
-      ],
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -148,6 +97,7 @@ class _SearchScreenState extends State<SearchScreen>
     return ScaffoldMessenger(
       child: Scaffold(
         body: SafeArea(
+          bottom: false,
           child: BlocConsumer<SearchCubit, SearchState>(
             listenWhen: (previous, current) => previous != current,
             listener: (context, state) {
@@ -162,13 +112,11 @@ class _SearchScreenState extends State<SearchScreen>
                 running: (_) => true,
                 orElse: () => false,
               );
-              final (data, failure) = state.when(
-                idle: (data) => (data, null as Failure?),
-                running: (data) => (data, null as Failure?),
-                completed: (data) => (data, null as Failure?),
-                cancelled: (data) => (data, null as Failure?),
-                failure: (failure, data) => (data, failure),
+              final failure = state.maybeWhen(
+                failure: (f, _) => f,
+                orElse: () => null as Failure?,
               );
+              final data = state.current;
               return CustomScrollView(
                 slivers: [
                   SliverToBoxAdapter(child: _header(data)),
@@ -191,9 +139,7 @@ class _SearchScreenState extends State<SearchScreen>
                       ),
                     ),
                   ..._results(data, failure, isLoading),
-                  const SliverToBoxAdapter(
-                    child: SizedBox(height: AppSpacing.xxl),
-                  ),
+                  const SliverToBoxAdapter(child: SizedBox(height: 96)),
                 ],
               );
             },
@@ -254,11 +200,11 @@ class _SearchScreenState extends State<SearchScreen>
       return Padding(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.screenHorizontal,
-          AppSpacing.xs,
+          0,
           AppSpacing.screenHorizontal,
           AppSpacing.md,
         ),
-        child: Text(l10n.quickHint, style: AppTypography.bodySecondary),
+        child: Text(l10n.quickHint, style: AppTypography.caption),
       );
     }
 
@@ -266,35 +212,25 @@ class _SearchScreenState extends State<SearchScreen>
       return Padding(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.screenHorizontal,
-          AppSpacing.xs,
+          0,
           AppSpacing.screenHorizontal,
           AppSpacing.md,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            FreadBanner(
-              icon: TablerIcons.alertTriangle,
-              message: l10n.deepCostWarning,
+            Expanded(
+              child: Text(
+                l10n.deepCostWarning,
+                style: AppTypography.caption,
+              ),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.deepHint,
-                    style: AppTypography.bodySecondary,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.xs),
-                FreadButton(
-                  label: l10n.search,
-                  onPressed: data.query.trim().isEmpty
-                      ? null
-                      : () => _submitWithGuard(data),
-                  icon: TablerIcons.search,
-                ),
-              ],
+            const SizedBox(width: AppSpacing.sm),
+            FreadButton(
+              label: l10n.search,
+              onPressed: data.query.trim().isEmpty
+                  ? null
+                  : () => _submitWithGuard(data),
+              icon: TablerIcons.search,
             ),
           ],
         ),
@@ -314,74 +250,71 @@ class _SearchScreenState extends State<SearchScreen>
         : l10n.customRange;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenHorizontal,
-        AppSpacing.xs,
-        AppSpacing.screenHorizontal,
-        AppSpacing.md,
-      ),
+      padding: const EdgeInsets.only(bottom: AppSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l10n.corpusHint,
-                  style: AppTypography.bodySecondary,
-                ),
-              ),
-              TextButton.icon(
-                onPressed: _reloadIndex,
-                icon: const Icon(TablerIcons.refresh, size: 15),
-                label: Text(l10n.reloadIndex),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
-              for (final (value, label) in days)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.screenHorizontal,
+            ),
+            child: Row(
+              children: [
+                for (final (value, label) in days) ...[
+                  FreadChipButton(
+                    label: label,
+                    selected: !hasCustom && data.corpusDays == value,
+                    onTap: () =>
+                        context.read<SearchCubit>().setCorpusDays(value),
+                  ),
+                  const SizedBox(width: AppSpacing.xs),
+                ],
                 FreadChipButton(
-                  label: label,
-                  selected: !hasCustom && data.corpusDays == value,
-                  onTap: () => context.read<SearchCubit>().setCorpusDays(value),
+                  label: customLabel,
+                  selected: hasCustom,
+                  onTap: _pickCustomRange,
                 ),
-              FreadChipButton(
-                label: customLabel,
-                selected: hasCustom,
-                onTap: _pickCustomRange,
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: [
-              Expanded(
-                child: FreadButton(
-                  label: l10n.exploreLatest,
-                  onPressed: () => context.router.push(
-                    CorpusLatestRoute(
-                      args: CorpusLatestPageArgs(
-                        days: data.corpusDays < 0 ? 7 : data.corpusDays,
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.screenHorizontal,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: FreadButton(
+                    label: l10n.exploreLatest,
+                    onPressed: () => context.router.push(
+                      CorpusLatestRoute(
+                        args: CorpusLatestPageArgs(
+                          days: data.corpusDays < 0 ? 7 : data.corpusDays,
+                        ),
                       ),
                     ),
+                    icon: TablerIcons.calendar,
+                    variant: FreadButtonVariant.secondary,
                   ),
-                  icon: TablerIcons.calendar,
-                  variant: FreadButtonVariant.secondary,
                 ),
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              FreadButton(
-                label: l10n.search,
-                onPressed: data.query.trim().isEmpty
-                    ? null
-                    : () => _submitWithGuard(data),
-                icon: TablerIcons.search,
-              ),
-            ],
+                const SizedBox(width: AppSpacing.xs),
+                IconButton(
+                  tooltip: l10n.reloadIndex,
+                  onPressed: _reloadIndex,
+                  icon: const Icon(TablerIcons.refresh, size: 19),
+                ),
+                const SizedBox(width: 4),
+                FreadButton(
+                  label: l10n.search,
+                  onPressed: data.query.trim().isEmpty
+                      ? null
+                      : () => _submitWithGuard(data),
+                  icon: TablerIcons.search,
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -480,10 +413,7 @@ class _SearchScreenState extends State<SearchScreen>
         if (data.history.isNotEmpty) SliverToBoxAdapter(child: _history(data)),
       ];
     }
-    if (data.results.isEmpty &&
-        !isLoading &&
-        failure == null &&
-        data.query.trim().isNotEmpty) {
+    if (data.results.isEmpty && !isLoading && failure == null) {
       return [
         SliverFillRemaining(
           hasScrollBody: false,
@@ -495,6 +425,15 @@ class _SearchScreenState extends State<SearchScreen>
         ),
       ];
     }
+
+    final favoriteSlugs = context
+        .watch<LibraryCubit>()
+        .state
+        .current
+        .favorites
+        .map((e) => e.card.slug)
+        .toSet();
+
     return [
       SliverPadding(
         padding: const EdgeInsets.symmetric(
@@ -505,32 +444,25 @@ class _SearchScreenState extends State<SearchScreen>
           separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
           itemBuilder: (context, index) {
             final result = data.results[index];
-            return BlocBuilder<LibraryCubit, LibraryState>(
-              builder: (context, libraryState) {
-                final isFav = libraryState.when(
-                  initial: (d) => d.isFavorite(result.card.slug),
-                  loading: (d) => d.isFavorite(result.card.slug),
-                  loaded: (d) => d.isFavorite(result.card.slug),
-                  empty: (d) => d.isFavorite(result.card.slug),
-                  failure: (_, d) => d.isFavorite(result.card.slug),
-                );
-                return FreadResultCard(
-                  result: result,
-                  isFavorite: isFav,
-                  onTap: () => context.router.push(
-                    ArticleRoute(
-                      args: ArticlePageArgs(
-                        target: result.card.url,
-                        card: result.card,
-                        source: result.card.source == ArticleSource.corpus
-                            ? ArticleSource.corpus
-                            : ArticleSource.search,
-                      ),
-                    ),
+            return FreadResultCard(
+              result: result,
+              isFavorite: favoriteSlugs.contains(result.card.slug),
+              onTap: () => context.router.push(
+                ArticleRoute(
+                  args: ArticlePageArgs(
+                    target: result.card.url,
+                    card: result.card,
+                    source: result.card.source == ArticleSource.corpus
+                        ? ArticleSource.corpus
+                        : ArticleSource.search,
                   ),
-                  onLongPress: () => _showCardSheet(result.card),
-                );
-              },
+                ),
+              ),
+              onLongPress: () => showArticleCardActionsSheet(
+                context,
+                card: result.card,
+                showDownload: false,
+              ),
             );
           },
         ),
