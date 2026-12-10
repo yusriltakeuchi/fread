@@ -1,0 +1,24 @@
+{
+  "title": "Open page",
+  "why": "A page with its corner peeled back: the paywall is already open, and the app's own lime marks the way in.",
+  "name": "Fread",
+  "tagline": "No walls.",
+  "display": {
+    "family": "Space Grotesk",
+    "weight": 700,
+    "tracking": -0.02
+  },
+  "text": {
+    "family": "Space Mono",
+    "weight": 400
+  },
+  "colors": {
+    "ink": "#0C0E0C",
+    "paper": "#E9EDE4",
+    "accent": "#CCFF80",
+    "support": "#A3E635"
+  },
+  "concept": "a-open-page",
+  "handle": "freadapp",
+  "domain": "fread.id"
+}

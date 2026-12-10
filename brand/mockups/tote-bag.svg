@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900"><defs>
+<radialGradient id="studio" cx=".5" cy=".36" r=".8"><stop offset="0" stop-color="#f5f2ed"/><stop offset="1" stop-color="#d3cdc3"/></radialGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></linearGradient>
+<filter id="b10" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
+<filter id="b24" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="24"/></filter>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 0.14"/></feComponentTransfer></filter>
+<filter id="canvas" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.55 0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 0.22"/></feComponentTransfer></filter>
+<linearGradient id="sides" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".30"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".30"/></linearGradient>
+<linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></linearGradient>
+<linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#3b3b3d"/><stop offset=".5" stop-color="#121214"/><stop offset="1" stop-color="#2e2e30"/></linearGradient>
+<linearGradient id="alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4e4e6"/><stop offset="1" stop-color="#a7a7ad"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffe7b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7b0" stop-opacity="0"/></radialGradient>
+<pattern id="brick" width="84" height="56" patternUnits="userSpaceOnUse"><path d="M0 28 H84 M0 56 H84 M42 0 V28 M0 28 V56 M84 28 V56" stroke="#000" stroke-opacity=".22" stroke-width="2.5"/></pattern>
+</defs><rect width="1200" height="900" fill="url(#studio)"/>
+<path d="M378 300 H822 L842 812 Q600 830 358 812 Z" transform="translate(20 26)" fill="#000" opacity=".22" filter="url(#b24)"/>
+<path d="M470 304 C468 200 556 124 596 116 M730 304 C732 200 644 124 604 116" transform="translate(10 14)" fill="none" stroke="#000" stroke-opacity=".18" stroke-width="28" filter="url(#b10)"/>
+<path d="M470 304 C468 200 556 124 596 116 M730 304 C732 200 644 124 604 116" fill="none" stroke="#A3E635" stroke-width="28" stroke-linecap="round"/>
+<path d="M462 304 C460 196 552 116 594 108 M738 304 C740 196 648 116 606 108" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 6"/>
+<path d="M478 304 C476 204 560 132 598 124 M722 304 C724 204 640 132 602 124" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 6"/>
+<circle cx="600" cy="112" r="20" fill="#7b5c3d"/><circle cx="594" cy="106" r="7" fill="#fff" opacity=".25"/>
+<path d="M378 300 H822 L842 812 Q600 830 358 812 Z" fill="#E9EDE4"/>
+<clipPath id="bag"><path d="M378 300 H822 L842 812 Q600 830 358 812 Z"/></clipPath>
+<g clip-path="url(#bag)">
+<g style="mix-blend-mode:multiply"><image href="../mark.svg" x="470" y="400" width="260" height="260"/></g>
+<text x="600" y="720" text-anchor="middle" letter-spacing="-0.9" font-family="&#x27;Space Grotesk&#x27;" font-weight="700" font-style="normal" font-size="46" fill="#0C0E0C">Fread</text>
+<text x="600" y="756" text-anchor="middle" font-family="&#x27;Space Mono&#x27;" font-weight="400" font-style="normal" font-size="17" fill="#A3E635">No walls.</text>
+<rect x="340" y="300" width="520" height="34" fill="#000" opacity=".06"/>
+<path d="M378 328 H822" stroke="#000" stroke-opacity=".25" stroke-width="2" stroke-dasharray="6 6"/>
+<g filter="url(#b10)" fill="none" stroke-linecap="round">
+<path d="M470 336 C480 420 470 470 452 520" stroke="#000" stroke-opacity=".12" stroke-width="20"/>
+<path d="M730 336 C722 420 734 470 752 520" stroke="#000" stroke-opacity=".12" stroke-width="20"/>
+<path d="M420 640 C520 690 700 700 790 660" stroke="#000" stroke-opacity=".08" stroke-width="26"/>
+<path d="M600 340 C590 420 610 480 600 560" stroke="#fff" stroke-opacity=".16" stroke-width="40"/>
+</g>
+<rect width="1200" height="900" fill="url(#sides)" opacity=".55"/><rect width="1200" height="900" fill="url(#light)"/><rect width="1200" height="900" filter="url(#canvas)"/></g>
+<rect x="455" y="300" width="32" height="34" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="713" y="300" width="32" height="34" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2" stroke-dasharray="4 4"/></svg>

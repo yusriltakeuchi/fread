@@ -61,6 +61,7 @@ Mirror HTML/RSS · Medium Sitemap · Local Storage
 | [docs/PARSER_SPEC.md](docs/PARSER_SPEC.md) | Pseudocode & test vectors for every rewritten algorithm |
 | [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) | `pubspec.yaml` blueprint, flavors, platform config, build, test |
 | [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Implementation phases, gates, PR order, release checklist |
+| [brand/BRAND.md](brand/BRAND.md) | Logo mark, wordmark, app icon, favicons, palette, type, mockups |
 
 ---
 

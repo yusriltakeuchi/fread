@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920"><!--brand-kickstart:auto--><defs>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 0.10"/></feComponentTransfer></filter>
+<radialGradient id="glow"><stop offset="0" stop-color="#CCFF80" stop-opacity=".38"/><stop offset=".6" stop-color="#CCFF80" stop-opacity=".08"/><stop offset="1" stop-color="#CCFF80" stop-opacity="0"/></radialGradient>
+<radialGradient id="vignette" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>
+<linearGradient id="fadeL" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="#fff" stop-opacity="1"/></linearGradient>
+<linearGradient id="fadeB" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs><rect width="1080" height="1920" fill="#0C0E0C"/>
+<circle cx="540" cy="700" r="760" fill="url(#glow)"/>
+<mask id="fade"><rect x="60" y="300" width="960" height="682" fill="url(#fadeB)"/></mask><image href="../illustration.svg" x="60" y="300" width="960" height="682" mask="url(#fade)"/>
+<rect x="430" y="1000" width="220" height="220" rx="52" fill="#000" opacity=".35" transform="translate(6 12)"/>
+<image href="../logo.svg" x="430" y="1000" width="220" height="220"/>
+<text x="540" y="1330" text-anchor="middle" letter-spacing="-2.4" font-family="&#x27;Space Grotesk&#x27;" font-weight="700" font-style="normal" font-size="120" fill="#E9EDE4">Fread</text>
+<rect x="490" y="1366" width="100" height="5" fill="#CCFF80"/>
+<text x="540" y="1426" text-anchor="middle" font-family="&#x27;Space Mono&#x27;" font-weight="400" font-style="normal" font-size="38" fill="#E9EDE4" opacity=".9">No walls.</text>
+<text x="540" y="1560" text-anchor="middle" letter-spacing="6" font-family="&#x27;Space Mono&#x27;" font-weight="400" font-style="normal" font-size="26" fill="#E9EDE4" opacity=".55">@FREADAPP</text><rect width="1080" height="1920" fill="url(#vignette)"/><rect width="1080" height="1920" filter="url(#grain)"/></svg>

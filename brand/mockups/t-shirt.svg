@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900"><defs>
+<radialGradient id="studio" cx=".5" cy=".36" r=".8"><stop offset="0" stop-color="#f5f2ed"/><stop offset="1" stop-color="#d3cdc3"/></radialGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></linearGradient>
+<filter id="b10" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="10"/></filter>
+<filter id="b24" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="24"/></filter>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 0.14"/></feComponentTransfer></filter>
+<filter id="canvas" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.55 0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 0.22"/></feComponentTransfer></filter>
+<linearGradient id="sides" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".30"/><stop offset=".2" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".30"/></linearGradient>
+<linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".10"/></linearGradient>
+<linearGradient id="metal" x1="0" x2="1"><stop offset="0" stop-color="#3b3b3d"/><stop offset=".5" stop-color="#121214"/><stop offset="1" stop-color="#2e2e30"/></linearGradient>
+<linearGradient id="alu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4e4e6"/><stop offset="1" stop-color="#a7a7ad"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffe7b0" stop-opacity=".55"/><stop offset="1" stop-color="#ffe7b0" stop-opacity="0"/></radialGradient>
+<pattern id="brick" width="84" height="56" patternUnits="userSpaceOnUse"><path d="M0 28 H84 M0 56 H84 M42 0 V28 M0 28 V56 M84 28 V56" stroke="#000" stroke-opacity=".22" stroke-width="2.5"/></pattern>
+</defs><rect width="1200" height="900" fill="url(#studio)"/>
+<path d="M600 170 V138 C600 114 630 110 634 130" fill="none" stroke="#9a9a9e" stroke-width="6" stroke-linecap="round"/>
+<path d="M528 170 C496 182 458 190 420 202 L316 286 Q340 350 370 404 L446 368 C440 500 432 640 434 768 Q600 784 766 768 C768 640 760 500 754 368 L830 404 Q860 350 884 286 L780 202 C742 190 704 182 672 170 C650 200 550 200 528 170 Z" transform="translate(16 30)" fill="#000" opacity=".30" filter="url(#b24)"/>
+<path d="M412 212 Q600 158 788 212" fill="none" stroke="#8c6a46" stroke-width="16" stroke-linecap="round"/>
+<path d="M528 170 C496 182 458 190 420 202 L316 286 Q340 350 370 404 L446 368 C440 500 432 640 434 768 Q600 784 766 768 C768 640 760 500 754 368 L830 404 Q860 350 884 286 L780 202 C742 190 704 182 672 170 C650 200 550 200 528 170 Z" fill="#0C0E0C"/>
+<clipPath id="tee"><path d="M528 170 C496 182 458 190 420 202 L316 286 Q340 350 370 404 L446 368 C440 500 432 640 434 768 Q600 784 766 768 C768 640 760 500 754 368 L830 404 Q860 350 884 286 L780 202 C742 190 704 182 672 170 C650 200 550 200 528 170 Z"/></clipPath>
+<g clip-path="url(#tee)">
+<image href="../logo.svg" x="545" y="268" width="110" height="110" opacity=".96"/><text x="600" y="424" text-anchor="middle" letter-spacing="-0.6" font-family="&#x27;Space Grotesk&#x27;" font-weight="700" font-style="normal" font-size="30" fill="#E9EDE4">Fread</text>
+<g filter="url(#b10)" fill="none" stroke-linecap="round">
+<path d="M505 400 C522 520 498 640 515 780" stroke="#000" stroke-opacity=".30" stroke-width="26"/>
+<path d="M694 420 C680 540 704 660 688 780" stroke="#000" stroke-opacity=".26" stroke-width="22"/>
+<path d="M446 368 C474 388 500 394 524 394 M754 368 C726 388 700 394 676 394" stroke="#000" stroke-opacity=".35" stroke-width="12"/>
+<path d="M340 336 C375 336 405 326 432 310 M860 336 C825 336 795 326 768 310" stroke="#000" stroke-opacity=".30" stroke-width="10"/>
+<path d="M545 460 C556 580 542 680 552 770" stroke="#fff" stroke-opacity=".10" stroke-width="30"/>
+<path d="M650 470 C640 590 656 690 646 770" stroke="#fff" stroke-opacity=".08" stroke-width="24"/>
+<path d="M430 232 C520 262 680 262 770 232" stroke="#fff" stroke-opacity=".08" stroke-width="30"/>
+</g>
+<rect width="1200" height="900" fill="url(#sides)" opacity=".9"/><rect width="1200" height="900" fill="url(#light)"/><rect width="1200" height="900" filter="url(#canvas)"/></g>
+<path d="M528 170 C560 158 640 158 672 170 C650 186 550 186 528 170 Z" fill="#000" opacity=".45"/>
+<path d="M528 170 C550 202 650 202 672 170" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="16"/>
+<path d="M531 176 C553 205 647 205 669 176" fill="none" stroke="#fff" stroke-opacity=".10" stroke-width="2"/>
+<path d="M438 752 Q600 768 762 752" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2" stroke-dasharray="7 6"/>
+<path d="M376 388 L443 356 M824 388 L757 356" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2" stroke-dasharray="7 6"/></svg>
