@@ -39,6 +39,7 @@ abstract class ArticleEntity with _$ArticleEntity {
     required String title,
     @Default('') String subtitle,
     @Default(<String>[]) List<String> authors,
+    @Default(<String>[]) List<String> authorAvatars,
     @Default('') String readingTime,
     DateTime? publishedAt,
     DateTime? updatedAt,

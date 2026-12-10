@@ -14,4 +14,13 @@ class ArticleRemoteDataSource {
         timeout: Endpoint.receiveTimeout,
         cancelToken: cancelToken,
       );
+
+  FutureResult<String> fetchMediumFeed(
+    String feedUrl, {
+    CancelToken? cancelToken,
+  }) => _api.getText(
+    feedUrl,
+    timeout: const Duration(seconds: 3),
+    cancelToken: cancelToken,
+  );
 }

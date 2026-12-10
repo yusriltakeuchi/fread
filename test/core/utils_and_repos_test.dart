@@ -188,6 +188,60 @@ void main() {
       expect(remoteCalls, 2);
     });
 
+    test('ArticleRepositoryImpl enriches SEO-slug title and subtitle from Medium RSS', () async {
+      final api = _MockApiClient();
+      final remote = _MockArticleRemote();
+      final files = ArticleFileStore(apiClient: api, rootOverride: tempDir);
+      final resolver = MirrorResolver();
+      final freediumHtml = File('test/fixtures/article.html').readAsStringSync();
+
+      const mediumRss = '''
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <item>
+      <title><![CDATA[20 design systems for Flutter]]></title>
+      <description><![CDATA[<div class="medium-feed-item"><p class="medium-feed-snippet">The good, the beautiful, and the ugly</p></div>]]></description>
+      <link>https://masimshahzad.medium.com/tesla-blind-xss-10-000-from-a-car-nickname-081e56efcad3?source=rss</link>
+      <guid isPermaLink="false">https://medium.com/p/081e56efcad3</guid>
+    </item>
+  </channel>
+</rss>
+''';
+
+      when(
+        () => remote.fetchHtml(
+          any(),
+          cancelToken: any(named: 'cancelToken'),
+        ),
+      ).thenAnswer((_) async => Right(freediumHtml));
+      when(
+        () => remote.fetchMediumFeed(
+          'https://masimshahzad.medium.com/feed',
+          cancelToken: any(named: 'cancelToken'),
+        ),
+      ).thenAnswer((_) async => const Right(mediumRss));
+
+      final repo = ArticleRepositoryImpl(
+        remote: remote,
+        files: files,
+        resolver: resolver,
+      );
+
+      final result = await repo.fetch(
+        target:
+            'https://masimshahzad.medium.com/tesla-blind-xss-10-000-from-a-car-nickname-081e56efcad3',
+      );
+      expect(result.isRight(), isTrue);
+      final article = result.valueOrNull!;
+      expect(article.title, '20 design systems for Flutter');
+      expect(article.subtitle, 'The good, the beautiful, and the ugly');
+      expect(
+        article.authorAvatars,
+        ['https://freedium-mirror.cfd/img/medium/700/1*PFgvAdI_b_lLVHeRuBYRfw@2x.jpeg'],
+      );
+    });
+
     test('MirrorRepositoryImpl probes mirrors, records status and resets health', () async {
       final api = _MockApiClient();
       final prefs = await AppPreferences.create();

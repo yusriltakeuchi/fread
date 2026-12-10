@@ -748,4 +748,10 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mirrorBehavior => 'Perilaku';
+
+  @override
+  String get copyCode => 'Salin';
+
+  @override
+  String get copiedShort => 'Tersalin';
 }

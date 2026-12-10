@@ -49,6 +49,11 @@ _ArticleEntity _$ArticleEntityFromJson(
   authors:
       (json['authors'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const <String>[],
+  authorAvatars:
+      (json['author_avatars'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const <String>[],
   readingTime: json['reading_time'] as String? ?? '',
   publishedAt: json['published_at'] == null
       ? null
@@ -85,6 +90,7 @@ Map<String, dynamic> _$ArticleEntityToJson(
   'title': instance.title,
   'subtitle': instance.subtitle,
   'authors': instance.authors,
+  'author_avatars': instance.authorAvatars,
   'reading_time': instance.readingTime,
   'published_at': ?instance.publishedAt?.toIso8601String(),
   'updated_at': ?instance.updatedAt?.toIso8601String(),

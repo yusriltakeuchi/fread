@@ -747,4 +747,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mirrorBehavior => 'Behavior';
+
+  @override
+  String get copyCode => 'Copy';
+
+  @override
+  String get copiedShort => 'Copied';
 }

@@ -7,6 +7,7 @@ import 'package:fread/core/constant/endpoint.dart';
 import 'package:fread/core/networks/error_handler.dart';
 import 'package:fread/core/networks/result_handler.dart';
 import 'package:fread/core/parsing/article_parser.dart';
+import 'package:fread/core/parsing/text_utils.dart';
 import 'package:fread/core/parsing/url_normalizer.dart';
 import 'package:fread/core/storage/article_file_store.dart';
 import 'package:fread/core/utils/cancellation_token.dart';
@@ -19,6 +20,7 @@ import 'package:fread/domain/enums/app_enums.dart';
 import 'package:fread/domain/repositories/article/article_repository.dart';
 import 'package:fread/domain/services/mirror_resolver.dart';
 import 'package:fread/infrastructure/datasources/article/article_remote_data_source.dart';
+import 'package:xml/xml.dart';
 
 const int _isolateParseThresholdBytes = 300 * 1024;
 
@@ -36,6 +38,8 @@ class ArticleRepositoryImpl implements ArticleRepository {
   final String _baseUrl;
 
   final LinkedHashMap<String, ArticleEntity> _cache = LinkedHashMap();
+  final Map<String, ({DateTime fetchedAt, Map<String, _FeedStoryMeta> items})>
+  _feedCache = {};
 
   String _cacheKey(String target, String? mirrorId) {
     final canonical = UrlNormalizer.canonicalize(target);
@@ -84,6 +88,14 @@ class ArticleRepositoryImpl implements ArticleRepository {
       resolvedSource = _resolver.sourceForUrl(url);
       final dioCancel = CancelToken();
       cancel?.addListener(dioCancel.cancel);
+      final canonical = UrlNormalizer.canonicalize(target);
+      final initialFeedInput = canonical.isNotEmpty
+          ? canonical
+          : UrlNormalizer.mediumUrlFromSlug(normalized);
+      final initialTarget = _extractFeedTarget(initialFeedInput);
+      final feedLookupFuture = initialTarget == null
+          ? Future<_FeedStoryMeta?>.value(null)
+          : _lookupMediumMetaForTarget(initialTarget, cancelToken: dioCancel);
       final response = await _remote.fetchHtml(url, cancelToken: dioCancel);
       final failure = response.failureOrNull;
       if (failure != null) {
@@ -103,7 +115,7 @@ class ArticleRepositoryImpl implements ArticleRepository {
       final path = _pathFor(url, base);
       final sourceId = resolvedSource?.id ?? 'freedium';
 
-      final ArticleEntity article;
+      ArticleEntity article;
       if (html.length > _isolateParseThresholdBytes) {
         final map = await Isolate.run(() {
           final parsed = ArticleParser.parse(
@@ -121,6 +133,29 @@ class ArticleRepositoryImpl implements ArticleRepository {
           path: path,
           baseUrl: base,
           mirrorId: sourceId,
+        );
+      }
+
+      var meta = await feedLookupFuture;
+      if (meta == null && initialTarget == null && article.url.isNotEmpty) {
+        final fallbackTarget = _extractFeedTarget(article.url);
+        if (fallbackTarget != null) {
+          meta = await _lookupMediumMetaForTarget(
+            fallbackTarget,
+            cancelToken: dioCancel,
+          );
+        }
+      }
+      if (meta != null && meta.title.isNotEmpty) {
+        final nextSubtitle = _resolveSubtitle(
+          current: article.subtitle,
+          rssSnippet: meta.subtitle,
+          articleHtml: article.html,
+          articleMarkdown: article.markdown,
+        );
+        article = article.copyWith(
+          title: meta.title,
+          subtitle: nextSubtitle,
         );
       }
 
@@ -239,5 +274,166 @@ class ArticleRepositoryImpl implements ArticleRepository {
     return url;
   }
 
-  void clearCache() => _cache.clear();
+  void clearCache() {
+    _cache.clear();
+    _feedCache.clear();
+  }
+
+  Future<_FeedStoryMeta?> _lookupMediumMetaForTarget(
+    _FeedTarget target, {
+    CancelToken? cancelToken,
+  }) async {
+
+    final now = DateTime.now();
+    final cached = _feedCache[target.feedUrl];
+    if (cached != null &&
+        now.difference(cached.fetchedAt) < Endpoint.rssMemoryTtl) {
+      return _matchFeedMeta(cached.items, target);
+    }
+
+    try {
+      final result = await _remote
+          .fetchMediumFeed(target.feedUrl, cancelToken: cancelToken)
+          .timeout(const Duration(milliseconds: 2500));
+      final xml = result.valueOrNull;
+      if (xml == null || xml.trim().isEmpty) return null;
+      final parsed = _parseMediumFeed(xml);
+      if (parsed.isNotEmpty) {
+        _feedCache[target.feedUrl] = (fetchedAt: now, items: parsed);
+      }
+      return _matchFeedMeta(parsed, target);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  _FeedStoryMeta? _matchFeedMeta(
+    Map<String, _FeedStoryMeta> items,
+    _FeedTarget target,
+  ) {
+    if (target.postId != null) {
+      final byId = items[target.postId];
+      if (byId != null) return byId;
+    }
+    return items[target.cleanPath];
+  }
+
+  _FeedTarget? _extractFeedTarget(String rawUrl) {
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) return null;
+    if (_resolver.sourceForUrl(rawUrl) != null) return null;
+
+    final host = uri.host.toLowerCase();
+    final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+    String? feedUrl;
+    if (host == 'medium.com') {
+      if (segments.length >= 2) {
+        final first = segments.first;
+        const reserved = {
+          'p',
+          'tag',
+          'm',
+          'me',
+          'search',
+          'plans',
+          'sitemap',
+          'feed',
+        };
+        if (!reserved.contains(first.toLowerCase())) {
+          feedUrl = 'https://medium.com/feed/$first';
+        }
+      }
+    } else if (host.endsWith('.medium.com')) {
+      feedUrl = 'https://$host/feed';
+    } else if (segments.isNotEmpty) {
+      feedUrl = '${uri.scheme}://$host/feed';
+    }
+    if (feedUrl == null) return null;
+
+    final cleanPath = uri.path.replaceAll(RegExp(r'^/+|/+$'), '').toLowerCase();
+    final idMatch = RegExp(
+      r'(?:-|/)([0-9a-fA-F]{8,16})/?$',
+    ).firstMatch(uri.path);
+    return (
+      feedUrl: feedUrl,
+      postId: idMatch?.group(1)?.toLowerCase(),
+      cleanPath: cleanPath,
+    );
+  }
+
+  String _resolveSubtitle({
+    required String current,
+    required String rssSnippet,
+    required String articleHtml,
+    required String articleMarkdown,
+  }) {
+    if (rssSnippet.isEmpty) return current;
+    final bodySource = articleMarkdown.trim().isNotEmpty
+        ? articleMarkdown
+        : articleHtml;
+    final bodyPlain = cleanText(bodySource)
+        .replaceFirst(RegExp(r'^Read free\s*', caseSensitive: false), '')
+        .trimLeft()
+        .toLowerCase();
+    final snippetNorm = rssSnippet.trim().toLowerCase();
+    final prefixLen = snippetNorm.length < 40 ? snippetNorm.length : 40;
+    if (prefixLen >= 12 &&
+        bodyPlain.startsWith(snippetNorm.substring(0, prefixLen))) {
+      return current;
+    }
+    return rssSnippet;
+  }
+}
+
+typedef _FeedTarget = ({String feedUrl, String? postId, String cleanPath});
+typedef _FeedStoryMeta = ({String title, String subtitle});
+
+final RegExp _feedSnippetPattern = RegExp(
+  r'<p\b[^>]*class\s*=\s*"[^"]*medium-feed-snippet[^"]*"[^>]*>(.*?)</p>',
+  caseSensitive: false,
+  dotAll: true,
+);
+
+Map<String, _FeedStoryMeta> _parseMediumFeed(String xmlText) {
+  final XmlDocument doc;
+  try {
+    doc = XmlDocument.parse(xmlText);
+  } on XmlException {
+    return const {};
+  }
+
+  final items = <String, _FeedStoryMeta>{};
+  for (final item in doc.descendantElements.where(
+    (e) => e.localName == 'item',
+  )) {
+    final title = cleanText(_xmlChildText(item, 'title'));
+    if (title.isEmpty) continue;
+    final desc = _xmlChildText(item, 'description');
+    final snippetMatch = _feedSnippetPattern.firstMatch(desc);
+    final subtitle = snippetMatch == null ? '' : cleanText(snippetMatch.group(1));
+    final meta = (title: title, subtitle: subtitle);
+
+    final guid = _xmlChildText(item, 'guid').trim();
+    final link = _xmlChildText(item, 'link').trim();
+    final idMatch =
+        RegExp(r'(?:-|/)([0-9a-fA-F]{8,16})(?:$|[/?#])').firstMatch(guid) ??
+        RegExp(r'(?:-|/)([0-9a-fA-F]{8,16})(?:$|[/?#])').firstMatch(link);
+    final postId = idMatch?.group(1)?.toLowerCase();
+    if (postId != null) {
+      items[postId] = meta;
+    }
+    final linkUri = Uri.tryParse(link);
+    if (linkUri != null && linkUri.path.isNotEmpty) {
+      items[linkUri.path.replaceAll(RegExp(r'^/+|/+$'), '').toLowerCase()] =
+          meta;
+    }
+  }
+  return items;
+}
+
+String _xmlChildText(XmlElement parent, String localName) {
+  for (final child in parent.childElements) {
+    if (child.localName == localName) return child.innerText;
+  }
+  return '';
 }

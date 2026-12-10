@@ -833,23 +833,41 @@ class _ArticleViewState extends State<_ArticleView> {
                     ),
                   ],
                   const SizedBox(height: AppSpacing.md),
-                  Text(
-                    authorText,
-                    style: AppTypography.label.copyWith(
-                      color: palette.textPrimary,
-                      fontSize: 14,
-                    ),
-                  ),
-                  if (bylineMeta.isNotEmpty) ...[
-                    const SizedBox(height: 3),
-                    Text(
-                      bylineMeta.join(' · '),
-                      style: AppTypography.bodySecondary.copyWith(
-                        color: palette.textSecondary,
-                        fontSize: 12.5,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      FreadAvatar(
+                        url: article.authorAvatars.firstOrNull,
+                        name: authorText,
+                        palette: palette,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              authorText,
+                              style: AppTypography.label.copyWith(
+                                color: palette.textPrimary,
+                                fontSize: 14,
+                              ),
+                            ),
+                            if (bylineMeta.isNotEmpty) ...[
+                              const SizedBox(height: 2),
+                              Text(
+                                bylineMeta.join(' · '),
+                                style: AppTypography.bodySecondary.copyWith(
+                                  color: palette.textSecondary,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   _EditorialActionStrip(
                     palette: palette,

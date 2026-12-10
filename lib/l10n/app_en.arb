@@ -237,5 +237,7 @@
   "noImages": "No images in this article",
   "pasteClipboardLink": "Paste from clipboard",
   "moreOptions": "All reader settings",
-  "mirrorBehavior": "Behavior"
+  "mirrorBehavior": "Behavior",
+  "copyCode": "Copy",
+  "copiedShort": "Copied"
 }

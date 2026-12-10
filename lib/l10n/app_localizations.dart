@@ -1525,6 +1525,18 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Perilaku'**
   String get mirrorBehavior;
+
+  /// No description provided for @copyCode.
+  ///
+  /// In id, this message translates to:
+  /// **'Salin'**
+  String get copyCode;
+
+  /// No description provided for @copiedShort.
+  ///
+  /// In id, this message translates to:
+  /// **'Tersalin'**
+  String get copiedShort;
 }
 
 class _AppLocalizationsDelegate

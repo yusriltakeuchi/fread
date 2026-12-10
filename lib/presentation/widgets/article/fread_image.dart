@@ -1,11 +1,16 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_spacing.dart';
+import 'package:fread/core/design_system/app_typography.dart';
 import 'package:fread/core/design_system/reader_palette.dart';
+import 'package:fread/l10n/app_localizations.dart';
+import 'package:html/dom.dart' as dom;
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
 /// Proportional typographic scale for the article reading surface.
@@ -92,6 +97,72 @@ class FreadImage extends StatelessWidget {
     }
 
     return ClipRRect(borderRadius: radius, child: child);
+  }
+}
+
+class FreadAvatar extends StatelessWidget {
+  const FreadAvatar({
+    super.key,
+    this.url,
+    required this.name,
+    required this.palette,
+    this.size = 38,
+  });
+
+  final String? url;
+  final String name;
+  final ReaderPalette palette;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final trimmed = name.trim();
+    final initial = trimmed.isNotEmpty ? trimmed[0].toUpperCase() : '';
+
+    Widget fallback() => Container(
+      width: size,
+      height: size,
+      color: palette.codeBackground,
+      alignment: Alignment.center,
+      child: initial.isNotEmpty
+          ? Text(
+              initial,
+              style: AppTypography.label.copyWith(
+                fontSize: size * 0.42,
+                color: palette.textSecondary,
+              ),
+            )
+          : Icon(
+              TablerIcons.user,
+              size: size * 0.45,
+              color: palette.textSecondary,
+            ),
+    );
+
+    final Widget inner = (url != null && url!.isNotEmpty)
+        ? CachedNetworkImage(
+            imageUrl: url!,
+            width: size,
+            height: size,
+            fit: BoxFit.cover,
+            fadeInDuration: reduceMotion
+                ? Duration.zero
+                : const Duration(milliseconds: 160),
+            placeholder: (_, _) => fallback(),
+            errorWidget: (_, _, _) => fallback(),
+          )
+        : fallback();
+
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: palette.divider),
+      ),
+      child: ClipOval(child: inner),
+    );
   }
 }
 
@@ -197,6 +268,47 @@ class FreadHtmlBody extends StatelessWidget {
           }
         }
 
+        if (tag == 'button' && element.classes.contains('code-copy-btn')) {
+          return const SizedBox.shrink();
+        }
+        if (tag == 'div') {
+          if (element.classes.contains('dark:hidden') && !palette.isLight) {
+            return const SizedBox.shrink();
+          }
+          if (element.classes.contains('hidden') &&
+              element.classes.contains('dark:block') &&
+              palette.isLight) {
+            return const SizedBox.shrink();
+          }
+        }
+        if (tag == 'pre') {
+          final isLightShiki = element.classes.contains('github-light');
+          final isDarkShiki = element.classes.contains('github-dark');
+          final useTokenColors =
+              (!isLightShiki || palette.isLight) &&
+              (!isDarkShiki || !palette.isLight);
+          final baseCodeStyle = TextStyle(
+            fontFamily: AppTypography.monoFamily,
+            fontSize: FreadReaderScale.codeBlock(fontSize),
+            height: 1.55,
+            color: palette.textPrimary,
+          );
+          final extracted = _extractCodeSnippet(
+            element,
+            baseCodeStyle,
+            useTokenColors: useTokenColors,
+          );
+          if (extracted.plainCode.trim().isEmpty) {
+            return const SizedBox.shrink();
+          }
+          return _FreadCodeBlock(
+            plainCode: extracted.plainCode,
+            richSpan: extracted.richSpan,
+            language: extracted.language,
+            palette: palette,
+          );
+        }
+
         if (tag != 'img') return null;
         var src =
             (element.attributes['src'] ?? element.attributes['data-src'] ?? '')
@@ -265,9 +377,16 @@ class FreadHtmlBody extends StatelessWidget {
               'color': _hex(palette.textPrimary),
             };
           case 'p':
+            final inBlockquote = element.parent?.localName == 'blockquote';
+            final isLastInBlockquote =
+                inBlockquote && element.parent?.children.lastOrNull == element;
             return {
               'margin-top': '0',
-              'margin-bottom': '${pGap}px',
+              'margin-bottom': isLastInBlockquote
+                  ? '0'
+                  : inBlockquote
+                  ? '${(pGap * 0.6).round()}px'
+                  : '${pGap}px',
               'text-align': textAlign == TextAlign.justify ? 'justify' : 'left',
             };
           case 'ul':
@@ -275,7 +394,9 @@ class FreadHtmlBody extends StatelessWidget {
             return {
               'margin-top': '0',
               'margin-bottom': '${pGap}px',
-              'padding-left': '22px',
+              'margin-left': '0',
+              'margin-right': '0',
+              'padding-left': '20px',
             };
           case 'li':
             return {
@@ -291,9 +412,11 @@ class FreadHtmlBody extends StatelessWidget {
           case 'blockquote':
             return {
               'border-left': '3px solid ${_rgba(palette.link, 0.45)}',
-              'margin-top': '22px',
-              'margin-bottom': '22px',
-              'padding': '8px 0 8px 16px',
+              'margin-top': '20px',
+              'margin-bottom': '20px',
+              'margin-left': '0',
+              'margin-right': '0',
+              'padding': '2px 0 2px 14px',
               'font-style': 'italic',
               'color': _hex(palette.textSecondary),
             };
@@ -302,6 +425,7 @@ class FreadHtmlBody extends StatelessWidget {
               'font-family': 'SpaceMono',
               'background-color': _hex(palette.codeBackground),
               'color': _hex(palette.textPrimary),
+              'border': '1px solid ${_hex(palette.divider)}',
               'padding': '2px 6px',
               'border-radius': '5px',
               'font-size': '${codePx}px',
@@ -330,6 +454,8 @@ class FreadHtmlBody extends StatelessWidget {
             return {
               'margin-top': '22px',
               'margin-bottom': '22px',
+              'margin-left': '0',
+              'margin-right': '0',
             };
           case 'img':
             return {
@@ -364,4 +490,317 @@ class FreadHtmlBody extends StatelessWidget {
     final b = (color.b * 255.0).round() & 0xff;
     return 'rgba($r, $g, $b, $alpha)';
   }
+}
+
+typedef _CodeSegment = ({String text, TextStyle style});
+
+class _FreadCodeBlock extends StatefulWidget {
+  const _FreadCodeBlock({
+    required this.plainCode,
+    required this.richSpan,
+    required this.language,
+    required this.palette,
+  });
+
+  final String plainCode;
+  final TextSpan richSpan;
+  final String language;
+  final ReaderPalette palette;
+
+  @override
+  State<_FreadCodeBlock> createState() => _FreadCodeBlockState();
+}
+
+class _FreadCodeBlockState extends State<_FreadCodeBlock> {
+  bool _copied = false;
+  Timer? _resetTimer;
+
+  @override
+  void dispose() {
+    _resetTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _copy() async {
+    await Clipboard.setData(ClipboardData(text: widget.plainCode));
+    unawaited(HapticFeedback.lightImpact());
+    if (!mounted) return;
+    _resetTimer?.cancel();
+    setState(() => _copied = true);
+    _resetTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _copied = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = widget.palette;
+    final l10n = Localizations.of<AppLocalizations>(context, AppLocalizations);
+    final copyLabel = l10n?.copyCode ?? 'Copy';
+    final copiedLabel = l10n?.copiedShort ?? 'Copied';
+    final label = widget.language.isNotEmpty
+        ? widget.language.toUpperCase()
+        : 'CODE';
+    final headerBg = Color.lerp(
+      palette.codeBackground,
+      palette.background,
+      palette.isLight ? 0.35 : 0.45,
+    );
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      child: Container(
+        decoration: BoxDecoration(
+          color: palette.codeBackground,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: palette.divider),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: headerBg,
+                  border: Border(
+                    bottom: BorderSide(color: palette.divider),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      TablerIcons.code,
+                      size: 14,
+                      color: palette.textSecondary,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      label,
+                      style: AppTypography.monoSmall.copyWith(
+                        fontSize: 11,
+                        letterSpacing: 0.7,
+                        fontWeight: FontWeight.w600,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                    const Spacer(),
+                    Semantics(
+                      button: true,
+                      label: _copied ? copiedLabel : copyLabel,
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: _copy,
+                          borderRadius: BorderRadius.circular(AppRadius.xs),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _copied
+                                      ? TablerIcons.check
+                                      : TablerIcons.copy,
+                                  size: 14,
+                                  color: _copied
+                                      ? AppColors.success
+                                      : palette.textSecondary,
+                                ),
+                                const SizedBox(width: 5),
+                                Text(
+                                  _copied ? copiedLabel : copyLabel,
+                                  style: AppTypography.monoSmall.copyWith(
+                                    fontSize: 11,
+                                    fontWeight: _copied
+                                        ? FontWeight.w600
+                                        : FontWeight.w500,
+                                    color: _copied
+                                        ? AppColors.success
+                                        : palette.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.all(14),
+                child: SelectionArea(
+                  child: Text.rich(
+                    widget.richSpan,
+                    softWrap: false,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+({String plainCode, TextSpan richSpan, String language}) _extractCodeSnippet(
+  dom.Element pre,
+  TextStyle baseStyle, {
+  required bool useTokenColors,
+}) {
+  final segments = <_CodeSegment>[];
+
+  void walk(dom.Node node, TextStyle inherited) {
+    if (node is dom.Text) {
+      if (node.text.isNotEmpty) {
+        segments.add((text: node.text, style: inherited));
+      }
+      return;
+    }
+    if (node is! dom.Element) return;
+    if (node.localName == 'br') {
+      segments.add((text: '\n', style: inherited));
+      return;
+    }
+    final nextStyle = useTokenColors
+        ? _mergeInlineCodeStyle(inherited, node.attributes['style'])
+        : inherited;
+    for (final child in node.nodes) {
+      walk(child, nextStyle);
+    }
+  }
+
+  final preStyle = useTokenColors
+      ? _mergeInlineCodeStyle(baseStyle, pre.attributes['style'])
+      : baseStyle;
+  for (final child in pre.nodes) {
+    walk(child, preStyle);
+  }
+
+  final normalized = <_CodeSegment>[];
+  for (final seg in segments) {
+    final clean = seg.text.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    if (clean.isNotEmpty) {
+      normalized.add((text: clean, style: seg.style));
+    }
+  }
+  if (normalized.isNotEmpty && normalized.first.text.startsWith('\n')) {
+    final first = normalized.removeAt(0);
+    final rest = first.text.substring(1);
+    if (rest.isNotEmpty) {
+      normalized.insert(0, (text: rest, style: first.style));
+    }
+  }
+  if (normalized.isNotEmpty && normalized.last.text.endsWith('\n')) {
+    final last = normalized.removeLast();
+    final trimmed = last.text.substring(0, last.text.length - 1);
+    if (trimmed.isNotEmpty) {
+      normalized.add((text: trimmed, style: last.style));
+    }
+  }
+
+  final plain = normalized.map((s) => s.text).join();
+  final richSpan = TextSpan(
+    style: baseStyle,
+    children: [
+      for (final seg in normalized) TextSpan(text: seg.text, style: seg.style),
+    ],
+  );
+  return (
+    plainCode: plain,
+    richSpan: richSpan,
+    language: _detectCodeLanguage(pre),
+  );
+}
+
+String _detectCodeLanguage(dom.Element pre) {
+  final attr =
+      pre.attributes['data-language'] ?? pre.attributes['data-lang'] ?? '';
+  if (attr.trim().isNotEmpty) return attr.trim();
+  final candidates = <String>[
+    ...pre.classes,
+    for (final child in pre.children)
+      if (child.localName == 'code') ...child.classes,
+  ];
+  for (final cls in candidates) {
+    final lower = cls.toLowerCase();
+    if (lower.startsWith('language-') && lower.length > 9) {
+      return lower.substring(9);
+    }
+    if (lower.startsWith('lang-') && lower.length > 5) {
+      return lower.substring(5);
+    }
+  }
+  return '';
+}
+
+TextStyle _mergeInlineCodeStyle(TextStyle base, String? inlineStyle) {
+  if (inlineStyle == null || inlineStyle.trim().isEmpty) return base;
+  var result = base;
+  for (final decl in inlineStyle.split(';')) {
+    final colon = decl.indexOf(':');
+    if (colon <= 0) continue;
+    final prop = decl.substring(0, colon).trim().toLowerCase();
+    final val = decl.substring(colon + 1).trim();
+    if (val.isEmpty) continue;
+    if (prop == 'color') {
+      final parsed = _parseCssColor(val);
+      if (parsed != null) result = result.copyWith(color: parsed);
+    } else if (prop == 'font-style' && val.toLowerCase() == 'italic') {
+      result = result.copyWith(fontStyle: FontStyle.italic);
+    } else if (prop == 'font-weight') {
+      final lower = val.toLowerCase();
+      if (lower == 'bold' || lower == '700' || lower == '600') {
+        result = result.copyWith(fontWeight: FontWeight.w700);
+      }
+    }
+  }
+  return result;
+}
+
+Color? _parseCssColor(String raw) {
+  final v = raw.trim().toLowerCase();
+  if (v.startsWith('#')) {
+    final hex = v.substring(1);
+    if (hex.length == 3) {
+      final expanded = hex.split('').map((c) => '$c$c').join();
+      final value = int.tryParse('ff$expanded', radix: 16);
+      return value == null ? null : Color(value);
+    }
+    if (hex.length == 6) {
+      final value = int.tryParse('ff$hex', radix: 16);
+      return value == null ? null : Color(value);
+    }
+    if (hex.length == 8) {
+      final rgb = hex.substring(0, 6);
+      final alpha = hex.substring(6, 8);
+      final value = int.tryParse('$alpha$rgb', radix: 16);
+      return value == null ? null : Color(value);
+    }
+    return null;
+  }
+  final rgbMatch = RegExp(
+    r'^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)(?:\s*,\s*([0-9.]+))?\s*\)$',
+  ).firstMatch(v);
+  if (rgbMatch != null) {
+    final r = int.tryParse(rgbMatch.group(1)!)?.clamp(0, 255);
+    final g = int.tryParse(rgbMatch.group(2)!)?.clamp(0, 255);
+    final b = int.tryParse(rgbMatch.group(3)!)?.clamp(0, 255);
+    if (r == null || g == null || b == null) return null;
+    final a = double.tryParse(rgbMatch.group(4) ?? '1') ?? 1.0;
+    return Color.fromRGBO(r, g, b, a.clamp(0.0, 1.0));
+  }
+  return null;
 }

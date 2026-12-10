@@ -1,5 +1,3 @@
-import 'dart:isolate';
-
 import 'package:dartz/dartz.dart';
 import 'package:fread/core/constant/endpoint.dart';
 import 'package:fread/core/networks/error_handler.dart';
@@ -15,33 +13,39 @@ import 'package:fread/domain/enums/app_enums.dart';
 import 'package:fread/domain/repositories/article/article_repository.dart';
 import 'package:fread/domain/repositories/corpus/corpus_repository.dart';
 
-/// Pure top-level worker executed inside `Isolate.run` for batches of up to
-/// 2,000 sitemap URLs (`ARCHITECTURE.md §7`, `PARSER_SPEC.md §10.5 & §12`).
-List<Map<String, dynamic>> _scanBatchInIsolate(
+/// Scans up to [Endpoint.corpusBatchSize] sitemap URLs per tick using a fast
+/// ASCII pre-filter so non-matching URLs skip `Uri.tryParse` and regex work.
+List<CorpusHitEntity> _scanBatch(
   List<String> urls,
   List<String> terms,
-  String dayIso,
+  DateTime day,
 ) {
   final patterns = terms
       .map(
         (t) => RegExp(r'(?<!\w)' + RegExp.escape(t), caseSensitive: false),
       )
       .toList();
-  final hits = <Map<String, dynamic>>[];
+  final hits = <CorpusHitEntity>[];
   for (final url in urls) {
+    if (!url.contains('%')) {
+      final lower = url.toLowerCase();
+      if (!terms.every(lower.contains)) continue;
+    }
     final text = slugText(url);
     if (!patterns.every((pattern) => pattern.hasMatch(text))) continue;
     var score = 0;
     for (final pattern in patterns) {
       score += pattern.allMatches(text).length;
     }
-    hits.add({
-      'url': url,
-      'slug': slugFromUrl(url),
-      'title': titleFromSlug(url),
-      'published_at': dayIso,
-      'score': score,
-    });
+    hits.add(
+      CorpusHitEntity(
+        url: url,
+        slug: slugFromUrl(url),
+        title: titleFromSlug(url),
+        publishedAt: day,
+        score: score,
+      ),
+    );
   }
   return hits;
 }
@@ -194,21 +198,22 @@ class CorpusRepositoryImpl implements CorpusRepository {
           }
           scanned += urls.length;
 
-          // Scan in isolate batches of 2,000 URLs so UI stays at 60 fps.
-          final dayIso = entry.day.toUtc().toIso8601String();
-          for (var offset = 0; offset < urls.length; offset += Endpoint.corpusBatchSize) {
+          // Scan in pre-filtered 2,000-URL chunks and yield between chunks so
+          // the UI stays responsive without spawning dozens of short-lived
+          // isolates inside the same IsolateGroup.
+          for (var offset = 0;
+              offset < urls.length;
+              offset += Endpoint.corpusBatchSize) {
             if (cancel?.isCancelled ?? false) return;
-            final end = (offset + Endpoint.corpusBatchSize).clamp(0, urls.length);
+            final end =
+                (offset + Endpoint.corpusBatchSize).clamp(0, urls.length);
             final slice = urls.sublist(offset, end);
-            final batchHits = slice.length >= 250
-                ? await Isolate.run(
-                    () => _scanBatchInIsolate(slice, terms, dayIso),
-                  )
-                : _scanBatchInIsolate(slice, terms, dayIso);
-            for (final raw in batchHits) {
-              final url = raw['url'] as String;
-              if (found.containsKey(url)) continue;
-              found[url] = CorpusHitEntity.fromJson(raw);
+            final batchHits = _scanBatch(slice, terms, entry.day);
+            for (final hit in batchHits) {
+              found.putIfAbsent(hit.url, () => hit);
+            }
+            if (end < urls.length) {
+              await Future<void>.delayed(Duration.zero);
             }
           }
 

@@ -562,7 +562,7 @@ as int,
 /// @nodoc
 mixin _$ArticleEntity {
 
- String get slug; String get title; String get subtitle; List<String> get authors; String get readingTime; DateTime? get publishedAt; DateTime? get updatedAt; String? get imageUrl; bool get isFree; String get markdown; String get html; List<TocEntryEntity> get tableOfContents; List<ArticleImageEntity> get images; String get url; String get freediumUrl; String get cacheStatus; String get mirrorId; DateTime get fetchedAt; String get contentHash;
+ String get slug; String get title; String get subtitle; List<String> get authors; List<String> get authorAvatars; String get readingTime; DateTime? get publishedAt; DateTime? get updatedAt; String? get imageUrl; bool get isFree; String get markdown; String get html; List<TocEntryEntity> get tableOfContents; List<ArticleImageEntity> get images; String get url; String get freediumUrl; String get cacheStatus; String get mirrorId; DateTime get fetchedAt; String get contentHash;
 /// Create a copy of ArticleEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -575,16 +575,16 @@ $ArticleEntityCopyWith<ArticleEntity> get copyWith => _$ArticleEntityCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ArticleEntity&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&const DeepCollectionEquality().equals(other.authors, authors)&&(identical(other.readingTime, readingTime) || other.readingTime == readingTime)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.isFree, isFree) || other.isFree == isFree)&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.html, html) || other.html == html)&&const DeepCollectionEquality().equals(other.tableOfContents, tableOfContents)&&const DeepCollectionEquality().equals(other.images, images)&&(identical(other.url, url) || other.url == url)&&(identical(other.freediumUrl, freediumUrl) || other.freediumUrl == freediumUrl)&&(identical(other.cacheStatus, cacheStatus) || other.cacheStatus == cacheStatus)&&(identical(other.mirrorId, mirrorId) || other.mirrorId == mirrorId)&&(identical(other.fetchedAt, fetchedAt) || other.fetchedAt == fetchedAt)&&(identical(other.contentHash, contentHash) || other.contentHash == contentHash));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ArticleEntity&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&const DeepCollectionEquality().equals(other.authors, authors)&&const DeepCollectionEquality().equals(other.authorAvatars, authorAvatars)&&(identical(other.readingTime, readingTime) || other.readingTime == readingTime)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.isFree, isFree) || other.isFree == isFree)&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.html, html) || other.html == html)&&const DeepCollectionEquality().equals(other.tableOfContents, tableOfContents)&&const DeepCollectionEquality().equals(other.images, images)&&(identical(other.url, url) || other.url == url)&&(identical(other.freediumUrl, freediumUrl) || other.freediumUrl == freediumUrl)&&(identical(other.cacheStatus, cacheStatus) || other.cacheStatus == cacheStatus)&&(identical(other.mirrorId, mirrorId) || other.mirrorId == mirrorId)&&(identical(other.fetchedAt, fetchedAt) || other.fetchedAt == fetchedAt)&&(identical(other.contentHash, contentHash) || other.contentHash == contentHash));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,slug,title,subtitle,const DeepCollectionEquality().hash(authors),readingTime,publishedAt,updatedAt,imageUrl,isFree,markdown,html,const DeepCollectionEquality().hash(tableOfContents),const DeepCollectionEquality().hash(images),url,freediumUrl,cacheStatus,mirrorId,fetchedAt,contentHash]);
+int get hashCode => Object.hashAll([runtimeType,slug,title,subtitle,const DeepCollectionEquality().hash(authors),const DeepCollectionEquality().hash(authorAvatars),readingTime,publishedAt,updatedAt,imageUrl,isFree,markdown,html,const DeepCollectionEquality().hash(tableOfContents),const DeepCollectionEquality().hash(images),url,freediumUrl,cacheStatus,mirrorId,fetchedAt,contentHash]);
 
 @override
 String toString() {
-  return 'ArticleEntity(slug: $slug, title: $title, subtitle: $subtitle, authors: $authors, readingTime: $readingTime, publishedAt: $publishedAt, updatedAt: $updatedAt, imageUrl: $imageUrl, isFree: $isFree, markdown: $markdown, html: $html, tableOfContents: $tableOfContents, images: $images, url: $url, freediumUrl: $freediumUrl, cacheStatus: $cacheStatus, mirrorId: $mirrorId, fetchedAt: $fetchedAt, contentHash: $contentHash)';
+  return 'ArticleEntity(slug: $slug, title: $title, subtitle: $subtitle, authors: $authors, authorAvatars: $authorAvatars, readingTime: $readingTime, publishedAt: $publishedAt, updatedAt: $updatedAt, imageUrl: $imageUrl, isFree: $isFree, markdown: $markdown, html: $html, tableOfContents: $tableOfContents, images: $images, url: $url, freediumUrl: $freediumUrl, cacheStatus: $cacheStatus, mirrorId: $mirrorId, fetchedAt: $fetchedAt, contentHash: $contentHash)';
 }
 
 
@@ -595,7 +595,7 @@ abstract mixin class $ArticleEntityCopyWith<$Res>  {
   factory $ArticleEntityCopyWith(ArticleEntity value, $Res Function(ArticleEntity) _then) = _$ArticleEntityCopyWithImpl;
 @useResult
 $Res call({
- String slug, String title, String subtitle, List<String> authors, String readingTime, DateTime? publishedAt, DateTime? updatedAt, String? imageUrl, bool isFree, String markdown, String html, List<TocEntryEntity> tableOfContents, List<ArticleImageEntity> images, String url, String freediumUrl, String cacheStatus, String mirrorId, DateTime fetchedAt, String contentHash
+ String slug, String title, String subtitle, List<String> authors, List<String> authorAvatars, String readingTime, DateTime? publishedAt, DateTime? updatedAt, String? imageUrl, bool isFree, String markdown, String html, List<TocEntryEntity> tableOfContents, List<ArticleImageEntity> images, String url, String freediumUrl, String cacheStatus, String mirrorId, DateTime fetchedAt, String contentHash
 });
 
 
@@ -612,12 +612,13 @@ class _$ArticleEntityCopyWithImpl<$Res>
 
 /// Create a copy of ArticleEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? slug = null,Object? title = null,Object? subtitle = null,Object? authors = null,Object? readingTime = null,Object? publishedAt = freezed,Object? updatedAt = freezed,Object? imageUrl = freezed,Object? isFree = null,Object? markdown = null,Object? html = null,Object? tableOfContents = null,Object? images = null,Object? url = null,Object? freediumUrl = null,Object? cacheStatus = null,Object? mirrorId = null,Object? fetchedAt = null,Object? contentHash = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? slug = null,Object? title = null,Object? subtitle = null,Object? authors = null,Object? authorAvatars = null,Object? readingTime = null,Object? publishedAt = freezed,Object? updatedAt = freezed,Object? imageUrl = freezed,Object? isFree = null,Object? markdown = null,Object? html = null,Object? tableOfContents = null,Object? images = null,Object? url = null,Object? freediumUrl = null,Object? cacheStatus = null,Object? mirrorId = null,Object? fetchedAt = null,Object? contentHash = null,}) {
   return _then(_self.copyWith(
 slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,subtitle: null == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
 as String,authors: null == authors ? _self.authors : authors // ignore: cast_nullable_to_non_nullable
+as List<String>,authorAvatars: null == authorAvatars ? _self.authorAvatars : authorAvatars // ignore: cast_nullable_to_non_nullable
 as List<String>,readingTime: null == readingTime ? _self.readingTime : readingTime // ignore: cast_nullable_to_non_nullable
 as String,publishedAt: freezed == publishedAt ? _self.publishedAt : publishedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
@@ -718,10 +719,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String slug,  String title,  String subtitle,  List<String> authors,  String readingTime,  DateTime? publishedAt,  DateTime? updatedAt,  String? imageUrl,  bool isFree,  String markdown,  String html,  List<TocEntryEntity> tableOfContents,  List<ArticleImageEntity> images,  String url,  String freediumUrl,  String cacheStatus,  String mirrorId,  DateTime fetchedAt,  String contentHash)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String slug,  String title,  String subtitle,  List<String> authors,  List<String> authorAvatars,  String readingTime,  DateTime? publishedAt,  DateTime? updatedAt,  String? imageUrl,  bool isFree,  String markdown,  String html,  List<TocEntryEntity> tableOfContents,  List<ArticleImageEntity> images,  String url,  String freediumUrl,  String cacheStatus,  String mirrorId,  DateTime fetchedAt,  String contentHash)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ArticleEntity() when $default != null:
-return $default(_that.slug,_that.title,_that.subtitle,_that.authors,_that.readingTime,_that.publishedAt,_that.updatedAt,_that.imageUrl,_that.isFree,_that.markdown,_that.html,_that.tableOfContents,_that.images,_that.url,_that.freediumUrl,_that.cacheStatus,_that.mirrorId,_that.fetchedAt,_that.contentHash);case _:
+return $default(_that.slug,_that.title,_that.subtitle,_that.authors,_that.authorAvatars,_that.readingTime,_that.publishedAt,_that.updatedAt,_that.imageUrl,_that.isFree,_that.markdown,_that.html,_that.tableOfContents,_that.images,_that.url,_that.freediumUrl,_that.cacheStatus,_that.mirrorId,_that.fetchedAt,_that.contentHash);case _:
   return orElse();
 
 }
@@ -739,10 +740,10 @@ return $default(_that.slug,_that.title,_that.subtitle,_that.authors,_that.readin
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String slug,  String title,  String subtitle,  List<String> authors,  String readingTime,  DateTime? publishedAt,  DateTime? updatedAt,  String? imageUrl,  bool isFree,  String markdown,  String html,  List<TocEntryEntity> tableOfContents,  List<ArticleImageEntity> images,  String url,  String freediumUrl,  String cacheStatus,  String mirrorId,  DateTime fetchedAt,  String contentHash)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String slug,  String title,  String subtitle,  List<String> authors,  List<String> authorAvatars,  String readingTime,  DateTime? publishedAt,  DateTime? updatedAt,  String? imageUrl,  bool isFree,  String markdown,  String html,  List<TocEntryEntity> tableOfContents,  List<ArticleImageEntity> images,  String url,  String freediumUrl,  String cacheStatus,  String mirrorId,  DateTime fetchedAt,  String contentHash)  $default,) {final _that = this;
 switch (_that) {
 case _ArticleEntity():
-return $default(_that.slug,_that.title,_that.subtitle,_that.authors,_that.readingTime,_that.publishedAt,_that.updatedAt,_that.imageUrl,_that.isFree,_that.markdown,_that.html,_that.tableOfContents,_that.images,_that.url,_that.freediumUrl,_that.cacheStatus,_that.mirrorId,_that.fetchedAt,_that.contentHash);case _:
+return $default(_that.slug,_that.title,_that.subtitle,_that.authors,_that.authorAvatars,_that.readingTime,_that.publishedAt,_that.updatedAt,_that.imageUrl,_that.isFree,_that.markdown,_that.html,_that.tableOfContents,_that.images,_that.url,_that.freediumUrl,_that.cacheStatus,_that.mirrorId,_that.fetchedAt,_that.contentHash);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -759,10 +760,10 @@ return $default(_that.slug,_that.title,_that.subtitle,_that.authors,_that.readin
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String slug,  String title,  String subtitle,  List<String> authors,  String readingTime,  DateTime? publishedAt,  DateTime? updatedAt,  String? imageUrl,  bool isFree,  String markdown,  String html,  List<TocEntryEntity> tableOfContents,  List<ArticleImageEntity> images,  String url,  String freediumUrl,  String cacheStatus,  String mirrorId,  DateTime fetchedAt,  String contentHash)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String slug,  String title,  String subtitle,  List<String> authors,  List<String> authorAvatars,  String readingTime,  DateTime? publishedAt,  DateTime? updatedAt,  String? imageUrl,  bool isFree,  String markdown,  String html,  List<TocEntryEntity> tableOfContents,  List<ArticleImageEntity> images,  String url,  String freediumUrl,  String cacheStatus,  String mirrorId,  DateTime fetchedAt,  String contentHash)?  $default,) {final _that = this;
 switch (_that) {
 case _ArticleEntity() when $default != null:
-return $default(_that.slug,_that.title,_that.subtitle,_that.authors,_that.readingTime,_that.publishedAt,_that.updatedAt,_that.imageUrl,_that.isFree,_that.markdown,_that.html,_that.tableOfContents,_that.images,_that.url,_that.freediumUrl,_that.cacheStatus,_that.mirrorId,_that.fetchedAt,_that.contentHash);case _:
+return $default(_that.slug,_that.title,_that.subtitle,_that.authors,_that.authorAvatars,_that.readingTime,_that.publishedAt,_that.updatedAt,_that.imageUrl,_that.isFree,_that.markdown,_that.html,_that.tableOfContents,_that.images,_that.url,_that.freediumUrl,_that.cacheStatus,_that.mirrorId,_that.fetchedAt,_that.contentHash);case _:
   return null;
 
 }
@@ -774,7 +775,7 @@ return $default(_that.slug,_that.title,_that.subtitle,_that.authors,_that.readin
 @JsonSerializable()
 
 class _ArticleEntity extends ArticleEntity {
-  const _ArticleEntity({required this.slug, required this.title, this.subtitle = '', final  List<String> authors = const <String>[], this.readingTime = '', this.publishedAt, this.updatedAt, this.imageUrl, this.isFree = true, this.markdown = '', this.html = '', final  List<TocEntryEntity> tableOfContents = const <TocEntryEntity>[], final  List<ArticleImageEntity> images = const <ArticleImageEntity>[], this.url = '', required this.freediumUrl, this.cacheStatus = '', this.mirrorId = 'freedium', required this.fetchedAt, this.contentHash = ''}): _authors = authors,_tableOfContents = tableOfContents,_images = images,super._();
+  const _ArticleEntity({required this.slug, required this.title, this.subtitle = '', final  List<String> authors = const <String>[], final  List<String> authorAvatars = const <String>[], this.readingTime = '', this.publishedAt, this.updatedAt, this.imageUrl, this.isFree = true, this.markdown = '', this.html = '', final  List<TocEntryEntity> tableOfContents = const <TocEntryEntity>[], final  List<ArticleImageEntity> images = const <ArticleImageEntity>[], this.url = '', required this.freediumUrl, this.cacheStatus = '', this.mirrorId = 'freedium', required this.fetchedAt, this.contentHash = ''}): _authors = authors,_authorAvatars = authorAvatars,_tableOfContents = tableOfContents,_images = images,super._();
   factory _ArticleEntity.fromJson(Map<String, dynamic> json) => _$ArticleEntityFromJson(json);
 
 @override final  String slug;
@@ -785,6 +786,13 @@ class _ArticleEntity extends ArticleEntity {
   if (_authors is EqualUnmodifiableListView) return _authors;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_authors);
+}
+
+ final  List<String> _authorAvatars;
+@override@JsonKey() List<String> get authorAvatars {
+  if (_authorAvatars is EqualUnmodifiableListView) return _authorAvatars;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_authorAvatars);
 }
 
 @override@JsonKey() final  String readingTime;
@@ -828,16 +836,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ArticleEntity&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&const DeepCollectionEquality().equals(other._authors, _authors)&&(identical(other.readingTime, readingTime) || other.readingTime == readingTime)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.isFree, isFree) || other.isFree == isFree)&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.html, html) || other.html == html)&&const DeepCollectionEquality().equals(other._tableOfContents, _tableOfContents)&&const DeepCollectionEquality().equals(other._images, _images)&&(identical(other.url, url) || other.url == url)&&(identical(other.freediumUrl, freediumUrl) || other.freediumUrl == freediumUrl)&&(identical(other.cacheStatus, cacheStatus) || other.cacheStatus == cacheStatus)&&(identical(other.mirrorId, mirrorId) || other.mirrorId == mirrorId)&&(identical(other.fetchedAt, fetchedAt) || other.fetchedAt == fetchedAt)&&(identical(other.contentHash, contentHash) || other.contentHash == contentHash));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ArticleEntity&&(identical(other.slug, slug) || other.slug == slug)&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&const DeepCollectionEquality().equals(other._authors, _authors)&&const DeepCollectionEquality().equals(other._authorAvatars, _authorAvatars)&&(identical(other.readingTime, readingTime) || other.readingTime == readingTime)&&(identical(other.publishedAt, publishedAt) || other.publishedAt == publishedAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.imageUrl, imageUrl) || other.imageUrl == imageUrl)&&(identical(other.isFree, isFree) || other.isFree == isFree)&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.html, html) || other.html == html)&&const DeepCollectionEquality().equals(other._tableOfContents, _tableOfContents)&&const DeepCollectionEquality().equals(other._images, _images)&&(identical(other.url, url) || other.url == url)&&(identical(other.freediumUrl, freediumUrl) || other.freediumUrl == freediumUrl)&&(identical(other.cacheStatus, cacheStatus) || other.cacheStatus == cacheStatus)&&(identical(other.mirrorId, mirrorId) || other.mirrorId == mirrorId)&&(identical(other.fetchedAt, fetchedAt) || other.fetchedAt == fetchedAt)&&(identical(other.contentHash, contentHash) || other.contentHash == contentHash));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,slug,title,subtitle,const DeepCollectionEquality().hash(_authors),readingTime,publishedAt,updatedAt,imageUrl,isFree,markdown,html,const DeepCollectionEquality().hash(_tableOfContents),const DeepCollectionEquality().hash(_images),url,freediumUrl,cacheStatus,mirrorId,fetchedAt,contentHash]);
+int get hashCode => Object.hashAll([runtimeType,slug,title,subtitle,const DeepCollectionEquality().hash(_authors),const DeepCollectionEquality().hash(_authorAvatars),readingTime,publishedAt,updatedAt,imageUrl,isFree,markdown,html,const DeepCollectionEquality().hash(_tableOfContents),const DeepCollectionEquality().hash(_images),url,freediumUrl,cacheStatus,mirrorId,fetchedAt,contentHash]);
 
 @override
 String toString() {
-  return 'ArticleEntity(slug: $slug, title: $title, subtitle: $subtitle, authors: $authors, readingTime: $readingTime, publishedAt: $publishedAt, updatedAt: $updatedAt, imageUrl: $imageUrl, isFree: $isFree, markdown: $markdown, html: $html, tableOfContents: $tableOfContents, images: $images, url: $url, freediumUrl: $freediumUrl, cacheStatus: $cacheStatus, mirrorId: $mirrorId, fetchedAt: $fetchedAt, contentHash: $contentHash)';
+  return 'ArticleEntity(slug: $slug, title: $title, subtitle: $subtitle, authors: $authors, authorAvatars: $authorAvatars, readingTime: $readingTime, publishedAt: $publishedAt, updatedAt: $updatedAt, imageUrl: $imageUrl, isFree: $isFree, markdown: $markdown, html: $html, tableOfContents: $tableOfContents, images: $images, url: $url, freediumUrl: $freediumUrl, cacheStatus: $cacheStatus, mirrorId: $mirrorId, fetchedAt: $fetchedAt, contentHash: $contentHash)';
 }
 
 
@@ -848,7 +856,7 @@ abstract mixin class _$ArticleEntityCopyWith<$Res> implements $ArticleEntityCopy
   factory _$ArticleEntityCopyWith(_ArticleEntity value, $Res Function(_ArticleEntity) _then) = __$ArticleEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String slug, String title, String subtitle, List<String> authors, String readingTime, DateTime? publishedAt, DateTime? updatedAt, String? imageUrl, bool isFree, String markdown, String html, List<TocEntryEntity> tableOfContents, List<ArticleImageEntity> images, String url, String freediumUrl, String cacheStatus, String mirrorId, DateTime fetchedAt, String contentHash
+ String slug, String title, String subtitle, List<String> authors, List<String> authorAvatars, String readingTime, DateTime? publishedAt, DateTime? updatedAt, String? imageUrl, bool isFree, String markdown, String html, List<TocEntryEntity> tableOfContents, List<ArticleImageEntity> images, String url, String freediumUrl, String cacheStatus, String mirrorId, DateTime fetchedAt, String contentHash
 });
 
 
@@ -865,12 +873,13 @@ class __$ArticleEntityCopyWithImpl<$Res>
 
 /// Create a copy of ArticleEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? slug = null,Object? title = null,Object? subtitle = null,Object? authors = null,Object? readingTime = null,Object? publishedAt = freezed,Object? updatedAt = freezed,Object? imageUrl = freezed,Object? isFree = null,Object? markdown = null,Object? html = null,Object? tableOfContents = null,Object? images = null,Object? url = null,Object? freediumUrl = null,Object? cacheStatus = null,Object? mirrorId = null,Object? fetchedAt = null,Object? contentHash = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? slug = null,Object? title = null,Object? subtitle = null,Object? authors = null,Object? authorAvatars = null,Object? readingTime = null,Object? publishedAt = freezed,Object? updatedAt = freezed,Object? imageUrl = freezed,Object? isFree = null,Object? markdown = null,Object? html = null,Object? tableOfContents = null,Object? images = null,Object? url = null,Object? freediumUrl = null,Object? cacheStatus = null,Object? mirrorId = null,Object? fetchedAt = null,Object? contentHash = null,}) {
   return _then(_ArticleEntity(
 slug: null == slug ? _self.slug : slug // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,subtitle: null == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
 as String,authors: null == authors ? _self._authors : authors // ignore: cast_nullable_to_non_nullable
+as List<String>,authorAvatars: null == authorAvatars ? _self._authorAvatars : authorAvatars // ignore: cast_nullable_to_non_nullable
 as List<String>,readingTime: null == readingTime ? _self.readingTime : readingTime // ignore: cast_nullable_to_non_nullable
 as String,publishedAt: freezed == publishedAt ? _self.publishedAt : publishedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable

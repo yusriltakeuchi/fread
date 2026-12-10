@@ -309,6 +309,72 @@ void main() {
       expect(items.first.card.source, ArticleSource.corpus);
       expect(items.first.verified, isFalse);
     });
+
+    test('scans multi-batch (>2000 URLs) sitemaps cleanly without isolate churn', () async {
+      final indexXml = File('test/fixtures/sitemap_index.xml').readAsStringSync();
+      final locs = [
+        for (var i = 0; i < 2400; i++)
+          '<url><loc>https://medium.com/@u$i/unrelated-post-$i-abc123def</loc></url>',
+        '<url><loc>https://medium.com/@dev/myflutter-not-word-abc123def</loc></url>',
+        '<url><loc>https://medium.com/@dev/building-%66lutter-widgets-abc123def</loc></url>',
+        '<url><loc>https://medium.com/@dev/flutter-architecture-guide-abc123def</loc></url>',
+      ].join('\n');
+      final bigDayXml =
+          '<?xml version="1.0" encoding="UTF-8"?>\n<urlset>$locs</urlset>';
+
+      final api = _MockApiClient();
+      when(
+        () => api.getText(
+          any(),
+          timeout: any(named: 'timeout'),
+          headers: any(named: 'headers'),
+          expectMarkup: any(named: 'expectMarkup'),
+          cancelToken: any(named: 'cancelToken'),
+        ),
+      ).thenAnswer((invocation) async {
+        final url = invocation.positionalArguments.first as String;
+        if (url.contains('sitemap.xml')) return Right(indexXml);
+        return Right(bigDayXml);
+      });
+
+      final articles = _MockArticleRepo();
+      when(
+        () => articles.fetch(
+          target: any(named: 'target'),
+          mirrorId: any(named: 'mirrorId'),
+          refresh: any(named: 'refresh'),
+          cancel: any(named: 'cancel'),
+        ),
+      ).thenAnswer(
+        (_) async => const Left(
+          Failure(code: ErrorCode.mirrorUnavailable, message: 'down'),
+        ),
+      );
+
+      final store = CorpusCacheStore(apiClient: api, rootOverride: tempDir);
+      final corpusRepo = CorpusRepositoryImpl(
+        cache: store,
+        articles: articles,
+      );
+      final scanRes = await corpusRepo.scan(
+        const SearchCriteriaEntity(
+          query: 'flutter',
+          mode: SearchMode.corpus,
+          corpusMaxResults: 10,
+          hydrateLimit: 0,
+        ),
+      );
+      expect(scanRes.isRight(), isTrue);
+      final items = scanRes.valueOrNull!;
+      expect(items, hasLength(2));
+      expect(
+        items.map((e) => e.card.originalUrl).toSet(),
+        equals({
+          'https://medium.com/@dev/flutter-architecture-guide-abc123def',
+          'https://medium.com/@dev/building-%66lutter-widgets-abc123def',
+        }),
+      );
+    });
   });
 
   group('SearchRepositoryImpl', () {

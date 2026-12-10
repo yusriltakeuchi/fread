@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fread/application/cubits/unlock/unlock_cubit.dart';
 import 'package:fread/core/design_system/app_theme.dart';
@@ -395,7 +396,8 @@ void main() {
                 ),
               ),
               const FreadHtmlBody(
-                html: '<p>First paragraph block.</p><p>Second paragraph block.</p>',
+                html:
+                    '<p>First paragraph block.</p><p>Second paragraph block.</p><blockquote><p>Quoted text block.</p></blockquote>',
                 palette: ReaderPalette.dark,
                 fontFamily: AppTypography.bodyFamily,
                 fontSize: 17,
@@ -416,7 +418,11 @@ void main() {
       final p2Rect = tester.getRect(
         find.textContaining('Second paragraph block.', findRichText: true),
       );
+      final quoteRect = tester.getRect(
+        find.textContaining('Quoted text block.', findRichText: true),
+      );
       expect(p2Rect.top - p1Rect.bottom, greaterThanOrEqualTo(15));
+      expect(quoteRect.left - p1Rect.left, lessThan(25));
     });
 
     test('buildArticleGalleryArgs opens the exact index even when src differs from data-zoom-src or mirror host', () {
@@ -466,6 +472,76 @@ void main() {
         ).initialIndex,
         2,
       );
+    });
+
+    testWidgets('FreadHtmlBody deduplicates dual-theme Freedium code blocks and copies code', (tester) async {
+      String? copiedText;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copiedText = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      });
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(SystemChannels.platform, null);
+      });
+
+      const html = '''
+<div class="relative">
+  <button data-code="final chat = await model.openChat();" class="code-copy-btn">copy</button>
+  <div class="dark:hidden">
+    <pre class="shiki github-light" style="background-color:#fff;color:#24292e"><code class="language-dart"><span class="line"><span style="color:#D73A49">final</span><span style="color:#24292E"> chat = </span><span style="color:#D73A49">await</span><span style="color:#24292E"> model.openChat();</span></span></code></pre>
+  </div>
+  <div class="hidden dark:block">
+    <pre class="shiki github-dark" style="background-color:#24292e;color:#e1e4e8"><code class="language-dart"><span class="line"><span style="color:#F97583">final</span><span style="color:#E1E4E8"> chat = </span><span style="color:#F97583">await</span><span style="color:#E1E4E8"> model.openChat();</span></span></code></pre>
+  </div>
+</div>
+''';
+
+      await tester.pumpWidget(
+        _localizedHost(
+          const SingleChildScrollView(
+            child: FreadHtmlBody(
+              html: html,
+              palette: ReaderPalette.dark,
+              fontFamily: AppTypography.bodyFamily,
+              fontSize: 17,
+              lineHeight: 1.6,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Only the single dark-theme code block should be rendered (no duplicate white light box).
+      expect(find.byIcon(TablerIcons.copy), findsOneWidget);
+      expect(find.text('DART'), findsOneWidget);
+
+      await tester.tap(find.byIcon(TablerIcons.copy));
+      await tester.pump();
+
+      expect(copiedText, 'final chat = await model.openChat();');
+      expect(find.byIcon(TablerIcons.check), findsOneWidget);
+      expect(find.text('Copied'), findsOneWidget);
+
+      // Advance past the 2-second confirmation reset timer cleanly.
+      await tester.pump(const Duration(seconds: 2));
+      expect(find.byIcon(TablerIcons.copy), findsOneWidget);
+    });
+
+    testWidgets('FreadAvatar renders fallback initial when url is absent', (tester) async {
+      await tester.pumpWidget(
+        _localizedHost(
+          const FreadAvatar(
+            name: 'Yuri Novicow',
+            palette: ReaderPalette.dark,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Y'), findsOneWidget);
     });
   });
 }

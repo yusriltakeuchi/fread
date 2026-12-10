@@ -105,13 +105,19 @@ abstract final class ArticleParser {
       path,
     ]);
 
+    final base = baseUrl.replaceAll(RegExp(r'/+$'), '');
     final authors = <String>[];
+    final authorAvatars = <String>[];
     final authorsRaw = articleRaw['authors'];
     if (authorsRaw is List) {
       for (final author in authorsRaw) {
         if (author is Map) {
           final name = cleanText(author['name']);
           if (name.isNotEmpty) authors.add(name);
+          final avatar = absoluteUrl(base, author['avatar'] ?? author['image']);
+          if (avatar != null && avatar.isNotEmpty) {
+            authorAvatars.add(avatar);
+          }
         } else if (author is String) {
           final name = cleanText(author);
           if (name.isNotEmpty) authors.add(name);
@@ -139,7 +145,6 @@ abstract final class ArticleParser {
       toc.addAll(_extractHeadingsFromHtml(bodyHtml));
     }
 
-    final base = baseUrl.replaceAll(RegExp(r'/+$'), '');
     final cleanMarkdown = stripImageHtml(markdown);
     final fetchedAt = DateTime.now().toUtc();
 
@@ -148,6 +153,7 @@ abstract final class ArticleParser {
       title: cleanText(articleRaw['title']).ifEmpty('(untitled)'),
       subtitle: cleanText(articleRaw['subtitle']),
       authors: authors,
+      authorAvatars: authorAvatars,
       readingTime: cleanText(articleRaw['readingTime']),
       publishedAt: parseDateTime(
         articleRaw['publishedAt'] ?? articleRaw['date'],
