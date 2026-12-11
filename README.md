@@ -3,32 +3,32 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="brand/mark-light.svg" />
   <source media="(prefers-color-scheme: light)" srcset="brand/mark.svg" />
-  <img alt="fread logo" src="brand/mark.svg" width="84" />
+  <img alt="fread logo" src="brand/mark.svg" width="88" />
 </picture>
 
 # fread
 
-**Read Medium without a paywall — calm, fast, and offline-capable.**
+**Read Medium without walls — calm, fast, private, and offline-ready.**
 
 <p>
+  <a href="https://github.com/yusriltakeuchi/fread/releases/latest">
+    <img src="https://img.shields.io/github/v/release/yusriltakeuchi/fread?color=a3e635&label=release" alt="Latest Release" />
+  </a>
   <a href="https://github.com/yusriltakeuchi/fread/actions/workflows/ci.yml">
     <img src="https://github.com/yusriltakeuchi/fread/actions/workflows/ci.yml/badge.svg" alt="CI" />
   </a>
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/license-MIT-a3e635?style=flat" alt="License: MIT" />
   </a>
-  <img src="https://img.shields.io/badge/Flutter-3.47%2B-02569B?logo=flutter&logoColor=white" alt="Flutter" />
-  <img src="https://img.shields.io/badge/Dart-3.12%2B-0175C2?logo=dart&logoColor=white" alt="Dart" />
   <img src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS-1f2937" alt="Platforms: Android & iOS" />
 </p>
 
 <p>
+  <a href="#why-fread">Why fread?</a> ·
   <a href="#features">Features</a> ·
   <a href="#screenshots">Screenshots</a> ·
-  <a href="#architecture">Architecture</a> ·
   <a href="#download--install">Download</a> ·
-  <a href="#getting-started">Getting Started</a> ·
-  <a href="#documentation">Docs</a> ·
+  <a href="#developer-resources">Build from Source</a> ·
   <a href="#license">License</a>
 </p>
 
@@ -36,26 +36,35 @@
 
 ---
 
-**fread** is an open-source Flutter reader for Medium articles powered by public Freedium and archive mirrors. Everything runs **100% on-device with no backend** — HTML/devalue parsing, RSS and Medium sitemap handling, search ranking, mirror failover, and offline caching happen directly on your phone.
+**fread** is an open-source mobile reader for Medium articles on **Android** and **iOS**. Paste a link, share a story from any app, or browse the live feed — fread fetches the full article through public mirrors and renders it in a quiet, distraction-free native reader.
 
-No accounts. No ads. No tracking.
+Unlike web wrappers or server-backed readers, **fread has zero backend**. Parsing, search ranking, mirror failover, and offline storage all run directly on your device.
+
+---
+
+## Why fread?
+
+- **100% On-Device, Zero Backend** — No middleman server, no accounts, no sign-in walls. Requests go straight from your phone to public mirrors.
+- **Truly Private** — Zero ads, zero analytics, zero trackers. Your favorites, reading progress, offline copies, and search history never leave your device.
+- **Built to Stay Online** — Ships with **5 mirrors** (Freedium & archive sources) with live latency/health tracking and automatic failover whenever one source goes down.
+- **Editorial Reading Comfort** — Designed like a quiet reading instrument: dark app chrome (`#0C0E0C` + `#A3E635`), 5 dedicated reading surfaces, 4 curated fonts, syntax-highlighted code blocks, and full-screen image zoom.
+- **Seamless Link & Share Flow** — Share Medium links straight into fread from Safari, Chrome, or the Medium app on **both Android and iOS**, and open external links inside the built-in browser with automatic Medium article detection.
 
 ---
 
 ## Features
 
-| Feature | Details |
+| Category | What You Get |
 | :--- | :--- |
-| **Unlock any story** | Paste a Medium URL, mirror link, or post slug — or share directly from another app on Android & iOS. |
-| **5 mirrors + auto fallback** | Freedium, Freedium Web, Freedium backup, Archive.ph, and Archive.is with live health tracking and automatic failover. |
-| **Calm native reader** | Clean typography, table of contents, syntax-highlighted code blocks with one-tap copy, full-screen image gallery, and auto-saved reading progress with resume prompt. |
-| **In-app browser & smart redirects** | External article links stay inside the app via the built-in browser; clicking any Medium article link (or redirect) automatically converts and opens it in the native reader. |
-| **5 reading themes & 4 fonts** | System, Light, Dark, Sepia, and OLED reading surfaces; Sans (Ubuntu), Grotesk (Space Grotesk), Mono (Space Mono), and Serif (Literata); adjustable size (`12–28`), line height, and alignment. |
-| **Curated feed** | Browse unlocked articles with Latest, Trending, This Week, and Long Reads filters. |
-| **3-mode search & corpus discovery** | Quick (title/excerpt), Deep (full article body), and Corpus (Medium daily sitemap) search, plus latest corpus browsing. |
-| **On-device library & offline mode** | Favorites, complete offline copies (local HTML + cached images), reading history, and Markdown/HTML/plain-text export. |
-| **Bilingual UI** | Full English and Bahasa Indonesia localization with an in-app language picker (`System`, `Bahasa Indonesia`, `English`). |
-| **Truly private** | Zero backend, zero accounts, zero analytics, zero ads — every request goes straight from your device to the public mirror. |
+| **Instant Unlock & Share-In** | Paste any Medium URL, mirror link, or post slug — or tap **Share → Fread** from any app on **Android & iOS** (with optional auto-open). |
+| **5 Mirrors + Auto Fallback** | Freedium, Freedium Web, Freedium backup, Archive.ph, and Archive.is with live health diagnostics and automatic switching. |
+| **Calm Native Reader** | Clean article layout with table of contents, syntax-highlighted code blocks with one-tap copy, pinch-to-zoom image gallery, and auto-saved reading progress with resume prompt. |
+| **In-App Browser + Smart Redirect** | External links inside articles stay in-app via the built-in browser. Tapping any other Medium article link (or shortlink redirect) automatically converts and opens it in a fresh native reader page. |
+| **5 Reading Themes & 4 Fonts** | Reading surfaces for **System**, **Light**, **Dark**, **Sepia**, and **OLED**; **Ubuntu** (Sans), **Space Grotesk**, **Space Mono**, and **Literata** (Serif); adjustable font size (`12–28`), line height, and text alignment. |
+| **Live Feed & Filters** | Discover unlocked articles with **Latest**, **Trending**, **This Week**, and **Long Reads** filters. |
+| **3-Mode Search & Corpus** | **Quick** (instant title/excerpt), **Deep** (full body scan), and **Corpus** (Medium daily sitemap discovery with custom date ranges). |
+| **Offline Library & Export** | Save **Favorites**, download complete **Offline copies** (HTML + local images), browse **Reading History**, and export to Markdown, HTML, or plain text. |
+| **Bilingual (EN & ID)** | Full English and Bahasa Indonesia localization with an in-app language switcher (`System`, `Bahasa Indonesia`, `English`). |
 
 ---
 
@@ -64,7 +73,7 @@ No accounts. No ads. No tracking.
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="docs/screenshots/feed.png" width="240" alt="Feed" /><br />
+      <img src="docs/screenshots/feed.png" width="240" alt="Home Feed" /><br />
       <sub><b>Home Feed &amp; Filters</b></sub>
     </td>
     <td align="center" width="33%">
@@ -78,7 +87,7 @@ No accounts. No ads. No tracking.
   </tr>
   <tr>
     <td align="center" width="33%">
-      <img src="docs/screenshots/search.png" width="240" alt="Search and Corpus" /><br />
+      <img src="docs/screenshots/search.png" width="240" alt="3-Mode Search and Corpus" /><br />
       <sub><b>3-Mode Search &amp; Corpus</b></sub>
     </td>
     <td align="center" width="33%">
@@ -92,48 +101,32 @@ No accounts. No ads. No tracking.
   </tr>
 </table>
 
-> To populate or update the table above, place matching PNG captures in [`docs/screenshots/`](docs/screenshots/README.md).
-
----
-
-## Architecture
-
-```text
-Presentation (AutoRoute + ScreenUtil + Widgets)
-      ↓
-Application (BLoC / SafeCubit + Freezed States)
-      ↓
-Domain (Entities + Services + Repository Contracts)
-      ↓
-Infrastructure (Dio Client + On-Device Parsers + Local File/Pref Store)
-      ↓
-Public Mirrors (HTML / RSS) · Medium Sitemap · Local Storage
-```
-
-- **DDD + BLoC** with immutable Freezed models, GetIt DI, AutoRoute navigation, `flutter_screenutil` responsive scaling, and type-safe `flutter_gen` assets.
-- **On-device parsing engine**: Dart rewrite of Freedium's devalue, feed, RSS, article, image, search, and sitemap corpus parsers — no proxy server required.
-- **Editorial dark chrome**: app chrome stays dark (`#0C0E0C` + `#A3E635`), while the 5 reading themes (System, Light, Dark, Sepia, OLED) apply cleanly to the reading surface.
-
 ---
 
 ## Download & Install
 
-Pre-built Android APKs are published on [GitHub Releases](https://github.com/yusriltakeuchi/fread/releases):
+Grab the latest release from **[GitHub Releases](https://github.com/yusriltakeuchi/fread/releases/latest)**:
 
-- **Universal APK** — works on any Android device.
-- **Split-per-ABI APKs** — smaller downloads (~20–25 MB) tailored for `arm64-v8a` (modern 64-bit phones), `armeabi-v7a` (older 32-bit devices), and `x86_64` (emulators/Chromebooks).
-
-For iOS, clone the repository and build locally with Xcode via the steps below.
+| Platform | Package | Recommended For |
+| :--- | :--- | :--- |
+| **Android (ARM64)** | `fread-v*-android-arm64-v8a.apk` | Most modern 64-bit Android phones (smallest download, ~28 MB) |
+| **Android (ARMv7)** | `fread-v*-android-armeabi-v7a.apk` | Older 32-bit Android devices (~26 MB) |
+| **Android (x86_64)** | `fread-v*-android-x86_64.apk` | Emulators & Chromebooks (~29 MB) |
+| **Android (Universal)** | `fread-v*-android-universal.apk` | All Android devices if you are unsure of your CPU architecture (~72 MB) |
+| **iOS** | `fread-v*-ios.ipa` | Sideloading via AltStore / SideStore / TrollStore, or sign locally via Xcode (~28 MB) |
 
 ---
 
-## Getting Started
+## Developer Resources
+
+<details>
+<summary><strong>Building from Source</strong></summary>
 
 ### Prerequisites
 
 - Flutter `3.47+` (stable channel)
 - Dart `^3.12.2`
-- Android Studio / Xcode for device or simulator builds
+- Android Studio and/or Xcode `15+` (for device/simulator builds)
 
 ### Setup & Run
 
@@ -162,27 +155,51 @@ make analyze      # Run flutter analyze
 make test         # Run full test suite
 make test-cov     # Run tests with coverage report
 make apk-prod     # Build split-per-ABI release APKs for prod
+make build-ios    # Build release iOS app
 ```
 
-### Runtime Configuration
+### Runtime Mirror Override
 
-Override the default mirror host without modifying source code:
+Change the default mirror host without modifying code:
 
 ```bash
 flutter run --dart-define=MIRROR_BASE_URL=https://freedium-mirror.cfd
 ```
 
-### Verification
+### Verification & Release Builds
 
 ```bash
 flutter analyze
 flutter test --coverage
+flutter build apk --release --flavor prod -t lib/main_prod.dart
 flutter build apk --release --flavor prod -t lib/main_prod.dart --split-per-abi
+flutter build ipa --release -t lib/main_prod.dart --dart-define=APP_ENV=prod
 ```
 
----
+</details>
 
-## Documentation
+<details>
+<summary><strong>Architecture &amp; Technical Documentation</strong></summary>
+
+### Architecture at a Glance
+
+```text
+Presentation (AutoRoute + ScreenUtil + Widgets)
+      ↓
+Application (BLoC / SafeCubit + Freezed States)
+      ↓
+Domain (Entities + Services + Repository Contracts)
+      ↓
+Infrastructure (Dio Client + On-Device Parsers + Local File/Pref Store)
+      ↓
+Public Mirrors (HTML / RSS) · Medium Sitemap · Local Storage
+```
+
+- **DDD + BLoC** with immutable Freezed models, GetIt DI, AutoRoute navigation, `flutter_screenutil` responsive scaling, and type-safe `flutter_gen` assets.
+- **On-device parsing engine**: Dart rewrite of Freedium's devalue, feed, RSS, article, image, search, and sitemap corpus parsers.
+- **Native iOS Share Extension**: lightweight Swift extension (`ios/ShareExtension`) sharing via App Groups (`group.id.fread.app`) without bundling FlutterEngine into the extension.
+
+### Documentation Index
 
 | Document | Contents |
 | :--- | :--- |
@@ -199,15 +216,15 @@ flutter build apk --release --flavor prod -t lib/main_prod.dart --split-per-abi
 | [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) | Phases, verification gates, and release checklist |
 | [brand/BRAND.md](brand/BRAND.md) | Logo marks, wordmarks, palette, typography, and brand assets |
 
----
-
-## Out of Scope
+### Out of Scope
 
 - User accounts, sign-in, or cloud sync
 - Comments, highlights, annotations, or push notifications
 - Text-to-speech, AI summaries, or machine translation
 - Non-Medium article platforms
 - Saving images directly to the device gallery
+
+</details>
 
 ---
 
