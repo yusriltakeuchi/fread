@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// No description provided for @tagline.
   ///
   /// In id, this message translates to:
-  /// **'Tanpa sekat.'**
+  /// **'Baca tanpa batas.'**
   String get tagline;
 
   /// No description provided for @navFeed.
@@ -125,55 +125,55 @@ abstract class AppLocalizations {
   /// No description provided for @navLibrary.
   ///
   /// In id, this message translates to:
-  /// **'Pustaka'**
+  /// **'Koleksi'**
   String get navLibrary;
 
   /// No description provided for @navSettings.
   ///
   /// In id, this message translates to:
-  /// **'Setelan'**
+  /// **'Pengaturan'**
   String get navSettings;
 
   /// No description provided for @onboardingTitle1.
   ///
   /// In id, this message translates to:
-  /// **'Baca tanpa paywall'**
+  /// **'Baca artikel tanpa kepotong'**
   String get onboardingTitle1;
 
   /// No description provided for @onboardingBody1.
   ///
   /// In id, this message translates to:
-  /// **'Tempel tautan Medium dan fread membukanya lewat mirror publik. Tanpa akun, tanpa iklan.'**
+  /// **'Tinggal tempel link Medium, fread bukain lewat mirror publik. Nggak perlu login, bebas iklan.'**
   String get onboardingBody1;
 
   /// No description provided for @onboardingShareNoteAndroid.
   ///
   /// In id, this message translates to:
-  /// **'Di Android, kamu juga bisa memilih \"Bagikan ke fread\" langsung dari browser atau aplikasi lain.'**
+  /// **'Di Android, kamu juga bisa langsung pilih \"Bagikan ke fread\" dari browser atau aplikasi lain.'**
   String get onboardingShareNoteAndroid;
 
   /// No description provided for @onboardingTitle2.
   ///
   /// In id, this message translates to:
-  /// **'Baca dengan tenang'**
+  /// **'Baca lebih fokus dan nyaman'**
   String get onboardingTitle2;
 
   /// No description provided for @onboardingBody2.
   ///
   /// In id, this message translates to:
-  /// **'Lima tema baca, empat jenis huruf, dan lebar kolom yang nyaman di layar apa pun.'**
+  /// **'Ada lima tema baca, empat pilihan font, dan tampilan yang pas di layar HP kamu.'**
   String get onboardingBody2;
 
   /// No description provided for @onboardingTitle3.
   ///
   /// In id, this message translates to:
-  /// **'Simpan dan baca offline'**
+  /// **'Simpan buat dibaca offline'**
   String get onboardingTitle3;
 
   /// No description provided for @onboardingBody3.
   ///
   /// In id, this message translates to:
-  /// **'Favorit, artikel unduhan, dan riwayat baca tetap tersimpan di perangkatmu.'**
+  /// **'Artikel favorit, bacaan offline, dan riwayat bacamu tersimpan rapi di HP kamu.'**
   String get onboardingBody3;
 
   /// No description provided for @skip.
@@ -191,13 +191,13 @@ abstract class AppLocalizations {
   /// No description provided for @start.
   ///
   /// In id, this message translates to:
-  /// **'Mulai membaca'**
+  /// **'Mulai baca'**
   String get start;
 
   /// No description provided for @unlockTitle.
   ///
   /// In id, this message translates to:
-  /// **'Baca artikel Medium'**
+  /// **'Buka artikel Medium'**
   String get unlockTitle;
 
   /// No description provided for @unlockHint.
@@ -227,7 +227,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidUrl.
   ///
   /// In id, this message translates to:
-  /// **'Sepertinya ini bukan tautan artikel Medium.'**
+  /// **'Kayaknya ini bukan link artikel Medium. Coba cek lagi ya.'**
   String get invalidUrl;
 
   /// No description provided for @latest.
@@ -239,7 +239,7 @@ abstract class AppLocalizations {
   /// No description provided for @trending.
   ///
   /// In id, this message translates to:
-  /// **'Tren'**
+  /// **'Lagi ramai'**
   String get trending;
 
   /// No description provided for @thisWeek.
@@ -269,13 +269,13 @@ abstract class AppLocalizations {
   /// No description provided for @noArticles.
   ///
   /// In id, this message translates to:
-  /// **'Tidak ada artikel untuk filter ini'**
+  /// **'Belum ada artikel di filter ini'**
   String get noArticles;
 
   /// No description provided for @noArticlesBody.
   ///
   /// In id, this message translates to:
-  /// **'Coba filter lain atau segarkan beranda.'**
+  /// **'Coba pilih filter lain atau tarik ke bawah buat refresh.'**
   String get noArticlesBody;
 
   /// No description provided for @retry.
@@ -293,31 +293,31 @@ abstract class AppLocalizations {
   /// No description provided for @offlineMode.
   ///
   /// In id, this message translates to:
-  /// **'Mode offline · menampilkan snapshot terakhir'**
+  /// **'Lagi offline · tampilkan beranda terakhir'**
   String get offlineMode;
 
   /// No description provided for @staleSnapshot.
   ///
   /// In id, this message translates to:
-  /// **'Snapshot lama · tarik untuk menyegarkan'**
+  /// **'Data agak lama · tarik ke bawah buat refresh'**
   String get staleSnapshot;
 
   /// No description provided for @backendError.
   ///
   /// In id, this message translates to:
-  /// **'Mirror melaporkan masalah. Beranda terakhir tetap ditampilkan.'**
+  /// **'Mirror lagi ada kendala. Sementara tampilkan beranda terakhir ya.'**
   String get backendError;
 
   /// No description provided for @mirrorEmptyFeed.
   ///
   /// In id, this message translates to:
-  /// **'Mirror belum memiliki artikel.'**
+  /// **'Belum ada artikel dari mirror ini.'**
   String get mirrorEmptyFeed;
 
   /// No description provided for @searchHint.
   ///
   /// In id, this message translates to:
-  /// **'Cari artikel, penulis, koleksi'**
+  /// **'Cari judul, penulis, atau topik...'**
   String get searchHint;
 
   /// No description provided for @quick.
@@ -329,73 +329,73 @@ abstract class AppLocalizations {
   /// No description provided for @deep.
   ///
   /// In id, this message translates to:
-  /// **'Dalam'**
+  /// **'Mendalam'**
   String get deep;
 
   /// No description provided for @corpus.
   ///
   /// In id, this message translates to:
-  /// **'Korpus'**
+  /// **'Arsip'**
   String get corpus;
 
   /// No description provided for @quickHint.
   ///
   /// In id, this message translates to:
-  /// **'Cari di judul, penulis, koleksi, dan ringkasan.'**
+  /// **'Cari cepat di judul, penulis, publikasi, dan ringkasan.'**
   String get quickHint;
 
   /// No description provided for @deepHint.
   ///
   /// In id, this message translates to:
-  /// **'Memindai 60 artikel teratas untuk setiap kata kunci.'**
+  /// **'Cari sampai ke isi 60 artikel teratas.'**
   String get deepHint;
 
   /// No description provided for @deepCostWarning.
   ///
   /// In id, this message translates to:
-  /// **'Memindai hingga 60 artikel. Dapat memakan waktu dan kuota data.'**
+  /// **'Pencarian ini cek sampai 60 artikel, jadi mungkin agak lama dan pakai lebih banyak kuota.'**
   String get deepCostWarning;
 
   /// No description provided for @corpusHint.
   ///
   /// In id, this message translates to:
-  /// **'Mencari di sitemap publik Medium lewat slug.'**
+  /// **'Cari dari arsip sitemap publik Medium lewat judul URL.'**
   String get corpusHint;
 
   /// No description provided for @corpusAllConfirmTitle.
   ///
   /// In id, this message translates to:
-  /// **'Pindai semua korpus?'**
+  /// **'Cari di semua arsip?'**
   String get corpusAllConfirmTitle;
 
   /// No description provided for @corpusAllConfirmBody.
   ///
   /// In id, this message translates to:
-  /// **'Rentang Semua dapat memindai puluhan ribu URL dari banyak sitemap harian. Lanjutkan?'**
+  /// **'Pilihan Semua bakal ngecek puluhan ribu link dari banyak sitemap harian. Tetap lanjut?'**
   String get corpusAllConfirmBody;
 
   /// No description provided for @exploreLatest.
   ///
   /// In id, this message translates to:
-  /// **'Jelajahi terbaru'**
+  /// **'Lihat yang terbaru'**
   String get exploreLatest;
 
   /// No description provided for @reloadIndex.
   ///
   /// In id, this message translates to:
-  /// **'Muat ulang indeks'**
+  /// **'Refresh daftar'**
   String get reloadIndex;
 
   /// No description provided for @fetchRealTitles.
   ///
   /// In id, this message translates to:
-  /// **'Ambil judul asli'**
+  /// **'Muat judul asli'**
   String get fetchRealTitles;
 
   /// No description provided for @customRange.
   ///
   /// In id, this message translates to:
-  /// **'Rentang khusus'**
+  /// **'Pilih tanggal'**
   String get customRange;
 
   /// No description provided for @sitemapsLabel.
@@ -419,25 +419,25 @@ abstract class AppLocalizations {
   /// No description provided for @searchEmpty.
   ///
   /// In id, this message translates to:
-  /// **'Tidak ada hasil'**
+  /// **'Artikelnya nggak ketemu'**
   String get searchEmpty;
 
   /// No description provided for @searchEmptyBody.
   ///
   /// In id, this message translates to:
-  /// **'Longgarkan kata kunci atau coba pencarian Dalam.'**
+  /// **'Coba ubah kata kuncinya atau pakai mode Mendalam.'**
   String get searchEmptyBody;
 
   /// No description provided for @searchHistory.
   ///
   /// In id, this message translates to:
-  /// **'Pencarian terakhir'**
+  /// **'Terakhir dicari'**
   String get searchHistory;
 
   /// No description provided for @library.
   ///
   /// In id, this message translates to:
-  /// **'Pustaka'**
+  /// **'Koleksi'**
   String get library;
 
   /// No description provided for @favorites.
@@ -461,37 +461,37 @@ abstract class AppLocalizations {
   /// No description provided for @noFavorites.
   ///
   /// In id, this message translates to:
-  /// **'Belum ada favorit'**
+  /// **'Belum ada artikel favorit'**
   String get noFavorites;
 
   /// No description provided for @noFavoritesBody.
   ///
   /// In id, this message translates to:
-  /// **'Ketuk hati pada artikel untuk menyimpannya di sini.'**
+  /// **'Tap ikon hati di artikel yang kamu suka biar tersimpan di sini.'**
   String get noFavoritesBody;
 
   /// No description provided for @noOffline.
   ///
   /// In id, this message translates to:
-  /// **'Belum ada unduhan'**
+  /// **'Belum ada bacaan offline'**
   String get noOffline;
 
   /// No description provided for @noOfflineBody.
   ///
   /// In id, this message translates to:
-  /// **'Unduh artikel dari pembaca untuk dibaca saat mode pesawat.'**
+  /// **'Simpan artikel pas lagi baca biar tetap bisa dibuka walau tanpa sinyal.'**
   String get noOfflineBody;
 
   /// No description provided for @noHistory.
   ///
   /// In id, this message translates to:
-  /// **'Belum ada riwayat'**
+  /// **'Belum ada riwayat baca'**
   String get noHistory;
 
   /// No description provided for @noHistoryBody.
   ///
   /// In id, this message translates to:
-  /// **'Artikel yang kamu buka akan muncul di sini beserta progresnya.'**
+  /// **'Artikel yang pernah kamu buka bakal muncul di sini lengkap dengan progres bacanya.'**
   String get noHistoryBody;
 
   /// No description provided for @clearHistory.
@@ -503,25 +503,25 @@ abstract class AppLocalizations {
   /// No description provided for @clearHistoryConfirm.
   ///
   /// In id, this message translates to:
-  /// **'Hapus semua riwayat baca?'**
+  /// **'Yakin mau hapus semua riwayat baca?'**
   String get clearHistoryConfirm;
 
   /// No description provided for @sortRecentlySaved.
   ///
   /// In id, this message translates to:
-  /// **'Baru disimpan'**
+  /// **'Terbaru disimpan'**
   String get sortRecentlySaved;
 
   /// No description provided for @sortRecentlyPublished.
   ///
   /// In id, this message translates to:
-  /// **'Terbaru terbit'**
+  /// **'Terbaru tayang'**
   String get sortRecentlyPublished;
 
   /// No description provided for @sortTitleAsc.
   ///
   /// In id, this message translates to:
-  /// **'Judul A–Z'**
+  /// **'Judul A-Z'**
   String get sortTitleAsc;
 
   /// No description provided for @sortReadingTime.
@@ -533,19 +533,19 @@ abstract class AppLocalizations {
   /// No description provided for @deleteOfflineTooTitle.
   ///
   /// In id, this message translates to:
-  /// **'Hapus salinan offline juga?'**
+  /// **'Hapus bacaan offline-nya sekalian?'**
   String get deleteOfflineTooTitle;
 
   /// No description provided for @deleteOfflineTooBody.
   ///
   /// In id, this message translates to:
-  /// **'Artikel ini juga tersimpan offline. Hapus berkas offline-nya sekalian?'**
+  /// **'Artikel ini juga tersimpan buat baca offline. Mau dihapus sekalian?'**
   String get deleteOfflineTooBody;
 
   /// No description provided for @keepOffline.
   ///
   /// In id, this message translates to:
-  /// **'Simpan offline'**
+  /// **'Tetap simpan'**
   String get keepOffline;
 
   /// No description provided for @favorite.
@@ -557,31 +557,31 @@ abstract class AppLocalizations {
   /// No description provided for @unfavorite.
   ///
   /// In id, this message translates to:
-  /// **'Hapus favorit'**
+  /// **'Hapus dari favorit'**
   String get unfavorite;
 
   /// No description provided for @download.
   ///
   /// In id, this message translates to:
-  /// **'Unduh offline'**
+  /// **'Simpan offline'**
   String get download;
 
   /// No description provided for @fullSizeImages.
   ///
   /// In id, this message translates to:
-  /// **'Gambar ukuran penuh'**
+  /// **'Simpan gambar resolusi penuh'**
   String get fullSizeImages;
 
   /// No description provided for @updateCopy.
   ///
   /// In id, this message translates to:
-  /// **'Perbarui salinan'**
+  /// **'Perbarui versi offline'**
   String get updateCopy;
 
   /// No description provided for @removeOffline.
   ///
   /// In id, this message translates to:
-  /// **'Hapus salinan offline'**
+  /// **'Hapus dari offline'**
   String get removeOffline;
 
   /// No description provided for @share.
@@ -593,19 +593,19 @@ abstract class AppLocalizations {
   /// No description provided for @shareOriginal.
   ///
   /// In id, this message translates to:
-  /// **'Bagikan tautan Medium asli'**
+  /// **'Bagikan link Medium asli'**
   String get shareOriginal;
 
   /// No description provided for @shareMirror.
   ///
   /// In id, this message translates to:
-  /// **'Bagikan tautan mirror'**
+  /// **'Bagikan link mirror'**
   String get shareMirror;
 
   /// No description provided for @openOriginal.
   ///
   /// In id, this message translates to:
-  /// **'Buka aslinya'**
+  /// **'Buka di Medium'**
   String get openOriginal;
 
   /// No description provided for @openInMirror.
@@ -623,37 +623,37 @@ abstract class AppLocalizations {
   /// No description provided for @copyLink.
   ///
   /// In id, this message translates to:
-  /// **'Salin tautan'**
+  /// **'Salin link'**
   String get copyLink;
 
   /// No description provided for @copyMirrorLink.
   ///
   /// In id, this message translates to:
-  /// **'Salin tautan mirror'**
+  /// **'Salin link mirror'**
   String get copyMirrorLink;
 
   /// No description provided for @linkCopied.
   ///
   /// In id, this message translates to:
-  /// **'Tautan disalin'**
+  /// **'Link berhasil disalin'**
   String get linkCopied;
 
   /// No description provided for @shareImageLink.
   ///
   /// In id, this message translates to:
-  /// **'Bagikan tautan gambar'**
+  /// **'Bagikan link gambar'**
   String get shareImageLink;
 
   /// No description provided for @unrecognizedLink.
   ///
   /// In id, this message translates to:
-  /// **'Tautan tidak dikenali sebagai artikel Medium.'**
+  /// **'Link ini nggak dikenali sebagai artikel Medium.'**
   String get unrecognizedLink;
 
   /// No description provided for @appearance.
   ///
   /// In id, this message translates to:
-  /// **'Tampilan'**
+  /// **'Tampilan baca'**
   String get appearance;
 
   /// No description provided for @readingTheme.
@@ -665,7 +665,7 @@ abstract class AppLocalizations {
   /// No description provided for @font.
   ///
   /// In id, this message translates to:
-  /// **'Huruf'**
+  /// **'Font'**
   String get font;
 
   /// No description provided for @size.
@@ -677,25 +677,25 @@ abstract class AppLocalizations {
   /// No description provided for @lineHeight.
   ///
   /// In id, this message translates to:
-  /// **'Tinggi baris'**
+  /// **'Jarak baris'**
   String get lineHeight;
 
   /// No description provided for @alignment.
   ///
   /// In id, this message translates to:
-  /// **'Perataan'**
+  /// **'Rata teks'**
   String get alignment;
 
   /// No description provided for @left.
   ///
   /// In id, this message translates to:
-  /// **'Kiri'**
+  /// **'Rata kiri'**
   String get left;
 
   /// No description provided for @justify.
   ///
   /// In id, this message translates to:
-  /// **'Rata'**
+  /// **'Rata kanan-kiri'**
   String get justify;
 
   /// No description provided for @showProgress.
@@ -707,19 +707,19 @@ abstract class AppLocalizations {
   /// No description provided for @resetDefaults.
   ///
   /// In id, this message translates to:
-  /// **'Kembali ke bawaan'**
+  /// **'Reset ke awal'**
   String get resetDefaults;
 
   /// No description provided for @previewParagraph1.
   ///
   /// In id, this message translates to:
-  /// **'Membaca seharusnya tenang. Sebuah paragraf membutuhkan ruang bernapas di kiri dan kanan agar mata tidak lelah sebelum mencapai akhir gagasan.'**
+  /// **'Baca artikel itu enaknya tenang. Paragraf butuh ruang yang lega di kiri dan kanan biar mata nggak cepat capek sebelum selesai baca.'**
   String get previewParagraph1;
 
   /// No description provided for @previewParagraph2.
   ///
   /// In id, this message translates to:
-  /// **'Tipografi yang tepat membiarkan tulisan penulis menjadi bintang utama — tanpa banner, tanpa iklan, dan tanpa gangguan chrome.'**
+  /// **'Pilihan font yang pas bikin kamu bisa fokus ke isi tulisan, tanpa banner, tanpa iklan, dan tanpa tampilan yang bikin distraksi.'**
   String get previewParagraph2;
 
   /// No description provided for @themeSystem.
@@ -779,7 +779,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsReading.
   ///
   /// In id, this message translates to:
-  /// **'Membaca'**
+  /// **'Tampilan baca'**
   String get settingsReading;
 
   /// No description provided for @settingsSource.
@@ -821,37 +821,37 @@ abstract class AppLocalizations {
   /// No description provided for @automaticFallback.
   ///
   /// In id, this message translates to:
-  /// **'Fallback otomatis'**
+  /// **'Pindah mirror otomatis'**
   String get automaticFallback;
 
   /// No description provided for @mirrorDisclaimer.
   ///
   /// In id, this message translates to:
-  /// **'Mirror pihak ketiga dapat berubah atau tidak tersedia sewaktu-waktu. Aktifkan fallback otomatis untuk berpindah secara halus.'**
+  /// **'Mirror pihak ketiga bisa berubah atau gangguan sewaktu-waktu. Aktifkan pindah mirror otomatis biar langsung dialihkan kalau ada kendala.'**
   String get mirrorDisclaimer;
 
   /// No description provided for @mirrorDownWarning.
   ///
   /// In id, this message translates to:
-  /// **'Mirror ini sedang ditandai tidak tersedia, namun tetap akan dicoba terlebih dahulu.'**
+  /// **'Mirror ini lagi ditandai gangguan, tapi tetap bakal dicoba dulu ya.'**
   String get mirrorDownWarning;
 
   /// No description provided for @testAll.
   ///
   /// In id, this message translates to:
-  /// **'Uji semua'**
+  /// **'Cek semua'**
   String get testAll;
 
   /// No description provided for @testMirror.
   ///
   /// In id, this message translates to:
-  /// **'Uji mirror'**
+  /// **'Cek mirror'**
   String get testMirror;
 
   /// No description provided for @resetHealth.
   ///
   /// In id, this message translates to:
-  /// **'Reset kesehatan'**
+  /// **'Reset status mirror'**
   String get resetHealth;
 
   /// No description provided for @webBadge.
@@ -869,7 +869,7 @@ abstract class AppLocalizations {
   /// No description provided for @cacheBudget.
   ///
   /// In id, this message translates to:
-  /// **'Batas'**
+  /// **'Batas cache'**
   String get cacheBudget;
 
   /// No description provided for @storageSummary.
@@ -893,43 +893,43 @@ abstract class AppLocalizations {
   /// No description provided for @storageCorpus.
   ///
   /// In id, this message translates to:
-  /// **'Cache korpus'**
+  /// **'Cache arsip'**
   String get storageCorpus;
 
   /// No description provided for @storageFeed.
   ///
   /// In id, this message translates to:
-  /// **'Snapshot beranda'**
+  /// **'Cache beranda'**
   String get storageFeed;
 
   /// No description provided for @storageFavoritesSafeNote.
   ///
   /// In id, this message translates to:
-  /// **'Artikel favorit tidak pernah dihapus otomatis dari halaman ini.'**
+  /// **'Tenang, artikel favorit nggak bakal ikut kehapus otomatis dari sini.'**
   String get storageFavoritesSafeNote;
 
   /// No description provided for @clearCorpus.
   ///
   /// In id, this message translates to:
-  /// **'Hapus cache korpus'**
+  /// **'Bersihkan cache arsip'**
   String get clearCorpus;
 
   /// No description provided for @deleteNonFavorite.
   ///
   /// In id, this message translates to:
-  /// **'Hapus artikel non-favorit'**
+  /// **'Hapus bacaan non-favorit'**
   String get deleteNonFavorite;
 
   /// No description provided for @deleteAllOffline.
   ///
   /// In id, this message translates to:
-  /// **'Hapus semua salinan offline'**
+  /// **'Hapus semua bacaan offline'**
   String get deleteAllOffline;
 
   /// No description provided for @clearFeed.
   ///
   /// In id, this message translates to:
-  /// **'Hapus snapshot beranda'**
+  /// **'Bersihkan cache beranda'**
   String get clearFeed;
 
   /// No description provided for @language.
@@ -947,7 +947,7 @@ abstract class AppLocalizations {
   /// No description provided for @autoOpenShared.
   ///
   /// In id, this message translates to:
-  /// **'Buka tautan yang dibagikan otomatis'**
+  /// **'Langsung buka link yang dibagikan'**
   String get autoOpenShared;
 
   /// No description provided for @about.
@@ -977,19 +977,19 @@ abstract class AppLocalizations {
   /// No description provided for @support.
   ///
   /// In id, this message translates to:
-  /// **'Dukungan'**
+  /// **'Bantuan'**
   String get support;
 
   /// No description provided for @supportDialogBody.
   ///
   /// In id, this message translates to:
-  /// **'Suka menggunakan fread? Bagikan masukan, laporkan masalah, atau hubungi kami lewat email.'**
+  /// **'Suka pakai fread? Kamu bisa kasih rating, laporin bug, atau hubungi kami lewat email.'**
   String get supportDialogBody;
 
   /// No description provided for @rateApp.
   ///
   /// In id, this message translates to:
-  /// **'Beri penilaian'**
+  /// **'Kasih rating'**
   String get rateApp;
 
   /// No description provided for @licenses.
@@ -1001,49 +1001,49 @@ abstract class AppLocalizations {
   /// No description provided for @diagnostics.
   ///
   /// In id, this message translates to:
-  /// **'Salin diagnostik'**
+  /// **'Salin info diagnostik'**
   String get diagnostics;
 
   /// No description provided for @diagnosticsCopied.
   ///
   /// In id, this message translates to:
-  /// **'Diagnostik disalin'**
+  /// **'Info diagnostik disalin'**
   String get diagnosticsCopied;
 
   /// No description provided for @reportBug.
   ///
   /// In id, this message translates to:
-  /// **'Laporkan bug'**
+  /// **'Laporin bug'**
   String get reportBug;
 
   /// No description provided for @contentDisclaimer.
   ///
   /// In id, this message translates to:
-  /// **'fread menampilkan artikel dari mirror publik. Konten milik penulisnya. Kembali ke tautan asli.'**
+  /// **'fread cuma menampilkan artikel dari mirror publik. Hak cipta tetap milik penulis aslinya.'**
   String get contentDisclaimer;
 
   /// No description provided for @webFallback.
   ///
   /// In id, this message translates to:
-  /// **'Mode fallback'**
+  /// **'Tampilan web'**
   String get webFallback;
 
   /// No description provided for @webFallbackBody.
   ///
   /// In id, this message translates to:
-  /// **'Mode fallback. Tampilan mengikuti mirror.'**
+  /// **'Lagi pakai tampilan web langsung dari mirror.'**
   String get webFallbackBody;
 
   /// No description provided for @externalHostPrompt.
   ///
   /// In id, this message translates to:
-  /// **'Halaman ini menuju domain di luar mirror. Buka di browser eksternal?'**
+  /// **'Link ini mengarah ke situs di luar mirror. Mau dibuka di browser aja?'**
   String get externalHostPrompt;
 
   /// No description provided for @readOfflineCopy.
   ///
   /// In id, this message translates to:
-  /// **'Baca salinan offline'**
+  /// **'Baca versi offline'**
   String get readOfflineCopy;
 
   /// No description provided for @tryAnotherMirror.
@@ -1061,43 +1061,43 @@ abstract class AppLocalizations {
   /// No description provided for @offlineCopy.
   ///
   /// In id, this message translates to:
-  /// **'Salinan offline'**
+  /// **'Versi offline'**
   String get offlineCopy;
 
   /// No description provided for @offlineActionUnavailable.
   ///
   /// In id, this message translates to:
-  /// **'Tidak tersedia saat mode offline'**
+  /// **'Nggak bisa dipakai pas lagi offline'**
   String get offlineActionUnavailable;
 
   /// No description provided for @downloading.
   ///
   /// In id, this message translates to:
-  /// **'Mengunduh…'**
+  /// **'Lagi nyimpan...'**
   String get downloading;
 
   /// No description provided for @downloadComplete.
   ///
   /// In id, this message translates to:
-  /// **'Tersimpan untuk baca offline'**
+  /// **'Siap dibaca offline'**
   String get downloadComplete;
 
   /// No description provided for @downloadFailed.
   ///
   /// In id, this message translates to:
-  /// **'Unduhan gagal'**
+  /// **'Gagal menyimpan artikel'**
   String get downloadFailed;
 
   /// No description provided for @deleted.
   ///
   /// In id, this message translates to:
-  /// **'Dihapus'**
+  /// **'Sudah dihapus'**
   String get deleted;
 
   /// No description provided for @undo.
   ///
   /// In id, this message translates to:
-  /// **'Urungkan'**
+  /// **'Batalin'**
   String get undo;
 
   /// No description provided for @saved.
@@ -1109,91 +1109,91 @@ abstract class AppLocalizations {
   /// No description provided for @removed.
   ///
   /// In id, this message translates to:
-  /// **'Dihapus'**
+  /// **'Sudah dihapus'**
   String get removed;
 
   /// No description provided for @errorNetwork.
   ///
   /// In id, this message translates to:
-  /// **'Tidak bisa menjangkau mirror.'**
+  /// **'Nggak bisa nyambung ke mirror. Coba cek koneksi kamu ya.'**
   String get errorNetwork;
 
   /// No description provided for @errorTimeout.
   ///
   /// In id, this message translates to:
-  /// **'Koneksi terlalu lama. Coba lagi.'**
+  /// **'Koneksinya kelamaan. Coba lagi sebentar ya.'**
   String get errorTimeout;
 
   /// No description provided for @errorRateLimit.
   ///
   /// In id, this message translates to:
-  /// **'Mirror membatasi permintaan. Tunggu sebentar.'**
+  /// **'Mirror lagi ramai, tunggu sebentar sebelum coba lagi ya.'**
   String get errorRateLimit;
 
   /// No description provided for @errorMirror.
   ///
   /// In id, this message translates to:
-  /// **'Mirror sedang bermasalah.'**
+  /// **'Mirror-nya lagi gangguan. Coba ganti ke mirror lain.'**
   String get errorMirror;
 
   /// No description provided for @errorNotFound.
   ///
   /// In id, this message translates to:
-  /// **'Artikel tidak ditemukan di mirror ini.'**
+  /// **'Artikelnya nggak ketemu di mirror ini.'**
   String get errorNotFound;
 
   /// No description provided for @errorParse.
   ///
   /// In id, this message translates to:
-  /// **'Halaman tidak bisa dibaca.'**
+  /// **'Halamannya gagal dimuat. Coba mirror lain atau buka di WebView.'**
   String get errorParse;
 
   /// No description provided for @errorStorage.
   ///
   /// In id, this message translates to:
-  /// **'Penyimpanan penuh.'**
+  /// **'Memori HP kamu penuh. Hapus sebagian bacaan offline dulu ya.'**
   String get errorStorage;
 
   /// No description provided for @errorOfflineMissing.
   ///
   /// In id, this message translates to:
-  /// **'Salinan offline tidak ditemukan.'**
+  /// **'Versi offline artikel ini nggak ketemu.'**
   String get errorOfflineMissing;
 
   /// No description provided for @errorUnknown.
   ///
   /// In id, this message translates to:
-  /// **'Terjadi kesalahan.'**
+  /// **'Ada kendala teknis. Coba lagi sebentar ya.'**
   String get errorUnknown;
 
   /// No description provided for @rateLimitWait.
   ///
   /// In id, this message translates to:
-  /// **'Coba lagi dalam {seconds} dtk'**
+  /// **'Tunggu {seconds} dtk lagi'**
   String rateLimitWait(int seconds);
 
   /// No description provided for @resumeFrom.
   ///
   /// In id, this message translates to:
-  /// **'Lanjutkan dari {percent}%'**
+  /// **'Lanjut baca dari {percent}%?'**
   String resumeFrom(int percent);
 
   /// No description provided for @resumeAction.
   ///
   /// In id, this message translates to:
-  /// **'Lanjutkan'**
+  /// **'Lanjut'**
   String get resumeAction;
 
   /// No description provided for @unknownAuthor.
   ///
   /// In id, this message translates to:
-  /// **'Penulis tidak diketahui'**
+  /// **'Tanpa nama penulis'**
   String get unknownAuthor;
 
   /// No description provided for @searchProgress.
   ///
   /// In id, this message translates to:
-  /// **'Mencari'**
+  /// **'Lagi nyari'**
   String get searchProgress;
 
   /// No description provided for @urlsScanned.
@@ -1241,7 +1241,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadMore.
   ///
   /// In id, this message translates to:
-  /// **'Muat lagi'**
+  /// **'Tampilkan lagi'**
   String get loadMore;
 
   /// No description provided for @seeAll.
@@ -1253,7 +1253,7 @@ abstract class AppLocalizations {
   /// No description provided for @emptyFeed.
   ///
   /// In id, this message translates to:
-  /// **'Belum ada apa pun'**
+  /// **'Belum ada artikel di sini'**
   String get emptyFeed;
 
   /// No description provided for @minRead.
@@ -1271,7 +1271,7 @@ abstract class AppLocalizations {
   /// No description provided for @corpusBadge.
   ///
   /// In id, this message translates to:
-  /// **'Korpus'**
+  /// **'Arsip'**
   String get corpusBadge;
 
   /// No description provided for @verified.
@@ -1301,7 +1301,7 @@ abstract class AppLocalizations {
   /// No description provided for @matchCollection.
   ///
   /// In id, this message translates to:
-  /// **'KOLEKSI'**
+  /// **'PUBLIKASI'**
   String get matchCollection;
 
   /// No description provided for @matchSummary.
@@ -1337,31 +1337,31 @@ abstract class AppLocalizations {
   /// No description provided for @statusHealthy.
   ///
   /// In id, this message translates to:
-  /// **'Siap'**
+  /// **'Lancar'**
   String get statusHealthy;
 
   /// No description provided for @statusDegraded.
   ///
   /// In id, this message translates to:
-  /// **'Tidak stabil'**
+  /// **'Agak lambat'**
   String get statusDegraded;
 
   /// No description provided for @statusDown.
   ///
   /// In id, this message translates to:
-  /// **'Tidak tersedia'**
+  /// **'Gangguan'**
   String get statusDown;
 
   /// No description provided for @statusUnknown.
   ///
   /// In id, this message translates to:
-  /// **'Belum diuji'**
+  /// **'Belum dicek'**
   String get statusUnknown;
 
   /// No description provided for @articleActions.
   ///
   /// In id, this message translates to:
-  /// **'Aksi artikel'**
+  /// **'Pilihan artikel'**
   String get articleActions;
 
   /// No description provided for @export.
@@ -1391,7 +1391,7 @@ abstract class AppLocalizations {
   /// No description provided for @copyPlainText.
   ///
   /// In id, this message translates to:
-  /// **'Salin teks biasa'**
+  /// **'Salin teks polos'**
   String get copyPlainText;
 
   /// No description provided for @copyHtml.
@@ -1403,13 +1403,13 @@ abstract class AppLocalizations {
   /// No description provided for @shareMarkdownFile.
   ///
   /// In id, this message translates to:
-  /// **'Bagikan berkas .md'**
+  /// **'Bagikan file .md'**
   String get shareMarkdownFile;
 
   /// No description provided for @shareHtmlFile.
   ///
   /// In id, this message translates to:
-  /// **'Bagikan berkas .html'**
+  /// **'Bagikan file .html'**
   String get shareHtmlFile;
 
   /// No description provided for @includeMetadata.
@@ -1421,7 +1421,7 @@ abstract class AppLocalizations {
   /// No description provided for @copied.
   ///
   /// In id, this message translates to:
-  /// **'Disalin ke papan klip'**
+  /// **'Berhasil disalin'**
   String get copied;
 
   /// No description provided for @tableOfContents.
@@ -1451,7 +1451,7 @@ abstract class AppLocalizations {
   /// No description provided for @partialResults.
   ///
   /// In id, this message translates to:
-  /// **'Hasil sebagian — pencarian dibatalkan atau sebagian sumber waktu habis.'**
+  /// **'Hasil belum lengkap karena pencarian dibatalkan atau sebagian sumber terlalu lama merespons.'**
   String get partialResults;
 
   /// No description provided for @fontSizeLabel.
@@ -1475,7 +1475,7 @@ abstract class AppLocalizations {
   /// No description provided for @linkShared.
   ///
   /// In id, this message translates to:
-  /// **'Tautan dibagikan'**
+  /// **'Ada link yang dibagikan'**
   String get linkShared;
 
   /// No description provided for @delete.
@@ -1487,43 +1487,43 @@ abstract class AppLocalizations {
   /// No description provided for @smaller.
   ///
   /// In id, this message translates to:
-  /// **'Lebih kecil'**
+  /// **'Perkecil'**
   String get smaller;
 
   /// No description provided for @larger.
   ///
   /// In id, this message translates to:
-  /// **'Lebih besar'**
+  /// **'Perbesar'**
   String get larger;
 
   /// No description provided for @confirm.
   ///
   /// In id, this message translates to:
-  /// **'Konfirmasi'**
+  /// **'Ya, lanjut'**
   String get confirm;
 
   /// No description provided for @noImages.
   ///
   /// In id, this message translates to:
-  /// **'Tidak ada gambar dalam artikel ini'**
+  /// **'Nggak ada gambar di artikel ini'**
   String get noImages;
 
   /// No description provided for @pasteClipboardLink.
   ///
   /// In id, this message translates to:
-  /// **'Tempel dari papan klip'**
+  /// **'Tempel link dari clipboard'**
   String get pasteClipboardLink;
 
   /// No description provided for @moreOptions.
   ///
   /// In id, this message translates to:
-  /// **'Pengaturan lengkap'**
+  /// **'Atur lebih lengkap'**
   String get moreOptions;
 
   /// No description provided for @mirrorBehavior.
   ///
   /// In id, this message translates to:
-  /// **'Perilaku'**
+  /// **'Cara kerja'**
   String get mirrorBehavior;
 
   /// No description provided for @copyCode.

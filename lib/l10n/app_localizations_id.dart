@@ -12,7 +12,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get appName => 'fread';
 
   @override
-  String get tagline => 'Tanpa sekat.';
+  String get tagline => 'Baca tanpa batas.';
 
   @override
   String get navFeed => 'Beranda';
@@ -21,35 +21,35 @@ class AppLocalizationsId extends AppLocalizations {
   String get navSearch => 'Cari';
 
   @override
-  String get navLibrary => 'Pustaka';
+  String get navLibrary => 'Koleksi';
 
   @override
-  String get navSettings => 'Setelan';
+  String get navSettings => 'Pengaturan';
 
   @override
-  String get onboardingTitle1 => 'Baca tanpa paywall';
+  String get onboardingTitle1 => 'Baca artikel tanpa kepotong';
 
   @override
   String get onboardingBody1 =>
-      'Tempel tautan Medium dan fread membukanya lewat mirror publik. Tanpa akun, tanpa iklan.';
+      'Tinggal tempel link Medium, fread bukain lewat mirror publik. Nggak perlu login, bebas iklan.';
 
   @override
   String get onboardingShareNoteAndroid =>
-      'Di Android, kamu juga bisa memilih \"Bagikan ke fread\" langsung dari browser atau aplikasi lain.';
+      'Di Android, kamu juga bisa langsung pilih \"Bagikan ke fread\" dari browser atau aplikasi lain.';
 
   @override
-  String get onboardingTitle2 => 'Baca dengan tenang';
+  String get onboardingTitle2 => 'Baca lebih fokus dan nyaman';
 
   @override
   String get onboardingBody2 =>
-      'Lima tema baca, empat jenis huruf, dan lebar kolom yang nyaman di layar apa pun.';
+      'Ada lima tema baca, empat pilihan font, dan tampilan yang pas di layar HP kamu.';
 
   @override
-  String get onboardingTitle3 => 'Simpan dan baca offline';
+  String get onboardingTitle3 => 'Simpan buat dibaca offline';
 
   @override
   String get onboardingBody3 =>
-      'Favorit, artikel unduhan, dan riwayat baca tetap tersimpan di perangkatmu.';
+      'Artikel favorit, bacaan offline, dan riwayat bacamu tersimpan rapi di HP kamu.';
 
   @override
   String get skip => 'Lewati';
@@ -58,10 +58,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get next => 'Lanjut';
 
   @override
-  String get start => 'Mulai membaca';
+  String get start => 'Mulai baca';
 
   @override
-  String get unlockTitle => 'Baca artikel Medium';
+  String get unlockTitle => 'Buka artikel Medium';
 
   @override
   String get unlockHint => 'medium.com/@penulis/judul';
@@ -76,13 +76,14 @@ class AppLocalizationsId extends AppLocalizations {
   String get open => 'Buka';
 
   @override
-  String get invalidUrl => 'Sepertinya ini bukan tautan artikel Medium.';
+  String get invalidUrl =>
+      'Kayaknya ini bukan link artikel Medium. Coba cek lagi ya.';
 
   @override
   String get latest => 'Terbaru';
 
   @override
-  String get trending => 'Tren';
+  String get trending => 'Lagi ramai';
 
   @override
   String get thisWeek => 'Minggu ini';
@@ -97,10 +98,11 @@ class AppLocalizationsId extends AppLocalizations {
   String get unlocked => 'terbuka';
 
   @override
-  String get noArticles => 'Tidak ada artikel untuk filter ini';
+  String get noArticles => 'Belum ada artikel di filter ini';
 
   @override
-  String get noArticlesBody => 'Coba filter lain atau segarkan beranda.';
+  String get noArticlesBody =>
+      'Coba pilih filter lain atau tarik ke bawah buat refresh.';
 
   @override
   String get retry => 'Coba lagi';
@@ -109,61 +111,63 @@ class AppLocalizationsId extends AppLocalizations {
   String get switchMirror => 'Ganti mirror';
 
   @override
-  String get offlineMode => 'Mode offline · menampilkan snapshot terakhir';
+  String get offlineMode => 'Lagi offline · tampilkan beranda terakhir';
 
   @override
-  String get staleSnapshot => 'Snapshot lama · tarik untuk menyegarkan';
+  String get staleSnapshot => 'Data agak lama · tarik ke bawah buat refresh';
 
   @override
   String get backendError =>
-      'Mirror melaporkan masalah. Beranda terakhir tetap ditampilkan.';
+      'Mirror lagi ada kendala. Sementara tampilkan beranda terakhir ya.';
 
   @override
-  String get mirrorEmptyFeed => 'Mirror belum memiliki artikel.';
+  String get mirrorEmptyFeed => 'Belum ada artikel dari mirror ini.';
 
   @override
-  String get searchHint => 'Cari artikel, penulis, koleksi';
+  String get searchHint => 'Cari judul, penulis, atau topik...';
 
   @override
   String get quick => 'Cepat';
 
   @override
-  String get deep => 'Dalam';
+  String get deep => 'Mendalam';
 
   @override
-  String get corpus => 'Korpus';
+  String get corpus => 'Arsip';
 
   @override
-  String get quickHint => 'Cari di judul, penulis, koleksi, dan ringkasan.';
+  String get quickHint =>
+      'Cari cepat di judul, penulis, publikasi, dan ringkasan.';
 
   @override
-  String get deepHint => 'Memindai 60 artikel teratas untuk setiap kata kunci.';
+  String get deepHint => 'Cari sampai ke isi 60 artikel teratas.';
 
   @override
   String get deepCostWarning =>
-      'Memindai hingga 60 artikel. Dapat memakan waktu dan kuota data.';
+      'Pencarian ini cek sampai 60 artikel, jadi mungkin agak lama dan pakai lebih banyak kuota.';
 
   @override
-  String get corpusHint => 'Mencari di sitemap publik Medium lewat slug.';
+  String get corpusHint =>
+      'Cari dari arsip sitemap publik Medium lewat judul URL.';
 
   @override
-  String get corpusAllConfirmTitle => 'Pindai semua korpus?';
+  String get corpusAllConfirmTitle => 'Cari di semua arsip?';
 
   @override
   String get corpusAllConfirmBody =>
-      'Rentang Semua dapat memindai puluhan ribu URL dari banyak sitemap harian. Lanjutkan?';
+      'Pilihan Semua bakal ngecek puluhan ribu link dari banyak sitemap harian. Tetap lanjut?';
 
   @override
-  String get exploreLatest => 'Jelajahi terbaru';
+  String get exploreLatest => 'Lihat yang terbaru';
 
   @override
-  String get reloadIndex => 'Muat ulang indeks';
+  String get reloadIndex => 'Refresh daftar';
 
   @override
-  String get fetchRealTitles => 'Ambil judul asli';
+  String get fetchRealTitles => 'Muat judul asli';
 
   @override
-  String get customRange => 'Rentang khusus';
+  String get customRange => 'Pilih tanggal';
 
   @override
   String get sitemapsLabel => 'sitemap';
@@ -175,17 +179,17 @@ class AppLocalizationsId extends AppLocalizations {
   String get cancel => 'Batal';
 
   @override
-  String get searchEmpty => 'Tidak ada hasil';
+  String get searchEmpty => 'Artikelnya nggak ketemu';
 
   @override
   String get searchEmptyBody =>
-      'Longgarkan kata kunci atau coba pencarian Dalam.';
+      'Coba ubah kata kuncinya atau pakai mode Mendalam.';
 
   @override
-  String get searchHistory => 'Pencarian terakhir';
+  String get searchHistory => 'Terakhir dicari';
 
   @override
-  String get library => 'Pustaka';
+  String get library => 'Koleksi';
 
   @override
   String get favorites => 'Favorit';
@@ -197,83 +201,83 @@ class AppLocalizationsId extends AppLocalizations {
   String get history => 'Riwayat';
 
   @override
-  String get noFavorites => 'Belum ada favorit';
+  String get noFavorites => 'Belum ada artikel favorit';
 
   @override
   String get noFavoritesBody =>
-      'Ketuk hati pada artikel untuk menyimpannya di sini.';
+      'Tap ikon hati di artikel yang kamu suka biar tersimpan di sini.';
 
   @override
-  String get noOffline => 'Belum ada unduhan';
+  String get noOffline => 'Belum ada bacaan offline';
 
   @override
   String get noOfflineBody =>
-      'Unduh artikel dari pembaca untuk dibaca saat mode pesawat.';
+      'Simpan artikel pas lagi baca biar tetap bisa dibuka walau tanpa sinyal.';
 
   @override
-  String get noHistory => 'Belum ada riwayat';
+  String get noHistory => 'Belum ada riwayat baca';
 
   @override
   String get noHistoryBody =>
-      'Artikel yang kamu buka akan muncul di sini beserta progresnya.';
+      'Artikel yang pernah kamu buka bakal muncul di sini lengkap dengan progres bacanya.';
 
   @override
   String get clearHistory => 'Hapus riwayat';
 
   @override
-  String get clearHistoryConfirm => 'Hapus semua riwayat baca?';
+  String get clearHistoryConfirm => 'Yakin mau hapus semua riwayat baca?';
 
   @override
-  String get sortRecentlySaved => 'Baru disimpan';
+  String get sortRecentlySaved => 'Terbaru disimpan';
 
   @override
-  String get sortRecentlyPublished => 'Terbaru terbit';
+  String get sortRecentlyPublished => 'Terbaru tayang';
 
   @override
-  String get sortTitleAsc => 'Judul A–Z';
+  String get sortTitleAsc => 'Judul A-Z';
 
   @override
   String get sortReadingTime => 'Waktu baca';
 
   @override
-  String get deleteOfflineTooTitle => 'Hapus salinan offline juga?';
+  String get deleteOfflineTooTitle => 'Hapus bacaan offline-nya sekalian?';
 
   @override
   String get deleteOfflineTooBody =>
-      'Artikel ini juga tersimpan offline. Hapus berkas offline-nya sekalian?';
+      'Artikel ini juga tersimpan buat baca offline. Mau dihapus sekalian?';
 
   @override
-  String get keepOffline => 'Simpan offline';
+  String get keepOffline => 'Tetap simpan';
 
   @override
   String get favorite => 'Favorit';
 
   @override
-  String get unfavorite => 'Hapus favorit';
+  String get unfavorite => 'Hapus dari favorit';
 
   @override
-  String get download => 'Unduh offline';
+  String get download => 'Simpan offline';
 
   @override
-  String get fullSizeImages => 'Gambar ukuran penuh';
+  String get fullSizeImages => 'Simpan gambar resolusi penuh';
 
   @override
-  String get updateCopy => 'Perbarui salinan';
+  String get updateCopy => 'Perbarui versi offline';
 
   @override
-  String get removeOffline => 'Hapus salinan offline';
+  String get removeOffline => 'Hapus dari offline';
 
   @override
   String get share => 'Bagikan';
 
   @override
-  String get shareOriginal => 'Bagikan tautan Medium asli';
+  String get shareOriginal => 'Bagikan link Medium asli';
 
   @override
-  String get shareMirror => 'Bagikan tautan mirror';
+  String get shareMirror => 'Bagikan link mirror';
 
   @override
-  String get openOriginal => 'Buka aslinya';
+  String get openOriginal => 'Buka di Medium';
 
   @override
   String get openInMirror => 'Buka di mirror';
@@ -282,58 +286,58 @@ class AppLocalizationsId extends AppLocalizations {
   String get openInBrowser => 'Buka di browser';
 
   @override
-  String get copyLink => 'Salin tautan';
+  String get copyLink => 'Salin link';
 
   @override
-  String get copyMirrorLink => 'Salin tautan mirror';
+  String get copyMirrorLink => 'Salin link mirror';
 
   @override
-  String get linkCopied => 'Tautan disalin';
+  String get linkCopied => 'Link berhasil disalin';
 
   @override
-  String get shareImageLink => 'Bagikan tautan gambar';
+  String get shareImageLink => 'Bagikan link gambar';
 
   @override
   String get unrecognizedLink =>
-      'Tautan tidak dikenali sebagai artikel Medium.';
+      'Link ini nggak dikenali sebagai artikel Medium.';
 
   @override
-  String get appearance => 'Tampilan';
+  String get appearance => 'Tampilan baca';
 
   @override
   String get readingTheme => 'Tema baca';
 
   @override
-  String get font => 'Huruf';
+  String get font => 'Font';
 
   @override
   String get size => 'Ukuran';
 
   @override
-  String get lineHeight => 'Tinggi baris';
+  String get lineHeight => 'Jarak baris';
 
   @override
-  String get alignment => 'Perataan';
+  String get alignment => 'Rata teks';
 
   @override
-  String get left => 'Kiri';
+  String get left => 'Rata kiri';
 
   @override
-  String get justify => 'Rata';
+  String get justify => 'Rata kanan-kiri';
 
   @override
   String get showProgress => 'Progres baca';
 
   @override
-  String get resetDefaults => 'Kembali ke bawaan';
+  String get resetDefaults => 'Reset ke awal';
 
   @override
   String get previewParagraph1 =>
-      'Membaca seharusnya tenang. Sebuah paragraf membutuhkan ruang bernapas di kiri dan kanan agar mata tidak lelah sebelum mencapai akhir gagasan.';
+      'Baca artikel itu enaknya tenang. Paragraf butuh ruang yang lega di kiri dan kanan biar mata nggak cepat capek sebelum selesai baca.';
 
   @override
   String get previewParagraph2 =>
-      'Tipografi yang tepat membiarkan tulisan penulis menjadi bintang utama — tanpa banner, tanpa iklan, dan tanpa gangguan chrome.';
+      'Pilihan font yang pas bikin kamu bisa fokus ke isi tulisan, tanpa banner, tanpa iklan, dan tanpa tampilan yang bikin distraksi.';
 
   @override
   String get themeSystem => 'Sistem';
@@ -363,7 +367,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get fontSerif => 'Serif';
 
   @override
-  String get settingsReading => 'Membaca';
+  String get settingsReading => 'Tampilan baca';
 
   @override
   String get settingsSource => 'Sumber';
@@ -384,24 +388,24 @@ class AppLocalizationsId extends AppLocalizations {
   String get auto => 'Otomatis';
 
   @override
-  String get automaticFallback => 'Fallback otomatis';
+  String get automaticFallback => 'Pindah mirror otomatis';
 
   @override
   String get mirrorDisclaimer =>
-      'Mirror pihak ketiga dapat berubah atau tidak tersedia sewaktu-waktu. Aktifkan fallback otomatis untuk berpindah secara halus.';
+      'Mirror pihak ketiga bisa berubah atau gangguan sewaktu-waktu. Aktifkan pindah mirror otomatis biar langsung dialihkan kalau ada kendala.';
 
   @override
   String get mirrorDownWarning =>
-      'Mirror ini sedang ditandai tidak tersedia, namun tetap akan dicoba terlebih dahulu.';
+      'Mirror ini lagi ditandai gangguan, tapi tetap bakal dicoba dulu ya.';
 
   @override
-  String get testAll => 'Uji semua';
+  String get testAll => 'Cek semua';
 
   @override
-  String get testMirror => 'Uji mirror';
+  String get testMirror => 'Cek mirror';
 
   @override
-  String get resetHealth => 'Reset kesehatan';
+  String get resetHealth => 'Reset status mirror';
 
   @override
   String get webBadge => 'WEB';
@@ -410,7 +414,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get cache => 'Cache';
 
   @override
-  String get cacheBudget => 'Batas';
+  String get cacheBudget => 'Batas cache';
 
   @override
   String get storageSummary => 'Ringkasan penyimpanan';
@@ -422,26 +426,26 @@ class AppLocalizationsId extends AppLocalizations {
   String get storageImages => 'Gambar offline';
 
   @override
-  String get storageCorpus => 'Cache korpus';
+  String get storageCorpus => 'Cache arsip';
 
   @override
-  String get storageFeed => 'Snapshot beranda';
+  String get storageFeed => 'Cache beranda';
 
   @override
   String get storageFavoritesSafeNote =>
-      'Artikel favorit tidak pernah dihapus otomatis dari halaman ini.';
+      'Tenang, artikel favorit nggak bakal ikut kehapus otomatis dari sini.';
 
   @override
-  String get clearCorpus => 'Hapus cache korpus';
+  String get clearCorpus => 'Bersihkan cache arsip';
 
   @override
-  String get deleteNonFavorite => 'Hapus artikel non-favorit';
+  String get deleteNonFavorite => 'Hapus bacaan non-favorit';
 
   @override
-  String get deleteAllOffline => 'Hapus semua salinan offline';
+  String get deleteAllOffline => 'Hapus semua bacaan offline';
 
   @override
-  String get clearFeed => 'Hapus snapshot beranda';
+  String get clearFeed => 'Bersihkan cache beranda';
 
   @override
   String get language => 'Bahasa';
@@ -450,7 +454,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get languageSystem => 'Ikuti sistem';
 
   @override
-  String get autoOpenShared => 'Buka tautan yang dibagikan otomatis';
+  String get autoOpenShared => 'Langsung buka link yang dibagikan';
 
   @override
   String get about => 'Tentang';
@@ -466,43 +470,43 @@ class AppLocalizationsId extends AppLocalizations {
       'Freedium · Medium Sitemap · Flutter & proyek sumber terbuka · Space Grotesk, Ubuntu, Space Mono, Literata';
 
   @override
-  String get support => 'Dukungan';
+  String get support => 'Bantuan';
 
   @override
   String get supportDialogBody =>
-      'Suka menggunakan fread? Bagikan masukan, laporkan masalah, atau hubungi kami lewat email.';
+      'Suka pakai fread? Kamu bisa kasih rating, laporin bug, atau hubungi kami lewat email.';
 
   @override
-  String get rateApp => 'Beri penilaian';
+  String get rateApp => 'Kasih rating';
 
   @override
   String get licenses => 'Lisensi';
 
   @override
-  String get diagnostics => 'Salin diagnostik';
+  String get diagnostics => 'Salin info diagnostik';
 
   @override
-  String get diagnosticsCopied => 'Diagnostik disalin';
+  String get diagnosticsCopied => 'Info diagnostik disalin';
 
   @override
-  String get reportBug => 'Laporkan bug';
+  String get reportBug => 'Laporin bug';
 
   @override
   String get contentDisclaimer =>
-      'fread menampilkan artikel dari mirror publik. Konten milik penulisnya. Kembali ke tautan asli.';
+      'fread cuma menampilkan artikel dari mirror publik. Hak cipta tetap milik penulis aslinya.';
 
   @override
-  String get webFallback => 'Mode fallback';
+  String get webFallback => 'Tampilan web';
 
   @override
-  String get webFallbackBody => 'Mode fallback. Tampilan mengikuti mirror.';
+  String get webFallbackBody => 'Lagi pakai tampilan web langsung dari mirror.';
 
   @override
   String get externalHostPrompt =>
-      'Halaman ini menuju domain di luar mirror. Buka di browser eksternal?';
+      'Link ini mengarah ke situs di luar mirror. Mau dibuka di browser aja?';
 
   @override
-  String get readOfflineCopy => 'Baca salinan offline';
+  String get readOfflineCopy => 'Baca versi offline';
 
   @override
   String get tryAnotherMirror => 'Coba mirror lain';
@@ -511,77 +515,82 @@ class AppLocalizationsId extends AppLocalizations {
   String get openInWebView => 'Buka di WebView';
 
   @override
-  String get offlineCopy => 'Salinan offline';
+  String get offlineCopy => 'Versi offline';
 
   @override
-  String get offlineActionUnavailable => 'Tidak tersedia saat mode offline';
+  String get offlineActionUnavailable => 'Nggak bisa dipakai pas lagi offline';
 
   @override
-  String get downloading => 'Mengunduh…';
+  String get downloading => 'Lagi nyimpan...';
 
   @override
-  String get downloadComplete => 'Tersimpan untuk baca offline';
+  String get downloadComplete => 'Siap dibaca offline';
 
   @override
-  String get downloadFailed => 'Unduhan gagal';
+  String get downloadFailed => 'Gagal menyimpan artikel';
 
   @override
-  String get deleted => 'Dihapus';
+  String get deleted => 'Sudah dihapus';
 
   @override
-  String get undo => 'Urungkan';
+  String get undo => 'Batalin';
 
   @override
   String get saved => 'Tersimpan';
 
   @override
-  String get removed => 'Dihapus';
+  String get removed => 'Sudah dihapus';
 
   @override
-  String get errorNetwork => 'Tidak bisa menjangkau mirror.';
+  String get errorNetwork =>
+      'Nggak bisa nyambung ke mirror. Coba cek koneksi kamu ya.';
 
   @override
-  String get errorTimeout => 'Koneksi terlalu lama. Coba lagi.';
+  String get errorTimeout => 'Koneksinya kelamaan. Coba lagi sebentar ya.';
 
   @override
-  String get errorRateLimit => 'Mirror membatasi permintaan. Tunggu sebentar.';
+  String get errorRateLimit =>
+      'Mirror lagi ramai, tunggu sebentar sebelum coba lagi ya.';
 
   @override
-  String get errorMirror => 'Mirror sedang bermasalah.';
+  String get errorMirror =>
+      'Mirror-nya lagi gangguan. Coba ganti ke mirror lain.';
 
   @override
-  String get errorNotFound => 'Artikel tidak ditemukan di mirror ini.';
+  String get errorNotFound => 'Artikelnya nggak ketemu di mirror ini.';
 
   @override
-  String get errorParse => 'Halaman tidak bisa dibaca.';
+  String get errorParse =>
+      'Halamannya gagal dimuat. Coba mirror lain atau buka di WebView.';
 
   @override
-  String get errorStorage => 'Penyimpanan penuh.';
+  String get errorStorage =>
+      'Memori HP kamu penuh. Hapus sebagian bacaan offline dulu ya.';
 
   @override
-  String get errorOfflineMissing => 'Salinan offline tidak ditemukan.';
+  String get errorOfflineMissing => 'Versi offline artikel ini nggak ketemu.';
 
   @override
-  String get errorUnknown => 'Terjadi kesalahan.';
+  String get errorUnknown => 'Ada kendala teknis. Coba lagi sebentar ya.';
 
   @override
   String rateLimitWait(int seconds) {
-    return 'Coba lagi dalam $seconds dtk';
+    return 'Tunggu $seconds dtk lagi';
   }
 
   @override
   String resumeFrom(int percent) {
-    return 'Lanjutkan dari $percent%';
+    return 'Lanjut baca dari $percent%?';
   }
 
   @override
-  String get resumeAction => 'Lanjutkan';
+  String get resumeAction => 'Lanjut';
 
   @override
-  String get unknownAuthor => 'Penulis tidak diketahui';
+  String get unknownAuthor => 'Tanpa nama penulis';
 
   @override
-  String get searchProgress => 'Mencari';
+  String get searchProgress => 'Lagi nyari';
 
   @override
   String get urlsScanned => 'URL';
@@ -605,13 +614,13 @@ class AppLocalizationsId extends AppLocalizations {
   String get all => 'Semua';
 
   @override
-  String get loadMore => 'Muat lagi';
+  String get loadMore => 'Tampilkan lagi';
 
   @override
   String get seeAll => 'Lihat semua';
 
   @override
-  String get emptyFeed => 'Belum ada apa pun';
+  String get emptyFeed => 'Belum ada artikel di sini';
 
   @override
   String get minRead => 'menit baca';
@@ -620,7 +629,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get free => 'Gratis';
 
   @override
-  String get corpusBadge => 'Korpus';
+  String get corpusBadge => 'Arsip';
 
   @override
   String get verified => 'Terverifikasi';
@@ -635,7 +644,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get matchAuthor => 'PENULIS';
 
   @override
-  String get matchCollection => 'KOLEKSI';
+  String get matchCollection => 'PUBLIKASI';
 
   @override
   String get matchSummary => 'RINGKASAN';
@@ -653,19 +662,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get latency => 'Latensi';
 
   @override
-  String get statusHealthy => 'Siap';
+  String get statusHealthy => 'Lancar';
 
   @override
-  String get statusDegraded => 'Tidak stabil';
+  String get statusDegraded => 'Agak lambat';
 
   @override
-  String get statusDown => 'Tidak tersedia';
+  String get statusDown => 'Gangguan';
 
   @override
-  String get statusUnknown => 'Belum diuji';
+  String get statusUnknown => 'Belum dicek';
 
   @override
-  String get articleActions => 'Aksi artikel';
+  String get articleActions => 'Pilihan artikel';
 
   @override
   String get export => 'Ekspor';
@@ -680,22 +689,22 @@ class AppLocalizationsId extends AppLocalizations {
   String get copyMarkdownNoImages => 'Salin Markdown (tanpa gambar)';
 
   @override
-  String get copyPlainText => 'Salin teks biasa';
+  String get copyPlainText => 'Salin teks polos';
 
   @override
   String get copyHtml => 'Salin HTML';
 
   @override
-  String get shareMarkdownFile => 'Bagikan berkas .md';
+  String get shareMarkdownFile => 'Bagikan file .md';
 
   @override
-  String get shareHtmlFile => 'Bagikan berkas .html';
+  String get shareHtmlFile => 'Bagikan file .html';
 
   @override
   String get includeMetadata => 'Sertakan metadata YAML';
 
   @override
-  String get copied => 'Disalin ke papan klip';
+  String get copied => 'Berhasil disalin';
 
   @override
   String get tableOfContents => 'Daftar isi';
@@ -711,7 +720,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get partialResults =>
-      'Hasil sebagian — pencarian dibatalkan atau sebagian sumber waktu habis.';
+      'Hasil belum lengkap karena pencarian dibatalkan atau sebagian sumber terlalu lama merespons.';
 
   @override
   String get fontSizeLabel => 'Ukuran font';
@@ -723,31 +732,31 @@ class AppLocalizationsId extends AppLocalizations {
   String get close => 'Tutup';
 
   @override
-  String get linkShared => 'Tautan dibagikan';
+  String get linkShared => 'Ada link yang dibagikan';
 
   @override
   String get delete => 'Hapus';
 
   @override
-  String get smaller => 'Lebih kecil';
+  String get smaller => 'Perkecil';
 
   @override
-  String get larger => 'Lebih besar';
+  String get larger => 'Perbesar';
 
   @override
-  String get confirm => 'Konfirmasi';
+  String get confirm => 'Ya, lanjut';
 
   @override
-  String get noImages => 'Tidak ada gambar dalam artikel ini';
+  String get noImages => 'Nggak ada gambar di artikel ini';
 
   @override
-  String get pasteClipboardLink => 'Tempel dari papan klip';
+  String get pasteClipboardLink => 'Tempel link dari clipboard';
 
   @override
-  String get moreOptions => 'Pengaturan lengkap';
+  String get moreOptions => 'Atur lebih lengkap';
 
   @override
-  String get mirrorBehavior => 'Perilaku';
+  String get mirrorBehavior => 'Cara kerja';
 
   @override
   String get copyCode => 'Salin';
