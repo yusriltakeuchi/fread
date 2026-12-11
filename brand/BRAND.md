@@ -10,8 +10,10 @@ A page with its corner peeled back: the paywall is already open, and the app's o
 
 ## Logo
 
-- `logo.svg`: the master file. Every PNG is rendered from it.
-- `mark.svg`: the mark without its background, for merch and print
+- `logo.svg`: the master file (dark ink tile with paper page, for light/white surfaces). Every PNG is rendered from it.
+- `logo-light.svg`: light/paper tile variant with ink page, for dark surfaces.
+- `mark.svg`: the original dark-ink mark without its background, for light/white surfaces, splash screen, merch, and print.
+- `mark-light.svg`: the light paper/white mark without its background, for dark UI surfaces (`#0C0E0C`, `#121412`, `#1E201E`).
 - `illustration.svg`: the brand illustration for banners and covers
 - **Clear space:** keep empty space around the logo of at least a quarter of its width.
 - **Minimum size:** 16 px on screen (it is drawn to read at favicon size), 15 mm in print.
@@ -78,11 +80,11 @@ The same mark is already wired into the Flutter project:
 | `android/app/src/main/res/mipmap-*/ic_launcher.png` | Android launcher icon (48–192 px) |
 | `ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png` | iOS app icon set (all sizes, alpha stripped) |
 | `web/favicon.png`, `web/icons/*.png` | Web favicon and PWA icons |
-| `assets/brand/logo.svg`, `mark.svg`, `app-icon.svg`, `app-icon.png` | In-app brand assets (declared under `assets/brand/` in `pubspec.yaml`) |
+| `assets/brand/logo.svg`, `logo-light.svg`, `mark.svg`, `mark-light.svg`, `app-icon.svg`, `app-icon.png` | In-app brand assets (declared under `assets/brand/` in `pubspec.yaml`) |
 
 **In-app rules**
 
-- The app chrome is dark-only: put the mark on Ink `#0C0E0C` exactly as drawn, with no tint or shadow.
-- Lime `#CCFF80` is a dark-surface accent only. On Paper `#E9EDE4`, use `#4D7C0F` for text and links (4.6:1), never lime.
+- Match the logo variant to the surface: use `mark-light.svg` / `logo-light.svg` on dark chrome (`#0C0E0C`, `#121412`), and use the original `mark.svg` / `logo.svg` on light/white surfaces such as the white splash screen. `FreadMark`, `FreadLogo`, `FreadWordmark`, and `FreadTagline` adapt automatically via `FreadBrandVariant.auto`.
+- Lime `#CCFF80` is a dark-surface accent only. On white or Paper `#E9EDE4`, use `#4D7C0F` for text and links (≥ 4.6:1), never lime.
 - Lockup: mark left, wordmark right, gap equal to a quarter of the mark's width. The wordmark is Space Grotesk 700 at -0.02em tracking.
 - Never place the logo over article images; use the solid Paper or Ink block if a badge is needed.

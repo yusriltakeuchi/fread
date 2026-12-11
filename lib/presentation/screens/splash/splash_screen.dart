@@ -1,5 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fread/application/cubits/mirror/mirror_cubit.dart';
 import 'package:fread/application/cubits/settings/app_settings_cubit.dart';
@@ -73,17 +74,30 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const FreadMark(size: 68),
-            const SizedBox(height: AppSpacing.lg),
-            const FreadWordmark(size: 32),
-            const SizedBox(height: AppSpacing.xs),
-            FreadTagline(text: context.l10n.tagline),
-          ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+        systemNavigationBarColor: Colors.white,
+        systemNavigationBarIconBrightness: Brightness.dark,
+      ),
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const FreadMark(size: 76, variant: FreadBrandVariant.onLight),
+              const SizedBox(height: AppSpacing.lg),
+              const FreadWordmark(size: 32, variant: FreadBrandVariant.onLight),
+              const SizedBox(height: AppSpacing.xs),
+              FreadTagline(
+                text: context.l10n.tagline,
+                variant: FreadBrandVariant.onLight,
+              ),
+            ],
+          ),
         ),
       ),
     );

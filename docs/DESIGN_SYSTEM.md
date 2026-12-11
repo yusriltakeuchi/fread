@@ -6,7 +6,7 @@
 **App Theme Policy:** **Dark-Theme-Only** (no light theme for application chrome)  
 **Reading Theme Policy:** 5 reading surfaces (System/Light/Dark/Sepia/OLED) — article area only
 
-> **Brand assets:** the "Open page" mark (paper page, peeled lime corner) and the "Fread" wordmark live in [`brand/`](../brand/BRAND.md) — `logo.svg`, `mark.svg`, `app-icon.svg`, plus rendered PNGs for Android/iOS/web. In-app copies ship under `assets/brand/`. The lime accent (`#CCFF80`) is a **dark-surface-only** color; on paper surfaces use `#4D7C0F` for text so contrast stays ≥ 4.5:1.
+> **Brand assets:** the "Open page" mark (paper page, peeled lime corner) and the "Fread" wordmark live in [`brand/`](../brand/BRAND.md) — `logo.svg`, `logo-light.svg`, `mark.svg`, `mark-light.svg`, `app-icon.svg`, plus rendered PNGs for Android/iOS/web. In-app copies ship under `assets/brand/`. `FreadMark`, `FreadLogo`, `FreadWordmark`, and `FreadTagline` adapt automatically to the background (`mark-light.svg` on dark UI surfaces; original `mark.svg` on white/light surfaces such as the white splash screen). The lime accent (`#CCFF80`) is a **dark-surface-only** color; on white/paper surfaces use `#4D7C0F` for text so contrast stays ≥ 4.5:1.
 
 ---
 

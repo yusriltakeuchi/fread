@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fread/application/cubits/unlock/unlock_cubit.dart';
+import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_theme.dart';
 import 'package:fread/core/design_system/app_typography.dart';
 import 'package:fread/core/design_system/reader_palette.dart';
@@ -18,6 +20,7 @@ import 'package:fread/presentation/widgets/article/fread_article_card.dart';
 import 'package:fread/presentation/widgets/article/fread_image.dart';
 import 'package:fread/presentation/widgets/article/quick_reader_appearance_sheet.dart';
 import 'package:fread/presentation/widgets/article/unlock_sheet.dart';
+import 'package:fread/presentation/widgets/common/fread_brand.dart';
 import 'package:fread/presentation/widgets/common/fread_controls.dart';
 import 'package:fread/presentation/widgets/feedback/fread_overlays.dart';
 import 'package:fread/presentation/widgets/feedback/fread_states.dart';
@@ -542,6 +545,186 @@ void main() {
       );
       await tester.pump();
       expect(find.text('Y'), findsOneWidget);
+    });
+  });
+
+  group('Background-adaptive brand marks & wordmarks', () {
+    String svgAssetName(WidgetTester tester, Finder finder) {
+      final svg = tester.widget<SvgPicture>(finder);
+      final loader = svg.bytesLoader as SvgAssetLoader;
+      return loader.assetName;
+    }
+
+    testWidgets('FreadMark and FreadLogo pick light SVG on dark backgrounds and original SVG on white', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: Column(
+              children: [
+                FreadMark(key: Key('dark-mark')),
+                FreadLogo(key: Key('dark-logo')),
+                FreadWordmark(key: Key('dark-wordmark')),
+                FreadTagline(key: Key('dark-tagline'), text: 'No walls.'),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        svgAssetName(
+          tester,
+          find.descendant(
+            of: find.byKey(const Key('dark-mark')),
+            matching: find.byType(SvgPicture),
+          ),
+        ),
+        FreadMark.lightAsset,
+      );
+      expect(
+        svgAssetName(
+          tester,
+          find.descendant(
+            of: find.byKey(const Key('dark-logo')),
+            matching: find.byType(SvgPicture),
+          ),
+        ),
+        FreadLogo.lightAsset,
+      );
+
+      final darkTagline = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(const Key('dark-tagline')),
+          matching: find.byType(Text),
+        ),
+      );
+      expect(darkTagline.style?.color, AppColors.primary);
+      expect(
+        _contrastRatio(darkTagline.style!.color!, AppColors.background),
+        greaterThanOrEqualTo(4.5),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            backgroundColor: Colors.white,
+            body: Column(
+              children: [
+                FreadMark(key: Key('light-mark')),
+                FreadLogo(key: Key('light-logo')),
+                FreadWordmark(key: Key('light-wordmark')),
+                FreadTagline(key: Key('light-tagline'), text: 'No walls.'),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        svgAssetName(
+          tester,
+          find.descendant(
+            of: find.byKey(const Key('light-mark')),
+            matching: find.byType(SvgPicture),
+          ),
+        ),
+        FreadMark.originalAsset,
+      );
+      expect(
+        svgAssetName(
+          tester,
+          find.descendant(
+            of: find.byKey(const Key('light-logo')),
+            matching: find.byType(SvgPicture),
+          ),
+        ),
+        FreadLogo.originalAsset,
+      );
+
+      final lightWordmark = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(const Key('light-wordmark')),
+          matching: find.byType(Text),
+        ),
+      );
+      final spans = (lightWordmark.textSpan! as TextSpan).children!
+          .cast<TextSpan>();
+      expect(spans[0].style?.color, AppColors.background);
+      expect(spans[1].style?.color, AppColors.paperText);
+      expect(
+        _contrastRatio(spans[0].style!.color!, Colors.white),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrastRatio(spans[1].style!.color!, Colors.white),
+        greaterThanOrEqualTo(4.5),
+      );
+
+      final lightTagline = tester.widget<Text>(
+        find.descendant(
+          of: find.byKey(const Key('light-tagline')),
+          matching: find.byType(Text),
+        ),
+      );
+      expect(lightTagline.style?.color, AppColors.paperText);
+      expect(
+        _contrastRatio(lightTagline.style!.color!, Colors.white),
+        greaterThanOrEqualTo(4.5),
+      );
+    });
+
+    testWidgets('FreadMark respects explicit FreadBrandVariant overrides', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: Column(
+              children: [
+                FreadMark(
+                  key: Key('forced-original'),
+                  variant: FreadBrandVariant.onLight,
+                ),
+                FreadMark(
+                  key: Key('forced-light'),
+                  variant: FreadBrandVariant.onDark,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(
+        svgAssetName(
+          tester,
+          find.descendant(
+            of: find.byKey(const Key('forced-original')),
+            matching: find.byType(SvgPicture),
+          ),
+        ),
+        FreadMark.originalAsset,
+      );
+      expect(
+        svgAssetName(
+          tester,
+          find.descendant(
+            of: find.byKey(const Key('forced-light')),
+            matching: find.byType(SvgPicture),
+          ),
+        ),
+        FreadMark.lightAsset,
+      );
     });
   });
 }
