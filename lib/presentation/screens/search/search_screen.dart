@@ -12,6 +12,7 @@ import 'package:fread/core/extensions/state_ext.dart';
 import 'package:fread/core/networks/failure.dart';
 import 'package:fread/core/utils/date_utils.dart';
 import 'package:fread/domain/enums/app_enums.dart';
+import 'package:fread/gen/assets.gen.dart';
 import 'package:fread/presentation/widgets/article/article_card_actions_sheet.dart';
 import 'package:fread/presentation/widgets/article/fread_article_card.dart';
 import 'package:fread/presentation/widgets/common/fread_controls.dart';
@@ -403,7 +404,7 @@ class _SearchScreenState extends State<SearchScreen>
           child: FreadEmptyState(
             title: l10n.searchEmpty,
             body: l10n.searchEmptyBody,
-            icon: TablerIcons.search,
+            illustration: Assets.illustrations.emptySearch,
           ),
         ),
       ];

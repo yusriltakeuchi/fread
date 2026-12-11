@@ -14,6 +14,7 @@ import 'package:fread/domain/entities/feed/article_card_entity.dart';
 import 'package:fread/domain/entities/search/search_entities.dart';
 import 'package:fread/domain/enums/app_enums.dart';
 import 'package:fread/domain/services/mirror_resolver.dart';
+import 'package:fread/gen/assets.gen.dart';
 import 'package:fread/injection/injector.dart';
 import 'package:fread/presentation/widgets/article/article_card_actions_sheet.dart';
 import 'package:fread/presentation/widgets/article/fread_image.dart';
@@ -166,7 +167,7 @@ class _CorpusViewState extends State<_CorpusView> {
             return FreadEmptyState(
               title: l10n.searchEmpty,
               body: l10n.corpusHint,
-              icon: TablerIcons.calendar,
+              illustration: Assets.illustrations.emptySearch,
               actionLabel: l10n.retry,
               onAction: () => context.read<CorpusCubit>().latest(
                 days: data.days,

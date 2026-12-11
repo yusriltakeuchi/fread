@@ -15,8 +15,10 @@ import 'package:fread/domain/entities/feed/article_card_entity.dart';
 import 'package:fread/domain/entities/search/search_entities.dart';
 import 'package:fread/domain/enums/app_enums.dart';
 import 'package:fread/domain/services/mirror_resolver.dart';
+import 'package:fread/gen/assets.gen.dart';
 import 'package:fread/l10n/app_localizations.dart';
 import 'package:fread/presentation/screens/article/article_screen.dart';
+import 'package:fread/presentation/screens/onboarding/onboarding_screen.dart';
 import 'package:fread/presentation/widgets/article/fread_article_card.dart';
 import 'package:fread/presentation/widgets/article/fread_image.dart';
 import 'package:fread/presentation/widgets/article/quick_reader_appearance_sheet.dart';
@@ -240,14 +242,14 @@ void main() {
       expect(selected, FeedFilter.trending);
     });
 
-    testWidgets('FreadEmptyState and FreadErrorState render icon, copy and action button', (tester) async {
+    testWidgets('FreadEmptyState and FreadErrorState render illustration/icon, copy and action button', (tester) async {
       var retried = false;
       await tester.pumpWidget(
         _localizedHost(
           Column(
             children: [
-              const FreadEmptyState(
-                icon: TablerIcons.books,
+              FreadEmptyState(
+                illustration: Assets.illustrations.emptyFeed,
                 title: 'Nothing here',
                 body: 'Save articles to read offline.',
               ),
@@ -262,6 +264,12 @@ void main() {
       );
       expect(find.text('Nothing here'), findsOneWidget);
       expect(find.text('Check your network.'), findsOneWidget);
+      final images = tester
+          .widgetList<Image>(find.byType(Image))
+          .map((img) => (img.image as AssetImage).assetName)
+          .toList();
+      expect(images, contains(Assets.illustrations.emptyFeed.path));
+      expect(images, contains(Assets.illustrations.errorState.path));
       await tester.tap(find.text('Retry now'));
       expect(retried, isTrue);
     });
@@ -590,7 +598,7 @@ void main() {
             matching: find.byType(SvgPicture),
           ),
         ),
-        FreadMark.lightAsset,
+        Assets.brand.markLight.path,
       );
       expect(
         svgAssetName(
@@ -600,7 +608,7 @@ void main() {
             matching: find.byType(SvgPicture),
           ),
         ),
-        FreadLogo.lightAsset,
+        Assets.brand.logoLight.path,
       );
 
       final darkTagline = tester.widget<Text>(
@@ -640,7 +648,7 @@ void main() {
             matching: find.byType(SvgPicture),
           ),
         ),
-        FreadMark.originalAsset,
+        Assets.brand.mark.path,
       );
       expect(
         svgAssetName(
@@ -650,7 +658,7 @@ void main() {
             matching: find.byType(SvgPicture),
           ),
         ),
-        FreadLogo.originalAsset,
+        Assets.brand.logo.path,
       );
 
       final lightWordmark = tester.widget<Text>(
@@ -714,7 +722,7 @@ void main() {
             matching: find.byType(SvgPicture),
           ),
         ),
-        FreadMark.originalAsset,
+        Assets.brand.mark.path,
       );
       expect(
         svgAssetName(
@@ -724,7 +732,7 @@ void main() {
             matching: find.byType(SvgPicture),
           ),
         ),
-        FreadMark.lightAsset,
+        Assets.brand.markLight.path,
       );
     });
   });
@@ -851,6 +859,58 @@ void main() {
         recordedDisplaySizes['baseline']!,
         lessThan(recordedDisplaySizes['large']!),
       );
+    });
+
+    testWidgets('OnboardingScreen renders all 3 Storyset illustrations cleanly across viewports', (tester) async {
+      final viewports = <(String, Size, Size)>[
+        ('compact', const Size(320, 568), const Size(375, 812)),
+        ('baseline', const Size(375, 812), const Size(375, 812)),
+        ('landscape', const Size(812, 375), const Size(812, 375)),
+      ];
+
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      for (final (label, size, designSize) in viewports) {
+        tester.view.physicalSize = Size(size.width * 2, size.height * 2);
+        tester.view.devicePixelRatio = 2.0;
+
+        await tester.pumpWidget(
+          _screenUtilApp(
+            designSize: designSize,
+            locale: const Locale('id'),
+            home: const OnboardingScreen(),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final expectedAssets = [
+          Assets.illustrations.onboardingUnlock,
+          Assets.illustrations.onboardingReading,
+          Assets.illustrations.onboardingOffline,
+        ];
+
+        for (var i = 0; i < expectedAssets.length; i++) {
+          final image = tester.widget<Image>(find.byType(Image).first);
+          final provider = image.image as AssetImage;
+          expect(
+            provider.assetName,
+            expectedAssets[i].path,
+            reason: 'Expected slide $i illustration in $label',
+          );
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: 'Overflow on onboarding slide $i in $label',
+          );
+          if (i < expectedAssets.length - 1) {
+            await tester.tap(find.text('Lanjut'));
+            await tester.pumpAndSettle();
+          }
+        }
+      }
     });
   });
 }

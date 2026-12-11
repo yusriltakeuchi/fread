@@ -3,6 +3,7 @@ import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_spacing.dart';
 import 'package:fread/core/design_system/app_typography.dart';
 import 'package:fread/core/extensions/l10n_ext.dart';
+import 'package:fread/gen/assets.gen.dart';
 import 'package:fread/presentation/widgets/common/fread_controls.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
@@ -105,6 +106,7 @@ class FreadEmptyState extends StatelessWidget {
     required this.title,
     this.body,
     this.icon = TablerIcons.inbox,
+    this.illustration,
     this.actionLabel,
     this.onAction,
   });
@@ -112,30 +114,41 @@ class FreadEmptyState extends StatelessWidget {
   final String title;
   final String? body;
   final IconData icon;
+  final AssetGenImage? illustration;
   final String? actionLabel;
   final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
+    final illustrationHeight = AppSetting.setHeight(156).clamp(120.0, 184.0);
     return Center(
       child: Padding(
         padding: EdgeInsets.all(AppSpacing.xxlW),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: EdgeInsets.all(AppSpacing.mdW),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceContainer,
-                borderRadius: AppRadius.largeRadius,
-                border: Border.all(color: AppColors.border),
+            if (illustration != null)
+              SizedBox(
+                height: illustrationHeight,
+                child: illustration!.image(
+                  fit: BoxFit.contain,
+                  excludeFromSemantics: true,
+                ),
+              )
+            else
+              Container(
+                padding: EdgeInsets.all(AppSpacing.mdW),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainer,
+                  borderRadius: AppRadius.largeRadius,
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Icon(
+                  icon,
+                  size: AppSetting.setWidth(28),
+                  color: AppColors.textTertiary,
+                ),
               ),
-              child: Icon(
-                icon,
-                size: AppSetting.setWidth(28),
-                color: AppColors.textTertiary,
-              ),
-            ),
             Space.h(AppSpacing.md),
             Text(
               title,
@@ -169,6 +182,7 @@ class FreadErrorState extends StatelessWidget {
   const FreadErrorState({
     super.key,
     required this.message,
+    this.illustration,
     this.onRetry,
     this.retryLabel,
     this.retryDisabled = false,
@@ -179,6 +193,7 @@ class FreadErrorState extends StatelessWidget {
   });
 
   final String message;
+  final AssetGenImage? illustration;
   final VoidCallback? onRetry;
   final String? retryLabel;
   final bool retryDisabled;
@@ -190,16 +205,21 @@ class FreadErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveRetry = retryLabel ?? context.l10n.retry;
+    final effectiveIllustration =
+        illustration ?? Assets.illustrations.errorState;
+    final illustrationHeight = AppSetting.setHeight(156).clamp(120.0, 184.0);
     return Center(
       child: Padding(
         padding: EdgeInsets.all(AppSpacing.xxlW),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              TablerIcons.alertTriangle,
-              size: AppSetting.setWidth(28),
-              color: AppColors.warning,
+            SizedBox(
+              height: illustrationHeight,
+              child: effectiveIllustration.image(
+                fit: BoxFit.contain,
+                excludeFromSemantics: true,
+              ),
             ),
             Space.h(AppSpacing.md),
             Text(

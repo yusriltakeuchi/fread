@@ -7,6 +7,7 @@ import 'package:fread/app.dart';
 import 'package:fread/config/env_config.dart';
 import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/utils/log_utils.dart';
+import 'package:fread/gen/assets.gen.dart';
 import 'package:fread/injection/injector.dart';
 
 bool _licensesRegistered = false;
@@ -52,12 +53,11 @@ void _registerFontLicenses() {
   if (_licensesRegistered) return;
   _licensesRegistered = true;
 
-  const fontAssets = <String, String>{
-    'Space Grotesk (SIL OFL 1.1)': 'assets/licenses/OFL-SpaceGrotesk.txt',
-    'Space Mono (SIL OFL 1.1)': 'assets/licenses/OFL-SpaceMono.txt',
-    'Literata (SIL OFL 1.1)': 'assets/licenses/OFL-Literata.txt',
-    'Ubuntu Font Family (Ubuntu Font Licence 1.0)':
-        'assets/licenses/UFL-Ubuntu.txt',
+  final fontAssets = <String, String>{
+    'Space Grotesk (SIL OFL 1.1)': Assets.licenses.oFLSpaceGrotesk,
+    'Space Mono (SIL OFL 1.1)': Assets.licenses.oFLSpaceMono,
+    'Literata (SIL OFL 1.1)': Assets.licenses.oFLLiterata,
+    'Ubuntu Font Family (Ubuntu Font Licence 1.0)': Assets.licenses.uFLUbuntu,
   };
 
   LicenseRegistry.addLicense(() async* {

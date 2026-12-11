@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:fread/core/design_system/app_colors.dart';
 import 'package:fread/core/design_system/app_spacing.dart';
 import 'package:fread/core/design_system/app_typography.dart';
 import 'package:fread/core/extensions/l10n_ext.dart';
+import 'package:fread/gen/assets.gen.dart';
 
 /// Surface context used to select the matching brand mark and wordmark palette.
 enum FreadBrandVariant {
@@ -111,11 +111,10 @@ class FreadMark extends StatelessWidget {
     this.variant = FreadBrandVariant.auto,
   });
 
-  static const String originalAsset = 'assets/brand/mark.svg';
-  static const String lightAsset = 'assets/brand/mark-light.svg';
-
-  static String assetFor(Brightness surfaceBrightness) =>
-      surfaceBrightness == Brightness.light ? originalAsset : lightAsset;
+  static SvgGenImage assetFor(Brightness surfaceBrightness) =>
+      surfaceBrightness == Brightness.light
+      ? Assets.brand.mark
+      : Assets.brand.markLight;
 
   final double size;
   final FreadBrandVariant variant;
@@ -124,8 +123,7 @@ class FreadMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final surface = _resolveBrandSurfaceBrightness(context, variant);
     final scaledSize = AppSetting.setWidth(size);
-    return SvgPicture.asset(
-      assetFor(surface),
+    return assetFor(surface).svg(
       width: scaledSize,
       height: scaledSize,
       semanticsLabel: context.l10n.appName,
@@ -141,11 +139,10 @@ class FreadLogo extends StatelessWidget {
     this.variant = FreadBrandVariant.auto,
   });
 
-  static const String originalAsset = 'assets/brand/logo.svg';
-  static const String lightAsset = 'assets/brand/logo-light.svg';
-
-  static String assetFor(Brightness surfaceBrightness) =>
-      surfaceBrightness == Brightness.light ? originalAsset : lightAsset;
+  static SvgGenImage assetFor(Brightness surfaceBrightness) =>
+      surfaceBrightness == Brightness.light
+      ? Assets.brand.logo
+      : Assets.brand.logoLight;
 
   final double size;
   final FreadBrandVariant variant;
@@ -154,8 +151,7 @@ class FreadLogo extends StatelessWidget {
   Widget build(BuildContext context) {
     final surface = _resolveBrandSurfaceBrightness(context, variant);
     final scaledSize = AppSetting.setWidth(size);
-    return SvgPicture.asset(
-      assetFor(surface),
+    return assetFor(surface).svg(
       width: scaledSize,
       height: scaledSize,
       semanticsLabel: context.l10n.appName,

@@ -40,6 +40,7 @@ fread is a reading app, not a social feed. Application chrome must feel **calm, 
 8. **Telemetry numbers are always mono.** Unlocked count, reading minutes, search scores, cache size, mirror latency.
 9. **No decorative button icons (Anti-Slop).** Labeled CTA buttons (`FreadButton`, `TextButton`) are **text-only by default** — do not attach decorative trailing/leading arrows (`arrowRight`), `sparkles`, or icons that merely repeat the button label (`search` on "Search", `download` on "Download", `refresh` on "Retry"). Use icons only for icon-only actions (`IconButton`), list/sheet rows (`FreadSheetAction`, `FreadSettingRow`), or inline loading spinners.
 10. **100% responsive sizing (`flutter_screenutil`).** Never use raw unscaled numbers for UI spacing, font sizes, radii, or icon sizes — use `Space.w/h`, `AppSetting.setWidth/setHeight/setFontSize/setRadius`, `AppSpacing.*W/*H`, `AppRadius.*Radius`, and dynamic `AppTypography.*` getters. Clamp interactive hit targets to `>= 44.0` dp. Keep `AppConfig.readerMaxWidth` (`640`) unscaled for optimal tablet/landscape line measure.
+11. **Always load assets via FlutterGen (`Assets.*`).** Never hardcode raw `'assets/...'` path strings or indexed path lists in `lib/` or `test/`. Always import `package:fread/gen/assets.gen.dart` and call generated accessors (`Assets.illustrations.onboardingUnlock.image(...)`, `Assets.brand.markLight.svg(...)`, `Assets.licenses.oFLSpaceGrotesk`, `.provider()`, `.path`). Re-run `dart run build_runner build` whenever adding or renaming assets.
 
 ---
 
@@ -289,8 +290,8 @@ Sizes: 16 (inline), 20 (buttons), 24 (nav), 28 (empty states). Color follows tex
 | `FreadSegmentedControl` | Search modes, library tabs, language, line-height & alignment selectors |
 | `FreadNavigationBar` | Docked 4-tab bar with sculpted concave center `+` unlock notch |
 | `FreadSectionHeader` | Uppercase mono section header + optional trailing widget |
-| `FreadEmptyState` | Icon, title, description, optional action |
-| `FreadErrorState` | `displayMessage`, retry, optional secondary/tertiary actions |
+| `FreadEmptyState` | Storyset illustration (`Assets.illustrations.*`) or fallback icon, title, description, optional action |
+| `FreadErrorState` | Storyset error illustration (`Assets.illustrations.errorState` default), `displayMessage`, retry, optional secondary/tertiary actions |
 | `FreadLoadingState` | Shimmer skeleton cards for feed/search/article |
 | `showFreadSnackBar` | Floating snackbar with `UniqueKey()` (Hero-safe) + undo/retry action |
 | `showFreadSheet` / `showFreadCustomSheet` | Modal bottom sheet with responsive handle, title, `FreadSheetAction` rows |
@@ -457,3 +458,4 @@ ABOUT
 | Keep CTA buttons clean & text-only | Add decorative `arrowRight`/`sparkles` or redundant icons on labeled buttons |
 | Scale UI via `AppSetting`, `Space`, `AppSpacing`, `AppRadius`, `AppTypography` | Hardcode raw unscaled pixel sizes in widgets or screens |
 | Match brand mark variant to surface (`mark-light.svg` on dark, `mark.svg` on white) | Place the dark-ink `mark.svg` directly on a dark `#0C0E0C` background |
+| Load all images, SVGs, and license files via `Assets.*` (`flutter_gen`) | Hardcode raw `'assets/...'` strings or index into manual asset path lists |

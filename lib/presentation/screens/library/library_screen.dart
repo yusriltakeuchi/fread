@@ -13,6 +13,7 @@ import 'package:fread/core/parsing/text_utils.dart';
 import 'package:fread/core/utils/date_utils.dart';
 import 'package:fread/domain/entities/library/library_entities.dart';
 import 'package:fread/domain/enums/app_enums.dart';
+import 'package:fread/gen/assets.gen.dart';
 import 'package:fread/presentation/widgets/article/article_card_actions_sheet.dart';
 import 'package:fread/presentation/widgets/article/fread_article_card.dart';
 import 'package:fread/presentation/widgets/common/fread_badge.dart';
@@ -230,7 +231,7 @@ class _LibraryScreenState extends State<LibraryScreen>
         FreadEmptyState(
           title: l10n.noFavorites,
           body: l10n.noFavoritesBody,
-          icon: TablerIcons.heart,
+          illustration: Assets.illustrations.emptyFavorites,
         ),
       ];
     }
@@ -293,7 +294,7 @@ class _LibraryScreenState extends State<LibraryScreen>
         FreadEmptyState(
           title: l10n.noOffline,
           body: l10n.noOfflineBody,
-          icon: TablerIcons.download,
+          illustration: Assets.illustrations.emptyOffline,
         ),
       ];
     }
@@ -373,7 +374,7 @@ class _LibraryScreenState extends State<LibraryScreen>
         FreadEmptyState(
           title: l10n.noHistory,
           body: l10n.noHistoryBody,
-          icon: TablerIcons.history,
+          illustration: Assets.illustrations.emptyHistory,
         ),
       ];
     }
@@ -419,7 +420,7 @@ class _LibraryScreenState extends State<LibraryScreen>
         FreadEmptyState(
           title: l10n.noHistory,
           body: l10n.noHistoryBody,
-          icon: TablerIcons.history,
+          illustration: Assets.illustrations.emptyHistory,
         )
       else
         for (final entry in filtered)

@@ -369,13 +369,14 @@ Generated files are **never** edited manually: `*.freezed.dart`, `*.g.dart`, `ro
 | SpaceMono | `assets/fonts/SpaceMono-*.ttf` | Telemetry |
 | Literata | `assets/fonts/Literata-*.ttf` | Reader serif (OFL) |
 | Brand | `assets/brand/` | `mark.svg` (original), `mark-light.svg` (for dark surfaces), `logo.svg`, `logo-light.svg`, `app-icon.svg`, `app-icon.png` |
-| Illustrations | `assets/illustrations/` | Empty states (SVG) |
+| Illustrations | `assets/illustrations/` | Unified Storyset transparent PNG pack (`onboarding_unlock/reading/offline` 960×720; `empty_feed/search/favorites/offline/history` & `error_state` 720×540) — loaded strictly via `Assets.illustrations.*` |
 
 Rules:
 - All fonts are **local**; no runtime fetch (avoids Google Fonts network calls & privacy concerns).
 - Ship font license files in `assets/licenses/` and show them in `AboutScreen`.
 - Total font asset size target < 1.5 MB.
-- No large raster images; illustrations use SVG.
+- **Asset references MUST use FlutterGen (`lib/gen/assets.gen.dart`)**: import `package:fread/gen/assets.gen.dart` and reference `Assets.illustrations.*`, `Assets.brand.*`, `Assets.licenses.*` (`.image(...)`, `.svg(...)`, `.provider()`, `.path`). Raw `'assets/...'` path strings in Dart code are forbidden.
+- After adding, removing, or renaming any file under `assets/`, run `dart run build_runner build` (or `make gen`) so `lib/gen/assets.gen.dart` stays in sync. `flutter_gen_runner` is configured in `pubspec.yaml` with `integrations: flutter_svg: true`.
 
 ---
 

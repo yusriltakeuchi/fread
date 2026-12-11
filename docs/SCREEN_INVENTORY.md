@@ -134,8 +134,8 @@ Rules:
 
 **Layout:**
 - Header: light `FreadMark` (`mark-light.svg`) + `FreadWordmark` + `Skip` text button.
-- `PageView` with 3 pages, pill dot indicator.
-- Each page: Tabler icon (`40.w`), grotesk display title, Ubuntu description.
+- `PageView` with 3 pages, pill dot indicator, precached Storyset-style transparent PNG illustrations via FlutterGen (`Assets.illustrations.onboardingUnlock`, `Assets.illustrations.onboardingReading`, `Assets.illustrations.onboardingOffline`).
+- Portrait: centered 4:3 Storyset illustration above grotesk display title and Ubuntu description (scrollable when needed). Landscape: balanced 2-column row (illustration left, copy right).
 - Footer: progress dots + clean text-only `Next` / `Start` lime button (no decorative arrow icon).
 
 **Content:**

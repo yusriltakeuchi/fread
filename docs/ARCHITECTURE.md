@@ -177,6 +177,9 @@ lib/
 │   ├── app_config.dart                    # Pure Dart compile-time & runtime constants (no Flutter UI imports)
 │   └── env_config.dart                    # MIRROR_BASE_URL, TIMEOUT, CACHE_BUDGET
 │
+├── gen/
+│   └── assets.gen.dart                    # FlutterGen type-safe Assets.* (PNG/SVG/license accessors; never hardcode 'assets/...')
+│
 ├── l10n/
 │   ├── app_id.arb                         # Template (Indonesian)
 │   ├── app_en.arb                         # English translation

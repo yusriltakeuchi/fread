@@ -10,6 +10,7 @@ import 'package:fread/core/extensions/l10n_ext.dart';
 import 'package:fread/core/extensions/state_ext.dart';
 import 'package:fread/core/networks/failure.dart';
 import 'package:fread/domain/enums/app_enums.dart';
+import 'package:fread/gen/assets.gen.dart';
 import 'package:fread/presentation/widgets/article/article_card_actions_sheet.dart';
 import 'package:fread/presentation/widgets/article/fread_article_card.dart';
 import 'package:fread/presentation/widgets/common/fread_brand.dart';
@@ -183,7 +184,7 @@ class _FeedScreenState extends State<FeedScreen>
           child: FreadEmptyState(
             title: data.isFeedEmpty ? l10n.mirrorEmptyFeed : l10n.noArticles,
             body: l10n.noArticlesBody,
-            icon: TablerIcons.inbox,
+            illustration: Assets.illustrations.emptyFeed,
             actionLabel: l10n.retry,
             onAction: () => context.read<FeedCubit>().refresh(),
           ),

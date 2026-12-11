@@ -44,7 +44,7 @@ class _SplashScreenState extends State<SplashScreen> {
       Future<void>.delayed(AppConfig.splashMinimum),
     ]);
     await shareReady.timeout(
-      const Duration(milliseconds: 700),
+      const Duration(seconds: 2),
       onTimeout: () {},
     );
 
