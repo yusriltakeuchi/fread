@@ -141,7 +141,7 @@ class ReaderPalette {
 
 Rules:
 - Metadata (author, date) uses `textSecondary`, not lime, so it does not compete with the content.
-- Links inside articles use `link` + a thin underline.
+- Links inside articles use `link` color without underline (`text-decoration: none`) for clean prose.
 - Blockquotes use a 3px left border in `link` at 40% opacity (solid color, not a gradient).
 - Code blocks use `SpaceMono` 13 sp, padding 12, radius 8.
 
@@ -287,13 +287,13 @@ Sizes: 16 (inline), 20 (buttons), 24 (nav), 28 (empty states). Color follows tex
 | `FreadBadge` | Small pill badge: `Offline`, `Corpus`, `Verified`, `Unverified`, storage size |
 | `FreadSearchField` | Search input with icon, clear, submit |
 | `FreadTextField` | URL input with inline validation + paste/clear suffix |
-| `FreadSegmentedControl` | Search modes, library tabs, language, line-height & alignment selectors |
+| `FreadSegmentedControl` | Search modes, library tabs, line-height & alignment selectors |
 | `FreadNavigationBar` | Docked 4-tab bar with sculpted concave center `+` unlock notch |
 | `FreadSectionHeader` | Uppercase mono section header + optional trailing widget |
 | `FreadEmptyState` | Storyset illustration (`Assets.illustrations.*`) or fallback icon, title, description, optional action |
 | `FreadErrorState` | Storyset error illustration (`Assets.illustrations.errorState` default), `displayMessage`, retry, optional secondary/tertiary actions |
 | `FreadLoadingState` | Shimmer skeleton cards for feed/search/article |
-| `showFreadSnackBar` | Floating snackbar with `UniqueKey()` (Hero-safe) + undo/retry action |
+| `showFreadSnackBar` | Floating snackbar with `UniqueKey()` (Hero-safe), `persist: false` (always auto-hides even with action buttons), returns `ScaffoldFeatureController` for screen-exit cleanup |
 | `showFreadSheet` / `showFreadCustomSheet` | Modal bottom sheet with responsive handle, title, `FreadSheetAction` rows |
 | `showFreadConfirm` | Destructive/standard confirmation dialog |
 | `FreadGroup` / `FreadSettingRow` | Settings section card + hairline-separated rows |

@@ -4,7 +4,7 @@ Welcome to the official documentation repository for **fread** — a calm, fast,
 
 Structure, architecture, and the dependency baseline strictly follow **`tuner-mobile`**. Data fetching and parsing logic is a **Dart rewrite** of the Python **`freedium`** engine (`client.py`, `models.py`, `devalue.py`, `corpus.py`). That rewrite runs **entirely on the device**: fread has no backend, so the mobile app itself performs every scrape, devalue decode, sitemap scan, and cache write. User-facing feature coverage adopts **`birmehto/Freedium`** (favorites, offline, reader themes, multi-mirror fallback, share intent) remapped onto the DDD/BLoC architecture above.
 
-> **Repository status:** implemented (v1 candidate) — all 15 screens, pure-Dart parsers, 3-tier cache, flavors (`dev`/`staging`/`prod`), CI, Makefile, and full ID/EN localization are in place. `flutter analyze` passes with 0 issues and all **123 tests** pass (`core/parsing` 87.3%, `domain` 81.5%, overall 62.3% non-generated line coverage).
+> **Repository status:** **v1.0.0 released (MIT)** — all **16 screens** (15 leaf + `MainScreen`), pure-Dart parsers, 3-tier cache, Android & iOS share-in (native iOS Share Extension), in-app browser with automatic Medium article interception, `flutter_screenutil` responsive sizing, `flutter_gen` typed assets, flavors (`dev`/`staging`/`prod`), signed Android APKs & iOS `ad-hoc` IPA, CI, Makefile, and full ID/EN localization are in place. `flutter analyze` passes with 0 issues and **142 tests** cover parsing, infrastructure, cubits, and UI.
 
 ---
 
@@ -15,7 +15,7 @@ Structure, architecture, and the dependency baseline strictly follow **`tuner-mo
 | **[Architecture (ARCHITECTURE.md)](ARCHITECTURE.md)** | DDD architecture, directory structure, data flow, DI, routing, caching | Domain/infrastructure/bloc/presentation layers, parser rewrite, 3-tier cache |
 | **[Feature Catalog (FEATURES.md)](FEATURES.md)** | All functional features `FR-001`–`FR-200` | Feed, reader, 3 search modes, corpus, library, reader themes, mirror fallback |
 | **[Data Models (DATA_MODELS.md)](DATA_MODELS.md)** | Enums, Freezed entities, persistence schema, file contracts | `ArticleCardEntity`, `ArticleEntity`, `SearchCriteriaEntity`, `MirrorSourceEntity` |
-| **[Screen Inventory (SCREEN_INVENTORY.md)](SCREEN_INVENTORY.md)** | AutoRoute registry and per-screen details | 15 screens (14 leaf + `MainScreen` shell with 4 tabs) |
+| **[Screen Inventory (SCREEN_INVENTORY.md)](SCREEN_INVENTORY.md)** | AutoRoute registry and per-screen details | 16 screens (15 leaf + `MainScreen` shell with 4 tabs) |
 | **[Design System (DESIGN_SYSTEM.md)](DESIGN_SYSTEM.md)** | Color tokens, typography, spacing, components, reader themes | Dark-only chrome, 5 reading surfaces, tri-font + Literata |
 | **[Source Integration (API_INTEGRATION.md)](API_INTEGRATION.md)** | Mirror HTML/RSS/sitemap contracts and error mapping | Endpoints, devalue payloads, error table, retry/backoff, mirror catalog |
 | **[System Analysis (SYSTEM_ANALYSIS.md)](SYSTEM_ANALYSIS.md)** | Python `freedium` engine + `birmehto/Freedium` app analysis | **Python → Dart rewrite matrix** per method, concurrency, parity |

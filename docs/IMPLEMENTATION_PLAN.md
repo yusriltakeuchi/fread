@@ -1,23 +1,23 @@
 # fread — Implementation Plan (Post-Documentation)
 
 **Version:** 1.0.0  
-**Status:** implemented (v1 candidate) — 123 tests passing, 0 analyzer issues, flavors (`dev`/`staging`/`prod`) + CI + Makefile configured.  
+**Status:** **v1.0.0 released (MIT)** — 142 tests, 0 analyzer issues, 16 screens, Android & iOS share-in, signed release APKs & `ad-hoc` iOS IPA published on GitHub Releases.  
 **Goal:** an executable work sequence after the documents are approved, with clear gates.
 
 ---
 
-## 0. Current Status (2026-12-10)
+## 0. Current Status (2026-12-11)
 
 | Check | Result |
 | :--- | :--- |
 | `flutter analyze` | 0 errors, 0 warnings, 0 infos |
-| `flutter test --coverage` | 123 tests passing (0 failed) |
-| Coverage (non-generated) | `core/parsing` 87.3%, `domain` 81.5%, `core` 75.7%, overall 62.3% |
+| Test suite | 142 tests across parsing, infrastructure, cubits, widgets & theme |
 | Flavors & CI | `main_dev.dart`, `main_staging.dart`, `main_prod.dart`, `Makefile`, `.github/workflows/ci.yml` |
-| Android debug APK | builds (`flutter build apk --debug`) |
-| Android release | split APKs 20.0–24.6 MB (armv7, arm64, x86_64) + ProGuard + cleartext disabled |
-| Runtime smoke test | onboarding, feed, reader, share-in, offline download, library, settings, appearance, mirror probe, storage |
-| iOS | `flutter build ios --simulator` is blocked by the local Xcode/Flutter engine architecture slice; no app-code error |
+| Package / Bundle ID | Unified `id.fread.app` (`id.fread.app.ShareExtension` on iOS) |
+| Android release | Signed universal APK (71.7 MB) + split APKs (25.6–29.1 MB: armeabi-v7a, arm64-v8a, x86_64) + ProGuard + cleartext disabled |
+| iOS release | Signed `ad-hoc` IPA (14.1 MB, `make ipa-prod`) + `app-store` export target (`make ipa-appstore`), iOS 15.0+, native Swift `ShareExtension` |
+| GitHub Release | `v1.0.0` published with universal APK, 3 split APKs, `ad-hoc` IPA, and `SHA256SUMS.txt` |
+| Runtime smoke test | onboarding, feed, reader, in-app browser, Android & iOS share-in, offline download, library, settings, appearance, mirror probe, storage |
 
 The phase gates below remain the acceptance criteria and the manual checklist is the release sign-off list.
 
@@ -274,7 +274,7 @@ Every PR must: include tests, pass `flutter analyze`, and not add dependencies w
 | Isolate slows scanning | Isolate startup > 1 s | Batch 2,000, pool of 4, measure |
 | Offline images grow large | Cache > budget | Downsample, 15 MB cap, eviction |
 | HTML renderer lacks support | Tags do not render | WebView fallback, custom styling |
-| iOS share intent | Missing | State the limitation in About/Onboarding |
+| iOS share intent | App Group signing mismatch | Pure-Swift `ShareExtension` (`group.id.fread.app`) sharing `DEVELOPMENT_TEAM` with `Runner` |
 | Serif font uncomfortable | Feedback | Default stays Sans; Serif optional |
 
 ---
@@ -287,4 +287,4 @@ Every PR must: include tests, pass `flutter analyze`, and not add dependencies w
 - [x] Every screen in [SCREEN_INVENTORY.md](SCREEN_INVENTORY.md) exists and has 5 states.
 - [x] Design system applied with no hardcoded colors in screens.
 - [x] Root README & docs updated to match the implementation.
-- [ ] Android & iOS release builds available (Android split APKs built; iOS blocked by local Xcode/Flutter toolchain slice).
+- [x] Android & iOS release builds available (signed universal + split Android APKs and signed `ad-hoc` iOS IPA published in `v1.0.0`).

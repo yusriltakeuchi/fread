@@ -149,15 +149,15 @@ flutter:
 | **Added** | `html` | Parse HTML fragments (images, text) |
 | **Added** | `xml` | Parse RSS & sitemaps |
 | **Added** | `share_plus` | Share-out |
-| **Added** | `receive_sharing_intent` | Android share-in |
+| **Added** | `receive_sharing_intent` | Android & iOS share-in |
 | **Added** | `url_launcher` | Open original/browser |
 | **Added asset** | Literata | Reader serif font |
 
 ### 1.2 Version Notes
 
 - All core versions **follow tuner** to keep behavior & APIs consistent.
-- `webview_flutter ^4.14.1` requires Android `minSdk 21` and iOS 12+.
-- `receive_sharing_intent ^1.9.0` requires an Android intent filter; the iOS share extension is **not** used in v1.
+- `webview_flutter ^4.14.1` requires Android `minSdk 21` and iOS 12+ (app targets iOS 15.0+).
+- `receive_sharing_intent ^1.9.0` powers share-in on **both Android** (`ACTION_SEND` intent filter) **and iOS** (native pure-Swift `ShareExtension` target via App Group `group.id.fread.app` + URL scheme `ShareMedia-id.fread.app` + `SceneDelegate.swift` URL forwarding).
 - `flutter_widget_from_html_core` is chosen because it is pure Dart (works offline and is testable), with no WebView.
 - If `pub` cannot resolve versions, run `flutter pub upgrade --major-versions` **only** for the conflicting packages, and record the change in this document.
 
@@ -231,40 +231,28 @@ flutter run --flavor dev -t lib/main_dev.dart \
 ## 3. Makefile
 
 ```makefile
-.PHONY: get gen gen-watch analyze format test test-parser build-android build-ios clean
-
-get:
-	flutter pub get
-
-gen:
-	dart run build_runner build --delete-conflicting-outputs
-
-gen-watch:
-	dart run build_runner watch --delete-conflicting-outputs
-
-analyze:
-	flutter analyze
-
-format:
-	dart format lib test
-
-test:
-	flutter test
-
-test-parser:
-	flutter test test/core/parsing
-
-build-android:
-	flutter build apk --release --flavor prod -t lib/main_prod.dart
-
-build-ios:
-	flutter build ios --release --flavor prod -t lib/main_prod.dart
-
-clean:
-	flutter clean && flutter pub get
+make setup          # Install deps + generate l10n & Freezed/AutoRoute/FlutterGen code
+make l10n           # Run flutter gen-l10n
+make gen            # Run flutter gen-l10n + build_runner
+make gen-watch      # Watch build_runner
+make run / run-dev  # Run dev entrypoint (auto-detects Android --flavor vs iOS)
+make run-staging    # Run staging entrypoint
+make run-prod       # Run prod entrypoint in release mode
+make run-android    # Run dev flavor explicitly on Android
+make run-ios        # Run dev entrypoint explicitly on iOS
+make analyze        # Run flutter analyze
+make format         # Format lib/ and test/
+make test           # Run all tests (with loopback NO_PROXY guard)
+make test-cov       # Run all tests with coverage
+make test-parser    # Run parser tests only (test/parsing)
+make apk-prod       # Build split-per-ABI release APKs for prod flavor (alias: build-android)
+make apk-universal  # Build single universal release APK for prod flavor
+make ipa-prod       # Build ad-hoc signed release IPA for direct iOS install (alias: build-ios)
+make ipa-appstore   # Build App Store Connect release IPA
+make clean          # flutter clean && flutter pub get
 ```
 
-> Note: `--flavor` only works when `android/app/build.gradle` and the Xcode scheme already define the `dev/staging/prod` flavors. In the early phase, a single `dev` flavor is fine; add the rest during implementation.
+> Note: Android defines `dev`, `staging`, and `prod` product flavors in `android/app/build.gradle.kts` (application ID `id.fread.app`, with `.dev`/`.staging` suffixes for non-prod). iOS uses `Runner.xcscheme` without `--flavor`, so `make run-*` auto-detects the target platform.
 
 ---
 
@@ -337,20 +325,29 @@ Generated files are **never** edited manually: `*.freezed.dart`, `*.g.dart`, `ro
 </application>
 ```
 
+- Package / Application ID: `id.fread.app` (`id.fread.app.dev` / `id.fread.app.staging` for non-prod flavors).
 - `minSdk 21`, `compileSdk 37` (`receive_sharing_intent` requires SDK 37), `targetSdk` follows the latest Flutter.
 - No storage/camera/location permissions.
 - `launchMode="singleTop"` so a hot share does not create a new instance.
-- Release: minify + shrink resources; keep Flutter's default ProGuard rules.
+- Release signing: reads `android/key.properties` pointing to `android/app/key.jks` (both gitignored; falls back cleanly to debug signing when absent in CI/fork builds).
+- Release shrinking: minify + shrink resources enabled with `android/app/proguard-rules.pro` (includes `-dontwarn com.google.android.play.core.**` for Flutter's deferred components stub under R8).
 
-### 5.2 iOS (`ios/Runner/Info.plist`)
+### 5.2 iOS (`ios/Runner/` & `ios/ShareExtension/`)
 
+- Unified Bundle Identifiers: `id.fread.app` (`Runner`), `id.fread.app.ShareExtension` (`ShareExtension`), `id.fread.app.RunnerTests` (`RunnerTests`).
+- Minimum deployment target: **iOS 15.0** across `Runner`, `ShareExtension`, and CocoaPods (`Podfile`).
 - `NSAppTransportSecurity` default (HTTPS only; the primary mirror is HTTPS).
-- No share extension in v1.
+- **Native Share Extension (`ios/ShareExtension/`)**:
+  - Pure Swift (`ShareViewController.swift`, zero CocoaPods / no FlutterEngine embedded) registered for `public.url`, `public.plain-text`, and `public.text`.
+  - Shared App Group `group.id.fread.app` declared in both `ios/Runner/Runner.entitlements` and `ios/ShareExtension/ShareExtension.entitlements` (`CUSTOM_GROUP_ID = group.id.fread.app` in `project.pbxproj`).
+  - Encodes shared URLs/text into `UserDefaults(suiteName: "group.id.fread.app")` under `ShareKey` (wire-compatible with `receive_sharing_intent`) and opens `ShareMedia-$(PRODUCT_BUNDLE_IDENTIFIER):share`.
+  - `ios/Runner/SceneDelegate.swift` forwards both cold-launch (`scene(_:willConnectTo:options:)`) and warm (`scene(_:openURLContexts:)`) URLs to `AppDelegate.application(_:open:options:)`.
+- **IPA Export**:
+  - `make ipa-prod` exports an **`ad-hoc`** IPA (`--export-method ad-hoc`) so registered test devices and sideload tools can install it directly without hitting `0xe800801f` (App Store Connect profile error).
+  - `make ipa-appstore` exports an **`app-store`** IPA for TestFlight / App Store Connect uploads.
 - Asset fonts are registered automatically via `pubspec.yaml` (Flutter); no `UIAppFonts` needed.
-- `LSApplicationQueriesSchemes` is not required for `https`.
-- Minimum iOS 12 (following `webview_flutter`).
 
-> **Toolchain note:** on some Xcode 27 / Flutter 3.44 combinations, `flutter build ios --simulator` requests `arm64 x86_64` but copies an arm64-only engine slice, then reports `Flutter.framework does not contain architectures "arm64 x86_64"`. This is a local engine/Xcode slicing issue, not an app-code error. Build for a physical device or use a matching Xcode/Flutter pair.
+> **Toolchain note:** on some Xcode 27 / Flutter 3.44 combinations, `flutter build ios --simulator` requests `arm64 x86_64` but copies an arm64-only engine slice, then reports `Flutter.framework does not contain architectures "arm64 x86_64"`. Physical device and `flutter build ipa --release` archives build cleanly.
 
 ### 5.3 Web / Desktop
 
@@ -370,6 +367,7 @@ Generated files are **never** edited manually: `*.freezed.dart`, `*.g.dart`, `ro
 | Literata | `assets/fonts/Literata-*.ttf` | Reader serif (OFL) |
 | Brand | `assets/brand/` | `mark.svg` (original), `mark-light.svg` (for dark surfaces), `logo.svg`, `logo-light.svg`, `app-icon.svg`, `app-icon.png` |
 | Illustrations | `assets/illustrations/` | Unified Storyset transparent PNG pack (`onboarding_unlock/reading/offline` 960×720; `empty_feed/search/favorites/offline/history` & `error_state` 720×540) — loaded strictly via `Assets.illustrations.*` |
+| Repo marketing | `brand/readme-banner.png`, `docs/screenshots/` | README editorial banner (`2400×1120`) and app screenshots (not bundled in mobile binaries) |
 
 Rules:
 - All fonts are **local**; no runtime fetch (avoids Google Fonts network calls & privacy concerns).
@@ -472,7 +470,7 @@ Merge gates:
 | Constraint | Impact | Notes |
 | :--- | :--- | :--- |
 | Third-party mirror | Can change/die | Fallback + offline |
-| `receive_sharing_intent` is Android-only | No share-in on iOS | Documented in onboarding |
+| iOS App Group signing | Device/IPA builds require Apple Developer Team provisioning | Both `Runner` (`id.fread.app`) and `ShareExtension` (`id.fread.app.ShareExtension`) must share the same `DEVELOPMENT_TEAM` and App Group `group.id.fread.app` |
 | Web build unsupported | `dart:io` | Mobile only |
 | No backend (all scraping in-app) | No sync; parsing/CPU cost is on the device | `ApiClient` + parsers ship in the app; heavy work runs in isolates |
 | Large sitemap corpus | Data usage | Date window + cache + limit |

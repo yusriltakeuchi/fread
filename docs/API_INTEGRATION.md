@@ -475,11 +475,12 @@ class ShareIntentService {
 ```
 
 Rules:
-- Android only; other platforms return immediately.
+- Supported on **Android & iOS** (`Platform.isAndroid || Platform.isIOS`); desktop/web platforms return immediately.
+- **Android**: receives `ACTION_SEND` (`text/plain`) via `AndroidManifest.xml` (`launchMode="singleTop"`).
+- **iOS**: receives URLs/text via the pure-Swift zero-dependency `ShareExtension` target (`ios/ShareExtension/ShareViewController.swift`), which encodes a `receive_sharing_intent`-compatible payload into `UserDefaults(suiteName: "group.id.fread.app")` under `ShareKey` and opens `ShareMedia-id.fread.app:share`; `ios/Runner/SceneDelegate.swift` forwards cold/warm URLs to `AppDelegate.application(_:open:options:)` for `receive_sharing_intent`.
 - `extractFirstUrl` accepts text + prose; take the first http(s) URL, strip trailing punctuation.
-- `fromLaunchIntent = true` is deduped against `lastSharedUrl` (Android re-sends the intent on restore).
+- `fromLaunchIntent = true` is deduped against `lastSharedUrl` (prevents duplicate opens on restore).
 - `reset()` is always called after reading the initial intent.
-- iOS does not use a share extension in v1.
 
 ---
 

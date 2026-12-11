@@ -40,7 +40,7 @@
 **Goal:** explain the product's value without forcing a login, then set initial preferences.
 
 **Flow:**
-1. `SplashScreen` loads `AppSettingsEntity`, `ReaderPreferencesEntity`, mirror health, and a cold share intent (Android).
+1. `SplashScreen` loads `AppSettingsEntity`, `ReaderPreferencesEntity`, mirror health, and a cold share intent (Android & iOS).
 2. If `onboardingDone == false` → `OnboardingScreen`.
 3. 3 slides:
    - **Read without a paywall** — paste a Medium link, fread picks a mirror.
@@ -51,7 +51,7 @@
 
 **Rules:**
 - Onboarding does not request notification permission.
-- The share-intent permission is not requested on iOS (Android-only feature).
+- Share-in works on both Android (`ACTION_SEND`) and iOS (`ShareExtension`) without requesting extra permissions.
 - If restoring a cold share intent yields a valid URL, onboarding is **skipped** and `ArticleScreen` opens directly.
 
 **Acceptance:**
@@ -218,7 +218,7 @@ convert(target) = "{mirrorBase}/{canonicalOriginalUrl}"
 - The article body renders from **HTML** with `flutter_widget_from_html_core`, using the active reading-theme tokens.
 - Markdown is stored as a text/plain fallback (for search & export), **not** the primary render path.
 - Images render with `cached_network_image`; shimmer placeholder; error placeholder.
-- Links inside the article: medium.com → open a new `ArticleScreen`; other domains → `url_launcher`.
+- Links inside the article render without underline (`text-decoration: none`): `#heading` anchors jump in-page; Medium article links (including mirror-wrapped and custom-domain hex-ID Medium posts via `UrlNormalizer.isMediumArticleUrl`) open a new `ArticleScreen`; other HTTP(S) domains open inside `InAppBrowserScreen` (`/browser`), which also intercepts Medium redirects/links back into `ArticleScreen`; non-HTTP schemes use `url_launcher`.
 - Tables, blockquotes, code blocks, lists, headings are styled per the design system.
 - No ads, recommendations, or mirror elements beyond the metadata.
 
@@ -501,13 +501,13 @@ convert(target) = "{mirrorBase}/{canonicalOriginalUrl}"
 - **Copy link**: canonical Medium URL (default) / mirror URL.
 - **Open original**: `url_launcher` to `originalUrl`.
 - **Open in mirror**: `url_launcher` to `freediumUrl` (external browser).
-- **Share to fread** (Android): `text/plain` intent with one URL.
+- **In-app browser**: article body links and About links open in `InAppBrowserScreen` (`/browser`) with toolbar controls and automatic Medium article interception.
+- **Share to fread** (Android & iOS): Android `text/plain` `ACTION_SEND` intent and native iOS `ShareExtension` (`group.id.fread.app` + `ShareMedia-id.fread.app:share`).
 - If the shared payload does not contain a valid Medium URL → `Unrecognized link` snackbar; the app stays on the current screen.
 
 **Acceptance:**
 - [ ] Share-out does not leak tracking params.
-- [ ] Share-in from another app opens the article within < 2 seconds after the app is active.
-- [ ] iOS does not show unsupported share-in entries.
+- [ ] Share-in from another app opens the article within < 2 seconds after the app is active (Android & iOS).
 
 ---
 
@@ -560,19 +560,20 @@ Additional rules:
 
 ## 18. `FR-180` About & Support
 
-- App version + build number (`package_info_plus` is **not** used; use `--dart-define`/`AppConfig` constants to keep dependencies lean, or add it if approved).
-- Data sources & credits: Freedium, Medium sitemap, open-source projects.
+- App version + build number (`package_info_plus` is **not** used; use `--dart-define`/`AppConfig` constants to keep dependencies lean).
+- Author (`@yusriltakeuchi`) & GitHub repository (`github.com/yusriltakeuchi/fread`) rows opening in `InAppBrowserScreen`.
+- Data sources & credits: Freedium, Medium sitemap, open-source projects, local fonts.
 - Disclaimer: fread does not host content; content belongs to the authors.
-- Support dialog: rate (store link placeholder), report a bug (GitHub/email), copy diagnostics (version, selected mirror, health status, last error code — without full article URLs).
-- Library licenses (static text page).
+- Support dialog: report a bug (GitHub), copy diagnostics (version, selected mirror, health status, last error code — without full article URLs).
+- License: **MIT** (`LICENSE`) + library licenses page.
 
 ---
 
 ## 19. `FR-200` Localization
 
-- ARB template: `app_id.arb` (Indonesian), translation: `app_en.arb`.
+- ARB template: `app_id.arb` (Gojek-style casual Indonesian, no em dashes), translation: `app_en.arb`.
 - Default follows the system locale; fallback `id`.
-- Language preference can be changed in Settings (ID/EN).
+- Language preference is chosen in Settings via a `FreadSettingRow` that opens a modal bottom sheet (`System` / `Bahasa Indonesia` / `English`) with vector country flags.
 - Dates & numbers via `intl` (`DateFormat.yMMMd(locale)`).
 - Month names on cards follow the locale, not hardcoded English.
 - Parser error messages are never shown raw; they map to ARB keys per `Failure.code`.
@@ -591,7 +592,7 @@ Additional rules:
 | 5-source mirror fallback | ✅ | `FR-020`, catalog + health + `attempted` set |
 | Mirror health tracking | ✅ | `FR-020`, `MirrorHealthEntity`, session + prefs |
 | WebView reader | ✅ | `WebFallbackScreen` (last resort) |
-| Share intent (Android) | ✅ | `ShareIntakeCubit` + `receive_sharing_intent` |
+| Share intent (Android & iOS) | ✅ | `ShareIntakeCubit` + `receive_sharing_intent` + native Swift iOS `ShareExtension` |
 | Share-out | ✅ | `share_plus` |
 | Rate/support dialog | ✅ | `FR-180` |
 | Lucide icons | ⚠️ Replaced | Tuner rule: 100% `tabler_icons_plus` |
@@ -610,7 +611,7 @@ Additional rules:
 - AI summaries/translation.
 - Saving images to the device gallery (storage permission).
 - Non-Medium support (Substack, NYT, etc.).
-- Home-screen widgets / iOS Share Extension (v1 is Android share-in only).
+- Home-screen widgets.
 
 ---
 

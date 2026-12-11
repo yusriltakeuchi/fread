@@ -66,27 +66,40 @@ Stack routes (pushed above tabs):
 ### Route Arguments
 
 ```dart
-class ArticleRouteArgs {
-  const ArticleRouteArgs({
+class ArticlePageArgs {
+  const ArticlePageArgs({
     required this.target,          // Medium URL, mirror URL, or slug
     this.card,                     // snapshot for instant render
     this.offlineOnly = false,
     this.mirrorId,
     this.source = ArticleSource.unknown,
     this.resumeProgress,
+    this.autoDownload = false,
   });
 }
 
-class WebFallbackRouteArgs {
-  const WebFallbackRouteArgs({required this.url, this.title});
+class InAppBrowserPageArgs {
+  const InAppBrowserPageArgs({
+    required this.url,
+    this.title,
+    this.interceptMediumArticles = true,
+  });
 }
 
-class ImageGalleryRouteArgs {
-  const ImageGalleryRouteArgs({required this.images, this.initialIndex = 0});
+class WebFallbackPageArgs {
+  const WebFallbackPageArgs({required this.url, this.title});
 }
 
-class CorpusLatestRouteArgs {
-  const CorpusLatestRouteArgs({this.days = 7, this.limit = 40});
+class ImageGalleryPageArgs {
+  const ImageGalleryPageArgs({
+    required this.images,
+    this.initialIndex = 0,
+    this.baseUrl,
+  });
+}
+
+class CorpusLatestPageArgs {
+  const CorpusLatestPageArgs({this.days = 7, this.limit = 40});
 }
 ```
 
@@ -211,13 +224,13 @@ AutoTabsScaffold
 ### 4.5 `SearchScreen` (`/main/search`)
 
 **Layout:**
-1. `FreadSearchField` + clear button.
+1. Search input row: `FreadSearchField` + clear button; in **Deep** and **Corpus** modes, the primary `Search` button sits inline beside the field at matching `48.h` height.
 2. **Segmented mode**: `Quick` · `Deep` · `Corpus`.
 3. Mode context panel:
    - **Quick**: no panel; hint "Search titles, authors, collections, summaries."
-   - **Deep**: slider/limit info "Scan the top 60 articles" + quota warning.
-   - **Corpus**: range chips `7d/30d/90d/All` + `Explore latest` button → `CorpusLatestRoute`.
-4. **Progress panel** (deep/corpus): bar, `12/60`, `1.2k URLs`, `Cancel` button.
+   - **Deep**: quiet single-line hint ("Scans the top 60 articles for every keyword.").
+   - **Corpus**: single consolidated bordered surface card containing timeframe chips (`7 days` · `30 days` · `90 days` · `All` · `Custom`), a hairline divider, and an action footer (`Explore latest` → `CorpusLatestRoute` + `Reload index` icon button).
+4. **Progress panel** (deep/corpus, compact padding): bar, `12/60`, `1.2k URLs`, `Cancel` button.
 5. **Results**: `FreadResultCard` with match badge & mono score.
 6. **Search history** (when the query is empty): last 10 chips + clear.
 
@@ -263,7 +276,7 @@ AutoTabsScaffold
 | **Reading** | Reading theme (value), Font (value), Size (value) | → `ReaderAppearanceRoute` |
 | **Source** | Primary mirror (`Auto`/name), Automatic fallback (switch) | → `MirrorSettingsRoute` |
 | **Storage** | Cache size, budget | → `StorageSettingsRoute` |
-| **General** | Language (ID/EN), Auto-open shared links (switch) | immediate |
+| **General** | Language (`FreadSettingRow` with flag preview → bottom sheet: System / Bahasa Indonesia / English with vector flags), Auto-open shared links (switch, Android & iOS) | immediate |
 | **About** | Version, Credits, Support, Licenses | → `AboutRoute` / dialog |
 
 **Rules:**
@@ -310,9 +323,9 @@ Scaffold
 
 **Behavior:**
 - If `card` is available, render the header instantly before the body finishes.
-- Progress saved with a 2-second debounce.
+- Progress saved with a 2-second debounce; resume SnackBar auto-hides (`persist: false`, 5 s) and closes automatically on screen `dispose()`.
 - Tap image → `ImageGalleryRoute`.
-- medium.com links → push a new article; other domains → browser.
+- Article body links render without underline (`text-decoration: none`): `#heading` jumps in-page; Medium article links (including mirror-wrapped and custom-domain Medium hex-ID articles via `UrlNormalizer.isMediumArticleUrl`) push a new `ArticleRoute`; other HTTP(S) links open in `InAppBrowserRoute` (`/browser`); non-HTTP schemes fall back to `url_launcher`.
 - Pull-to-refresh only when online.
 - `More` → `FreadBottomSheet`.
 
@@ -335,7 +348,24 @@ Scaffold
 
 ---
 
-### 4.10 `WebFallbackScreen` (`/article/web`)
+### 4.10 `InAppBrowserScreen` (`/browser`)
+
+**Purpose:** open external links tapped inside articles (or About links) without leaving fread, while automatically redirecting Medium article links back into the native reader.
+
+**Layout:**
+- Top app bar: close button, page title + host with HTTPS lock indicator, and linear load progress bar.
+- `WebViewWidget` body + inline error state (`FreadErrorState`) with retry & open-in-browser fallback.
+- Bottom navigation toolbar: Back, Forward, Reload/Stop, Share URL, and Open in external browser.
+
+**Behavior:**
+- Handles system back (`PopScope`) by navigating back inside WebView history before popping the route.
+- When `interceptMediumArticles` is `true`, intercepts `NavigationRequest`s matching `UrlNormalizer.isMediumArticleUrl`:
+  - Immediate redirects (e.g. `link.medium.com` → Medium article before page completes) **replace** `InAppBrowserRoute` with `ArticleRoute`.
+  - Subsequent in-page taps to Medium articles **push** `ArticleRoute` on top so the user can return to the browser page.
+
+---
+
+### 4.11 `WebFallbackScreen` (`/article/web`)
 
 **Purpose:** last resort when the native parser/mirror fails.
 
@@ -350,7 +380,7 @@ Scaffold
 
 ---
 
-### 4.11 `CorpusLatestScreen` (`/search/corpus`)
+### 4.12 `CorpusLatestScreen` (`/search/corpus`)
 
 **Purpose:** discover recent Medium articles from the sitemap.
 
@@ -369,7 +399,7 @@ Scaffold
 
 ---
 
-### 4.12 `ReaderAppearanceScreen` (`/settings/reader`)
+### 4.13 `ReaderAppearanceScreen` (`/settings/reader`)
 
 **Layout:**
 1. **Preview card** with 2 sample paragraphs, updating live with settings.
@@ -385,7 +415,7 @@ Scaffold
 
 ---
 
-### 4.13 `MirrorSettingsScreen` (`/settings/mirrors`)
+### 4.14 `MirrorSettingsScreen` (`/settings/mirrors`)
 
 **Layout:**
 1. Radio `Auto (catalog order)` + 5 mirrors.
@@ -401,7 +431,7 @@ Scaffold
 
 ---
 
-### 4.14 `StorageSettingsScreen` (`/settings/storage`)
+### 4.15 `StorageSettingsScreen` (`/settings/storage`)
 
 **Layout:**
 1. Summary card: total, offline articles, images, corpus, feed snapshot.
@@ -417,14 +447,14 @@ Scaffold
 
 ---
 
-### 4.15 `AboutScreen` (`/settings/about`)
+### 4.16 `AboutScreen` (`/settings/about`)
 
 **Layout:**
-1. Wordmark + version + build.
+1. Wordmark + tagline + version/build pill.
 2. Short description & content disclaimer.
 3. Credits: Freedium, Medium sitemap, open-source projects, fonts.
-4. Rows: `Support`, `Report a bug`, `Copy diagnostics`, `Licenses`.
-5. Support dialog (rating placeholder + email/GitHub).
+4. Rows: **Author** (`@yusriltakeuchi` → `https://github.com/yusriltakeuchi`), **GitHub** (`github.com/yusriltakeuchi/fread`), `Support`, `Copy diagnostics`, `Licenses` (MIT license + OSS licenses). Author & GitHub links open inside `InAppBrowserRoute`.
+5. Support dialog (GitHub issues / contact).
 
 **Rules:** diagnostics must not contain full article URLs; hashes/slugs only.
 
@@ -441,6 +471,7 @@ Scaffold
 | CorpusLatest | ✓ | ✓ | ✓ | ✓ (cache) | ✓ |
 | Article | ✓ | — | ✓ | ✓ | ✓ |
 | Gallery | ✓ (image) | ✓ | ✓ | ✓ | ✓ |
+| InAppBrowser | ✓ | — | ✓ | — | ✓ |
 | WebFallback | ✓ | — | ✓ | — | ✓ |
 | Library | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Settings | — | — | — | — | ✓ |

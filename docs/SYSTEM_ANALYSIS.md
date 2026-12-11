@@ -408,7 +408,7 @@ CLI/TUI
 3. **All 5 mirrors are retained**, but only `native` mirrors are parsed; the rest use WebView.
 4. **Corpus is bounded** by a date range + `maxResults` 4,000 + hydrate 15.
 5. **Dark-only chrome**, reading themes are separate.
-6. **Share-in is Android-only** in v1.
+6. **Share-in works on both Android & iOS** (Android `ACTION_SEND` + native Swift iOS `ShareExtension` sharing `group.id.fread.app`).
 7. **No accounts/sync** in v1.
 
 ---

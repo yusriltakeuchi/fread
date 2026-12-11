@@ -331,6 +331,7 @@ lib/
 │   ├── article/
 │   │   ├── article_screen.dart
 │   │   ├── image_gallery_screen.dart
+│   │   ├── in_app_browser_screen.dart
 │   │   └── widgets/                        # body renderer, header, actions, progress
 │   ├── search/
 │   │   ├── search_screen.dart
