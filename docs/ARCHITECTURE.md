@@ -170,11 +170,11 @@ lib/
 ├── main_dev.dart                          # dev flavor
 ├── main_staging.dart                      # staging flavor
 ├── main_prod.dart                         # production flavor
-├── app.dart                               # MaterialApp.router (dark-only, locale, share listener)
+├── app.dart                               # Stateful FreadApp: OrientationBuilder + ScreenUtilInit + memoized AutoRouter + dark AnnotatedRegion
 ├── bootstrap.dart                         # Zone, logger, DI, restore share intent
 │
 ├── config/
-│   ├── app_config.dart                    # ScreenUtil 375x812 + AppSetting
+│   ├── app_config.dart                    # Pure Dart compile-time & runtime constants (no Flutter UI imports)
 │   └── env_config.dart                    # MIRROR_BASE_URL, TIMEOUT, CACHE_BUDGET
 │
 ├── l10n/
@@ -216,12 +216,11 @@ lib/
 │   │   └── limits.dart                    # per_page, deep_limit, corpus_max, etc.
 │   ├── design_system/
 │   │   ├── app_colors.dart
-│   │   ├── app_icons.dart
-│   │   ├── app_radius.dart
-│   │   ├── app_shadows.dart
-│   │   ├── app_spacing.dart
-│   │   ├── app_theme.dart
-│   │   └── app_typography.dart
+│   │   ├── app_setting.dart               # AppSetting & Space helpers (flutter_screenutil facade)
+│   │   ├── app_spacing.dart               # AppSpacing, AppRadius, AppDurations, AppShadows (re-exports app_setting.dart)
+│   │   ├── app_theme.dart                 # Responsive AppTheme.dark
+│   │   ├── app_typography.dart            # Dynamic ScreenUtil-scaled AppTypography getters
+│   │   └── reader_palette.dart            # 5 reading surface palettes
 │   ├── networks/
 │   │   ├── api_client.dart
 │   │   ├── error_handler.dart

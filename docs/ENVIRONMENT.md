@@ -368,7 +368,7 @@ Generated files are **never** edited manually: `*.freezed.dart`, `*.g.dart`, `ro
 | Ubuntu | `assets/fonts/Ubuntu-*.ttf` | UI body |
 | SpaceMono | `assets/fonts/SpaceMono-*.ttf` | Telemetry |
 | Literata | `assets/fonts/Literata-*.ttf` | Reader serif (OFL) |
-| Brand | `assets/brand/` | Wordmark, app icon |
+| Brand | `assets/brand/` | `mark.svg` (original), `mark-light.svg` (for dark surfaces), `logo.svg`, `logo-light.svg`, `app-icon.svg`, `app-icon.png` |
 | Illustrations | `assets/illustrations/` | Empty states (SVG) |
 
 Rules:
@@ -408,6 +408,7 @@ Rules:
 - Fixtures are copied from `../freedium/tests/fixtures` to preserve parity.
 - Never make network requests in unit tests.
 - `mocktail` for Dio/file store; no additional `http_mock_adapter` needed.
+- Wrap all widget tests with `ScreenUtilInit(designSize: const Size(375, 812), minTextAdapt: true, splitScreenMode: true, ...)` and verify key widgets across multiple viewports (`320×568`, `375×812`, `430×932`, `812×375`).
 - Reader golden tests: 5 themes × 2 font sizes.
 
 ---

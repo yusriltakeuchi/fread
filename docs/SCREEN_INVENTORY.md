@@ -113,7 +113,7 @@ Rules:
 
 **Purpose:** prepare the app without waiting for the network.
 
-**Layout:** `fread` wordmark + mono tagline + thin indicator.
+**Layout:** solid white (`#FFFFFF`) background with dark status/navigation bar icons (`AnnotatedRegion<SystemUiOverlayStyle>`, matching the white native Android/iOS launch screens) + original dark-ink `FreadMark` (`assets/brand/mark.svg`) + dark `FreadWordmark` + `#4D7C0F` `FreadTagline`.
 
 **Behavior:**
 1. Load `AppSettingsEntity` & `ReaderPreferencesEntity`.
@@ -133,9 +133,10 @@ Rules:
 ### 4.2 `OnboardingScreen` (`/onboarding`)
 
 **Layout:**
-- `PageView` with 3 pages, dot indicator.
-- Each page: large Tabler icon inside a surface box, grotesk title, Ubuntu description.
-- Footer: `Skip` (text) + `Next` / `Start` (lime button).
+- Header: light `FreadMark` (`mark-light.svg`) + `FreadWordmark` + `Skip` text button.
+- `PageView` with 3 pages, pill dot indicator.
+- Each page: Tabler icon (`40.w`), grotesk display title, Ubuntu description.
+- Footer: progress dots + clean text-only `Next` / `Start` lime button (no decorative arrow icon).
 
 **Content:**
 1. "Read without a paywall" — paste a Medium link, fread picks a mirror.
@@ -157,7 +158,7 @@ AutoTabsScaffold
 ├── SearchTab    → ScaffoldMessenger(Scaffold(SearchScreen))
 ├── LibraryTab   → ScaffoldMessenger(Scaffold(LibraryScreen))
 └── SettingsTab  → ScaffoldMessenger(Scaffold(SettingsScreen))
-+ FreadNavigationBar (floating dock)
++ FreadNavigationBar (docked 4-tab bar with concave center `+` unlock notch)
 + ShareBanner (optional, above the dock)
 ```
 

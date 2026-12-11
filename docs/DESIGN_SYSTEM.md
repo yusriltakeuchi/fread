@@ -38,6 +38,8 @@ fread is a reading app, not a social feed. Application chrome must feel **calm, 
 6. **100% Tabler icons.** Material `Icons.*` are forbidden.
 7. **Text is never placed over an image without a scrim.** Feed covers use a gradient overlay? **No** — use a solid scrim `#0C0E0C` at 55% only in the text area, or move the text below the image.
 8. **Telemetry numbers are always mono.** Unlocked count, reading minutes, search scores, cache size, mirror latency.
+9. **No decorative button icons (Anti-Slop).** Labeled CTA buttons (`FreadButton`, `TextButton`) are **text-only by default** — do not attach decorative trailing/leading arrows (`arrowRight`), `sparkles`, or icons that merely repeat the button label (`search` on "Search", `download` on "Download", `refresh` on "Retry"). Use icons only for icon-only actions (`IconButton`), list/sheet rows (`FreadSheetAction`, `FreadSettingRow`), or inline loading spinners.
+10. **100% responsive sizing (`flutter_screenutil`).** Never use raw unscaled numbers for UI spacing, font sizes, radii, or icon sizes — use `Space.w/h`, `AppSetting.setWidth/setHeight/setFontSize/setRadius`, `AppSpacing.*W/*H`, `AppRadius.*Radius`, and dynamic `AppTypography.*` getters. Clamp interactive hit targets to `>= 44.0` dp. Keep `AppConfig.readerMaxWidth` (`640`) unscaled for optimal tablet/landscape line measure.
 
 ---
 
@@ -187,10 +189,17 @@ Rules:
 
 ---
 
-## 6. Spacing, Radius, Elevation
+## 6. Responsive Scaling, Spacing, Radius, Elevation
+
+Root initialization in `lib/app.dart` wraps `ScreenUtilInit` inside `OrientationBuilder` (`375×812` portrait / `812×375` landscape, `minTextAdapt: true`, `splitScreenMode: true`) with a memoized `RouterConfig`.
+
+Centralized responsive helpers live in `lib/core/design_system/app_setting.dart` (re-exported by `app_spacing.dart`) so `lib/config/app_config.dart` remains pure Dart:
+- `Space.w(double)` / `Space.h(double)` — scaled `SizedBox` gaps.
+- `AppSetting.setWidth`, `setHeight`, `setFontSize` (`.sp`), `setRadius` (`.r`), plus device/viewport breakpoint helpers (`isTablet`, `isMobile`, `isSmallPhone`, etc.).
+- `AppTypography.*` exposes **dynamic getters** (not `const TextStyle`) scaled via `AppSetting.setFontSize(...)`. Reader body/heading typography scales proportionally from `AppSetting.setFontSize(prefs.fontSize)` through pure `FreadReaderScale`.
 
 ```dart
-class AppSpacing {
+abstract final class AppSpacing {
   static const double xxs = 4;
   static const double xs = 8;
   static const double sm = 12;
@@ -202,27 +211,32 @@ class AppSpacing {
   static const double screenHorizontal = 16;
   static const double sectionGap = 20;
   static const double componentGap = 12;
+
+  // Responsive getters: xxsW..xxxlW, xxsH..xxxlH, screenHorizontalW,
+  // sectionGapH, componentGapH, screenPadding, screenPaddingAll, cardPadding, sectionPadding
 }
 
-class AppRadius {
+abstract final class AppRadius {
   static const double xs = 6;
   static const double sm = 8;
   static const double md = 12;
   static const double lg = 14;
   static const double xl = 16;
   static const double pill = 999;
+
+  // Responsive getters: xsRadius, smallRadius, mediumRadius, largeRadius, xlRadius, pillRadius
 }
 ```
 
-- 4-point grid; all padding in multiples of 4.
-- Feed card: radius `xl` (16), padding 12, `border`.
-- Card cover: radius `sm` (8) inside the card, aspect ratio 16:9 (grid) or 4:3 (horizontal list).
-- Primary button: height 48, radius `md` (12).
-- Chip: height 32, radius `pill`, horizontal padding 12.
-- Navigation dock: height 64, radius `pill`, `border`, margin 16.
-- Sheet: top radius 20, handle 32×4.
+- 4-point grid; all base tokens in multiples of 4, scaled via `AppSetting` / `AppSpacing`.
+- Feed card: `AppRadius.largeRadius` (`14.r`), padding `AppSpacing.mdW` (`16.w`), `border`.
+- Card cover: `AppRadius.sm` (`8.r`) inside the card, scaled thumbnail (`84.w × 64.h`, compact `64.w × 48.h`).
+- Primary button: height `setHeight(48).clamp(44.0, 56.0)`, `AppRadius.mediumRadius` (`12.r`).
+- Chip (`FreadChipButton`): height `setHeight(34).clamp(32.0, 40.0)`, `AppRadius.pillRadius`, horizontal padding `14.w`.
+- Navigation bar (`FreadNavigationBar`): docked 4-tab bar with concave center `+` notch, height `setHeight(62).clamp(56.0, 68.0)` + `54.w` circular center button.
+- Sheet: top radius `20.r`, handle `32.w × 4.h`.
 
-Elevation: `AppShadows.elevated` (0 8 24 rgba(0,0,0,.35)) only for sheets/dialogs; cards do not use shadows.
+Elevation: `AppShadows.elevated` (`blurRadius: 24.r`, `offset: (0, 8.h)`, `rgba(0,0,0,.35)`) only for sheets/dialogs/center FAB; cards do not use shadows.
 
 ---
 
@@ -259,33 +273,31 @@ Sizes: 16 (inline), 20 (buttons), 24 (nav), 28 (empty states). Color follows tex
 
 ---
 
-## 8. Component Library (`lib/core/components/`)
+## 8. Component Library (`lib/presentation/widgets/`)
 
 | Component | Responsibility |
 | :--- | :--- |
-| `FreadAppBar` | Transparent app bar over the background, title + actions, no shadow |
-| `FreadCard` | Base surface: `surface`, border, xl radius, padding |
-| `FreadArticleCard` | Cover, title, creator, minutes, date, source badge, favorite state |
-| `FreadResultCard` | Search result card + match badge + mono score |
-| `FreadSummaryStrip` | Telemetry strip: unlocked, favorites, offline, history |
-| `FreadButton` | `primary`, `secondary`, `ghost`, `danger` variants; loading state |
-| `FreadFilterChip` | Single/selectable chip; selected state uses `primaryContainer` |
-| `FreadBadge` | Small badge: `Free`, `Offline`, `Corpus`, mirror status |
+| `FreadMark` / `FreadLogo` | Background-adaptive brand mark & rounded-square logo (`FreadBrandVariant.auto`/`onLight`/`onDark` → `mark.svg` on white/light, `mark-light.svg` on dark) |
+| `FreadWordmark` / `FreadTagline` | Background-adaptive `fread.` wordmark and mono tagline (`#0C0E0C`/`#4D7C0F` on white, `#E3E3DF`/`#CCFF80` on dark) |
+| `FreadArticleCard` | Cover, title, excerpt, creator, minutes, date, favorite/offline state |
+| `FreadResultCard` | Search result card + corpus/verified/match badge + mono score |
+| `FreadButton` | `primary`, `secondary`, `text`, `danger` variants; loading state; **text-only by default** (no decorative arrows or redundant icons) |
+| `FreadChipButton` | Pill-shaped selectable chip (`34.h` clamped); selected state uses `primaryContainer` |
+| `FreadBadge` | Small pill badge: `Offline`, `Corpus`, `Verified`, `Unverified`, storage size |
 | `FreadSearchField` | Search input with icon, clear, submit |
-| `FreadTextField` | URL input with inline validation + paste |
-| `FreadSegmentedControl` | Search modes & library tabs |
-| `FreadNavigationBar` | 4-tab dock |
-| `FreadSectionHeader` | Section title + "See all" action |
+| `FreadTextField` | URL input with inline validation + paste/clear suffix |
+| `FreadSegmentedControl` | Search modes, library tabs, language, line-height & alignment selectors |
+| `FreadNavigationBar` | Docked 4-tab bar with sculpted concave center `+` unlock notch |
+| `FreadSectionHeader` | Uppercase mono section header + optional trailing widget |
 | `FreadEmptyState` | Icon, title, description, optional action |
-| `FreadErrorState` | `displayMessage`, retry, alternative action |
-| `FreadLoadingState` | Shimmer skeleton for feed/article |
-| `FreadSnackBar` | Snackbar with `UniqueKey()` (Hero-safe) + undo action |
-| `FreadBottomSheet` | Sheet with handle, title, action list |
-| `FreadDialog` | Destructive confirmation |
-| `FreadReaderSurface` | Applies `ReaderPalette` + reading typography to a subtree |
-| `FreadReadingProgress` | 2px progress bar above the reader |
-| `FreadTocSheet` | Table of contents |
-| `FreadImageBlock` | Image + caption + placeholder/error |
+| `FreadErrorState` | `displayMessage`, retry, optional secondary/tertiary actions |
+| `FreadLoadingState` | Shimmer skeleton cards for feed/search/article |
+| `showFreadSnackBar` | Floating snackbar with `UniqueKey()` (Hero-safe) + undo/retry action |
+| `showFreadSheet` / `showFreadCustomSheet` | Modal bottom sheet with responsive handle, title, `FreadSheetAction` rows |
+| `showFreadConfirm` | Destructive/standard confirmation dialog |
+| `FreadGroup` / `FreadSettingRow` | Settings section card + hairline-separated rows |
+| `FreadHtmlBody` / `FreadImage` / `FreadAvatar` | Article HTML renderer (`FreadReaderScale` + code copy blocks), cached/offline images, author avatar |
+| `ReaderThemeSwatchRow` / `ReaderFontPickerRow` | Shared 5-theme swatch row & 4-font picker used in quick sheet & Reader Appearance |
 | `FreadStatusDot` | Mirror status dot + label |
 
 Component rules:
@@ -336,7 +348,7 @@ abstract final class AppTheme {
 
 - `MaterialApp.router` **always** uses `theme: AppTheme.dark`, `themeMode: ThemeMode.dark`.
 - No `ThemeMode.system` for application chrome.
-- `SystemUiOverlayStyle` dark, transparent status bar.
+- Root `FreadApp` applies dark `AnnotatedRegion<SystemUiOverlayStyle>` (light status/nav icons, transparent status bar). **Exception:** `SplashScreen` uses a solid white (`#FFFFFF`) background with dark system overlay icons so the original dark-ink `mark.svg` appears seamlessly from the white native Android/iOS launch screen.
 
 ---
 
@@ -442,3 +454,6 @@ ABOUT
 | Show mirror status with a label | Show an unlabeled colored dot |
 | Use `FreadEmptyState` with an action | Leave a blank white screen |
 | Respect the user's chosen reading theme | Force dark inside articles |
+| Keep CTA buttons clean & text-only | Add decorative `arrowRight`/`sparkles` or redundant icons on labeled buttons |
+| Scale UI via `AppSetting`, `Space`, `AppSpacing`, `AppRadius`, `AppTypography` | Hardcode raw unscaled pixel sizes in widgets or screens |
+| Match brand mark variant to surface (`mark-light.svg` on dark, `mark.svg` on white) | Place the dark-ink `mark.svg` directly on a dark `#0C0E0C` background |
