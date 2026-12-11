@@ -763,4 +763,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get copiedShort => 'Tersalin';
+
+  @override
+  String get forward => 'Maju';
+
+  @override
+  String get inAppBrowser => 'Browser';
+
+  @override
+  String get pageLoadError =>
+      'Halamannya nggak bisa dibuka. Coba cek koneksi atau buka di browser luar.';
 }

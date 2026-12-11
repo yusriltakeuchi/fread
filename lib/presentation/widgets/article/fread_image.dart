@@ -418,7 +418,8 @@ class FreadHtmlBody extends StatelessWidget {
           case 'a':
             return {
               'color': _hex(palette.link),
-              'text-decoration': 'underline',
+              'text-decoration': 'none',
+              'text-decoration-line': 'none',
             };
           case 'blockquote':
             return {

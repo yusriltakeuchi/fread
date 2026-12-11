@@ -184,6 +184,53 @@ class ImageGalleryRouteArgs {
 }
 
 /// generated route for
+/// [InAppBrowserScreen]
+class InAppBrowserRoute extends PageRouteInfo<InAppBrowserRouteArgs> {
+  InAppBrowserRoute({
+    Key? key,
+    required InAppBrowserPageArgs args,
+    List<PageRouteInfo>? children,
+  }) : super(
+         InAppBrowserRoute.name,
+         args: InAppBrowserRouteArgs(key: key, args: args),
+         initialChildren: children,
+       );
+
+  static const String name = 'InAppBrowserRoute';
+
+  static PageInfo page = PageInfo(
+    name,
+    builder: (data) {
+      final args = data.argsAs<InAppBrowserRouteArgs>();
+      return InAppBrowserScreen(key: args.key, args: args.args);
+    },
+  );
+}
+
+class InAppBrowserRouteArgs {
+  const InAppBrowserRouteArgs({this.key, required this.args});
+
+  final Key? key;
+
+  final InAppBrowserPageArgs args;
+
+  @override
+  String toString() {
+    return 'InAppBrowserRouteArgs{key: $key, args: $args}';
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! InAppBrowserRouteArgs) return false;
+    return key == other.key && args == other.args;
+  }
+
+  @override
+  int get hashCode => key.hashCode ^ args.hashCode;
+}
+
+/// generated route for
 /// [LibraryScreen]
 class LibraryRoute extends PageRouteInfo<void> {
   const LibraryRoute({List<PageRouteInfo>? children})

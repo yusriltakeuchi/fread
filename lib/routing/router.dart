@@ -6,6 +6,7 @@ import 'package:fread/presentation/screens/article/article_screen.dart';
 import 'package:fread/presentation/screens/search/corpus_latest_screen.dart';
 import 'package:fread/presentation/screens/feed/feed_screen.dart';
 import 'package:fread/presentation/screens/article/image_gallery_screen.dart';
+import 'package:fread/presentation/screens/article/in_app_browser_screen.dart';
 import 'package:fread/presentation/screens/library/library_screen.dart';
 import 'package:fread/presentation/screens/main/main_screen.dart';
 import 'package:fread/presentation/screens/settings/mirror_settings_screen.dart';
@@ -37,6 +38,7 @@ class AppRouter extends RootStackRouter {
     ),
     AutoRoute(page: ArticleRoute.page, path: '/article'),
     AutoRoute(page: ImageGalleryRoute.page, path: '/article/gallery'),
+    AutoRoute(page: InAppBrowserRoute.page, path: '/browser'),
     AutoRoute(page: WebFallbackRoute.page, path: '/article/web'),
     AutoRoute(page: CorpusLatestRoute.page, path: '/search/corpus'),
     AutoRoute(page: ReaderAppearanceRoute.page, path: '/settings/reader'),

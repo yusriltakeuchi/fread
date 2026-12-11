@@ -1537,6 +1537,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Tersalin'**
   String get copiedShort;
+
+  /// No description provided for @forward.
+  ///
+  /// In id, this message translates to:
+  /// **'Maju'**
+  String get forward;
+
+  /// No description provided for @inAppBrowser.
+  ///
+  /// In id, this message translates to:
+  /// **'Browser'**
+  String get inAppBrowser;
+
+  /// No description provided for @pageLoadError.
+  ///
+  /// In id, this message translates to:
+  /// **'Halamannya nggak bisa dibuka. Coba cek koneksi atau buka di browser luar.'**
+  String get pageLoadError;
 }
 
 class _AppLocalizationsDelegate

@@ -91,6 +91,99 @@ void main() {
       expect(UrlNormalizer.isMediumOrMirrorUrl('https://example.com/post'), isFalse);
     });
 
+    test('isMediumArticleUrl identifies Medium articles vs non-article or external URLs', () {
+      // Medium articles that should open inside ArticleScreen
+      expect(
+        UrlNormalizer.isMediumArticleUrl(
+          'https://medium.com/@dev/canary-deployments-9f3c1e7a2b4d',
+        ),
+        isTrue,
+      );
+      expect(
+        UrlNormalizer.isMediumArticleUrl(
+          'https://medium.com/expedia-group-tech/istio-canary-9f3c1e7a2b4d',
+        ),
+        isTrue,
+      );
+      expect(
+        UrlNormalizer.isMediumArticleUrl('https://medium.com/p/9f3c1e7a2b4d'),
+        isTrue,
+      );
+      expect(
+        UrlNormalizer.isMediumArticleUrl(
+          'https://engineering.medium.com/deep-dive-9f3c1e7a2b4d',
+        ),
+        isTrue,
+      );
+      expect(
+        UrlNormalizer.isMediumArticleUrl(
+          'https://freedium-mirror.cfd/https://medium.com/@dev/rust-async-9f3c1e7a2b4d',
+        ),
+        isTrue,
+      );
+      expect(
+        UrlNormalizer.isMediumArticleUrl(
+          'https://betterprogramming.pub/clean-architecture-9f3c1e7a2b4d',
+        ),
+        isTrue,
+      );
+
+      // Non-article Medium pages & external URLs that should open in InAppBrowserScreen
+      expect(
+        UrlNormalizer.isMediumArticleUrl('https://medium.com/@dev'),
+        isFalse,
+      );
+      expect(
+        UrlNormalizer.isMediumArticleUrl('https://medium.com/expedia-group-tech'),
+        isFalse,
+      );
+      expect(
+        UrlNormalizer.isMediumArticleUrl('https://medium.com/tag/kubernetes'),
+        isFalse,
+      );
+      expect(
+        UrlNormalizer.isMediumArticleUrl('https://link.medium.com/abc123XYZ'),
+        isFalse,
+      );
+      expect(
+        UrlNormalizer.isMediumArticleUrl(
+          'https://github.com/fluxcd/flagger/commit/9f3c1e7a2b4d',
+        ),
+        isFalse,
+      );
+      expect(
+        UrlNormalizer.isMediumArticleUrl(
+          'http://localhost:3000/d/flagger-istio/istio-canary',
+        ),
+        isFalse,
+      );
+      expect(
+        UrlNormalizer.isMediumArticleUrl('https://kubernetes.io/docs/concepts/'),
+        isFalse,
+      );
+    });
+
+    test('extractArticleTarget unwraps mirror prefixes and strips tracking params', () {
+      expect(
+        UrlNormalizer.extractArticleTarget(
+          'https://freedium-mirror.cfd/https://medium.com/@dev/rust-async-9f3c1e7a2b4d?source=rss',
+        ),
+        'https://medium.com/@dev/rust-async-9f3c1e7a2b4d',
+      );
+      expect(
+        UrlNormalizer.extractArticleTarget(
+          'https://freedium-mirror.cfd/@dev/rust-async-9f3c1e7a2b4d',
+        ),
+        'https://medium.com/@dev/rust-async-9f3c1e7a2b4d',
+      );
+      expect(
+        UrlNormalizer.extractArticleTarget(
+          'https://betterprogramming.pub/clean-architecture-9f3c1e7a2b4d?utm_source=test',
+        ),
+        'https://betterprogramming.pub/clean-architecture-9f3c1e7a2b4d',
+      );
+    });
+
     test('normalizeTarget keeps slugs and paths and rejects unsafe schemes or non-Medium when required', () {
       expect(
         UrlNormalizer.normalizeTarget('fludev/post-37b73ebd4430'),

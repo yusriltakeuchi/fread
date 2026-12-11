@@ -28,6 +28,18 @@ class WebFallbackPageArgs {
   final String? title;
 }
 
+class InAppBrowserPageArgs {
+  const InAppBrowserPageArgs({
+    required this.url,
+    this.title,
+    this.interceptMediumArticles = true,
+  });
+
+  final String url;
+  final String? title;
+  final bool interceptMediumArticles;
+}
+
 class ImageGalleryPageArgs {
   const ImageGalleryPageArgs({
     required this.images,

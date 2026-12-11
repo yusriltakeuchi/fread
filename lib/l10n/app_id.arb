@@ -253,5 +253,8 @@
   "moreOptions": "Atur lebih lengkap",
   "mirrorBehavior": "Cara kerja",
   "copyCode": "Salin",
-  "copiedShort": "Tersalin"
+  "copiedShort": "Tersalin",
+  "forward": "Maju",
+  "inAppBrowser": "Browser",
+  "pageLoadError": "Halamannya nggak bisa dibuka. Coba cek koneksi atau buka di browser luar."
 }

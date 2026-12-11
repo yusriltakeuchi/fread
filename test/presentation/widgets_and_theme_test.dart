@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -484,6 +485,58 @@ void main() {
       );
       expect(p2Rect.top - p1Rect.bottom, greaterThanOrEqualTo(15));
       expect(quoteRect.left - p1Rect.left, lessThan(25));
+    });
+
+    testWidgets('FreadHtmlBody renders links without underline and forwards tap URLs', (tester) async {
+      _setPhoneViewport(tester);
+      String? tappedUrl;
+      await tester.pumpWidget(
+        _localizedHost(
+          FreadHtmlBody(
+            html: '<p>Open <a href="https://example.com/docs">Expedia Tech</a> for details.</p>',
+            palette: ReaderPalette.dark,
+            fontFamily: AppTypography.bodyFamily,
+            fontSize: 17,
+            lineHeight: 1.6,
+            onTapUrl: (url) => tappedUrl = url,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      TextStyle? resolvedStyle;
+      GestureRecognizer? resolvedRecognizer;
+      void walk(
+        InlineSpan span,
+        TextStyle? inheritedStyle,
+        GestureRecognizer? inheritedRecognizer,
+      ) {
+        if (resolvedStyle != null) return;
+        if (span is TextSpan) {
+          final mergedStyle = inheritedStyle?.merge(span.style) ?? span.style;
+          final recognizer = span.recognizer ?? inheritedRecognizer;
+          if (span.text?.contains('Expedia Tech') ?? false) {
+            resolvedStyle = mergedStyle;
+            resolvedRecognizer = recognizer;
+            return;
+          }
+          for (final child in span.children ?? const <InlineSpan>[]) {
+            walk(child, mergedStyle, recognizer);
+          }
+        }
+      }
+
+      for (final richText in tester.widgetList<RichText>(find.byType(RichText))) {
+        walk(richText.text, null, null);
+        if (resolvedStyle != null) break;
+      }
+
+      expect(resolvedStyle, isNotNull);
+      expect(resolvedStyle!.decoration, isNot(TextDecoration.underline));
+      expect(resolvedStyle!.color, ReaderPalette.dark.link);
+      expect(resolvedRecognizer, isA<TapGestureRecognizer>());
+      (resolvedRecognizer! as TapGestureRecognizer).onTap?.call();
+      expect(tappedUrl, 'https://example.com/docs');
     });
 
     test('buildArticleGalleryArgs opens the exact index even when src differs from data-zoom-src or mirror host', () {

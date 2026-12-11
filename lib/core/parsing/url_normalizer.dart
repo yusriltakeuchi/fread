@@ -36,6 +36,71 @@ const Set<String> _knownMirrorHosts = {
   'archive.today',
 };
 
+const Set<String> _mediumUtilityHosts = {
+  'help.medium.com',
+  'policy.medium.com',
+  'status.medium.com',
+  'link.medium.com',
+};
+
+const Set<String> _mediumNonArticleRoots = {
+  'about',
+  'creators',
+  'explore-topics',
+  'jobs',
+  'list',
+  'lists',
+  'm',
+  'me',
+  'membership',
+  'new-story',
+  'plans',
+  'policy',
+  'search',
+  'sitemap',
+  'tag',
+  'tagged',
+  'topic',
+  'topics',
+  'verified-authors',
+};
+
+const Set<String> _mirrorNonArticleRoots = {
+  'api',
+  'assets',
+  'img',
+  'latest',
+  'search',
+  'sitemap',
+  'static',
+};
+
+const Set<String> _nonMediumCustomHosts = {
+  'github.com',
+  'gist.github.com',
+  'gitlab.com',
+  'bitbucket.org',
+  'youtube.com',
+  'youtu.be',
+  'twitter.com',
+  'x.com',
+  'linkedin.com',
+  'reddit.com',
+  'stackoverflow.com',
+  'npmjs.com',
+  'pub.dev',
+  'pypi.org',
+  'crates.io',
+  'docs.google.com',
+  'drive.google.com',
+  'notion.so',
+  'figma.com',
+};
+
+final RegExp _mediumPostIdSuffix = RegExp(r'-([0-9a-f]{10,12})$');
+final RegExp _mediumShortPostId = RegExp(r'^[0-9a-f]{10,12}$');
+final RegExp _hasHexDigitAndLetter = RegExp(r'^(?=.*[0-9])(?=.*[a-f])[0-9a-f]+$');
+
 final RegExp _markdownLink = RegExp(
   r'\[[^\]]*\]\((https?://[^)\s]+)\)',
   caseSensitive: false,
@@ -144,6 +209,158 @@ abstract final class UrlNormalizer {
     final baseHost = Uri.tryParse(baseUrl)?.host.toLowerCase();
     if (baseHost != null && baseHost.isNotEmpty && host == baseHost) {
       return true;
+    }
+    return false;
+  }
+
+  /// True when [raw] points to a Medium article (on `medium.com`,
+  /// `*.medium.com`, a known Freedium/archive mirror wrapping an article, or a
+  /// custom-domain Medium publication article ending with a Medium hex post ID).
+  ///
+  /// Non-article Medium pages such as author profiles (`/ @handle`),
+  /// publication roots (`/expedia-group-tech`), tag listings (`/tag/...`), and
+  /// `link.medium.com` short links return `false` so they open in the in-app
+  /// browser (where redirects to actual articles can still be intercepted).
+  static bool isMediumArticleUrl(
+    String? raw, {
+    String baseUrl = Endpoint.mirrorBase,
+  }) {
+    final normalized = normalize(raw);
+    if (normalized == null) return false;
+    final uri = Uri.tryParse(normalized);
+    if (uri == null || uri.host.isEmpty) return false;
+
+    var host = uri.host.toLowerCase();
+    if (host.endsWith('.')) host = host.substring(0, host.length - 1);
+    if (_mediumUtilityHosts.contains(host)) return false;
+
+    final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+    if (segments.isEmpty) return false;
+
+    final baseHost = Uri.tryParse(baseUrl)?.host.toLowerCase();
+    final isMirrorHost =
+        _knownMirrorHosts.contains(host) ||
+        (baseHost != null && baseHost.isNotEmpty && host == baseHost);
+
+    if (isMirrorHost) {
+      final rawPath = uri.path.replaceFirst(RegExp(r'^/+'), '');
+      if (rawPath.startsWith('http://') || rawPath.startsWith('https://')) {
+        return isMediumArticleUrl(rawPath, baseUrl: baseUrl);
+      }
+      final first = segments.first.toLowerCase();
+      if (_mirrorNonArticleRoots.contains(first)) return false;
+      if (first.endsWith('.xml') || first.endsWith('.txt')) return false;
+      return _looksLikeMediumArticlePath(segments);
+    }
+
+    if (host == 'medium.com' || host == 'www.medium.com') {
+      return _looksLikeMediumArticlePath(segments);
+    }
+
+    if (host.endsWith('.medium.com')) {
+      final first = segments.first.toLowerCase();
+      if (_mediumNonArticleRoots.contains(first) ||
+          first == 'followers' ||
+          first == 'following' ||
+          first == 'archive') {
+        return false;
+      }
+      if (segments.length >= 2) return true;
+      return _hasMediumPostId(segments.last);
+    }
+
+    // Custom-domain Medium publications (e.g. towardsdatascience.com,
+    // betterprogramming.pub, itnext.io, levelup.gitconnected.com):
+    // articles end with `-<10..12 hex post id>` (containing both digits and
+    // hex letters so normal slugs don't false-positive).
+    if (_isExcludedCustomHost(host)) return false;
+    if (segments.length == 2 &&
+        segments.first.toLowerCase() == 'p' &&
+        _isMediumHexId(segments.last)) {
+      return true;
+    }
+    return _hasMediumPostId(segments.last);
+  }
+
+  /// Extracts a clean article target suitable for [ArticlePageArgs.target].
+  /// Unwraps Freedium mirror prefixes like `https://freedium-mirror.cfd/https://...`.
+  static String extractArticleTarget(
+    String raw, {
+    String baseUrl = Endpoint.mirrorBase,
+  }) {
+    final normalized = normalize(raw) ?? raw.trim();
+    final uri = Uri.tryParse(normalized);
+    if (uri == null || uri.host.isEmpty) return normalized;
+
+    var host = uri.host.toLowerCase();
+    if (host.endsWith('.')) host = host.substring(0, host.length - 1);
+    final baseHost = Uri.tryParse(baseUrl)?.host.toLowerCase();
+    final isMirrorHost =
+        _knownMirrorHosts.contains(host) ||
+        (baseHost != null && baseHost.isNotEmpty && host == baseHost);
+
+    if (isMirrorHost) {
+      final unwrapped = uri.path.replaceFirst(RegExp(r'^/+'), '');
+      if (unwrapped.startsWith('http://') || unwrapped.startsWith('https://')) {
+        return canonicalize(unwrapped).isNotEmpty
+            ? canonicalize(unwrapped)
+            : unwrapped;
+      }
+      if (unwrapped.isNotEmpty) {
+        return mediumUrlFromSlug(unwrapped);
+      }
+    }
+
+    final canonical = canonicalize(normalized);
+    return canonical.isNotEmpty ? canonical : normalized;
+  }
+
+  static bool _looksLikeMediumArticlePath(List<String> segments) {
+    final first = segments.first.toLowerCase();
+    if (first == 'p' && segments.length >= 2) {
+      return segments[1].length >= 6;
+    }
+    if (_mediumNonArticleRoots.contains(first)) return false;
+    if (first.startsWith('@')) {
+      // `/@author` is a profile; `/@author/<slug>` is an article.
+      if (segments.length < 2) return false;
+      final second = segments[1].toLowerCase();
+      return second != 'about' &&
+          second != 'followers' &&
+          second != 'following' &&
+          second != 'lists' &&
+          second != 'list';
+    }
+    if (segments.length >= 2) {
+      final second = segments[1].toLowerCase();
+      if (second == 'about' ||
+          second == 'archive' ||
+          second == 'tagged' ||
+          second == 'latest' ||
+          second == 'followers') {
+        return false;
+      }
+      return true;
+    }
+    return _hasMediumPostId(segments.first);
+  }
+
+  static bool _hasMediumPostId(String segment) {
+    final match = _mediumPostIdSuffix.firstMatch(segment.toLowerCase());
+    if (match == null) return false;
+    final id = match.group(1) ?? '';
+    return _isMediumHexId(id);
+  }
+
+  static bool _isMediumHexId(String id) {
+    final lower = id.toLowerCase();
+    return _mediumShortPostId.hasMatch(lower) &&
+        _hasHexDigitAndLetter.hasMatch(lower);
+  }
+
+  static bool _isExcludedCustomHost(String host) {
+    for (final excluded in _nonMediumCustomHosts) {
+      if (host == excluded || host.endsWith('.$excluded')) return true;
     }
     return false;
   }

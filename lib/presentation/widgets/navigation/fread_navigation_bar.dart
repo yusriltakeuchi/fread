@@ -173,7 +173,7 @@ class _CenterActionButton extends StatelessWidget {
       child: Tooltip(
         message: tooltip,
         child: Material(
-          color: AppColors.primaryContainer,
+          color: AppColors.primary,
           shape: const CircleBorder(),
           elevation: 0,
           child: InkWell(
@@ -186,10 +186,9 @@ class _CenterActionButton extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.45),
+                  color: AppColors.primary,
                   width: 1,
                 ),
-                boxShadow: AppShadows.elevated,
               ),
               alignment: Alignment.center,
               child: Icon(

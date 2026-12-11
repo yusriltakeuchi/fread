@@ -753,4 +753,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copiedShort => 'Copied';
+
+  @override
+  String get forward => 'Forward';
+
+  @override
+  String get inAppBrowser => 'Browser';
+
+  @override
+  String get pageLoadError => 'Could not load this page.';
 }

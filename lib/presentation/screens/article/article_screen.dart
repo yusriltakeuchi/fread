@@ -15,6 +15,7 @@ import 'package:fread/core/design_system/reader_palette.dart';
 import 'package:fread/core/extensions/l10n_ext.dart';
 import 'package:fread/core/extensions/state_ext.dart';
 import 'package:fread/core/networks/failure.dart';
+import 'package:fread/core/parsing/url_normalizer.dart';
 import 'package:fread/core/utils/date_utils.dart';
 import 'package:fread/domain/entities/article/article_entities.dart';
 import 'package:fread/domain/entities/settings/settings_entities.dart';
@@ -373,6 +374,50 @@ class _ArticleViewState extends State<_ArticleView> {
     final uri = Uri.tryParse(raw);
     if (uri == null) return;
     await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  Future<void> _handleArticleLinkTap(String rawUrl, ArticleEntity article) async {
+    final trimmed = rawUrl.trim();
+    if (trimmed.isEmpty) return;
+
+    if (trimmed.startsWith('#')) {
+      final headingId = trimmed.substring(1);
+      if (headingId.isNotEmpty) _jumpToHeading(headingId);
+      return;
+    }
+
+    var resolved = trimmed;
+    final parsedInitial = Uri.tryParse(resolved);
+    if (parsedInitial != null && !parsedInitial.hasScheme) {
+      final base = Uri.tryParse(
+        article.freediumUrl.isNotEmpty ? article.freediumUrl : article.url,
+      );
+      if (base != null && base.hasScheme) {
+        resolved = base.resolveUri(parsedInitial).toString();
+      }
+    }
+
+    final uri = Uri.tryParse(resolved);
+    if (uri == null || !uri.hasScheme) return;
+
+    final scheme = uri.scheme.toLowerCase();
+    if (scheme != 'http' && scheme != 'https') {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+      return;
+    }
+
+    if (!mounted) return;
+    if (UrlNormalizer.isMediumArticleUrl(resolved)) {
+      final target = UrlNormalizer.extractArticleTarget(resolved);
+      await context.router.push(
+        ArticleRoute(args: ArticlePageArgs(target: target)),
+      );
+      return;
+    }
+
+    await context.router.push(
+      InAppBrowserRoute(args: InAppBrowserPageArgs(url: resolved)),
+    );
   }
 
   void _showMore(ArticleData data, bool isOffline) {
@@ -925,16 +970,7 @@ class _ArticleViewState extends State<_ArticleView> {
                     baseUrl: Uri.tryParse(article.freediumUrl)?.origin,
                     localImagePaths: localImagePaths,
                     headingKeys: _headingKeys,
-                    onTapUrl: (url) {
-                      final uri = Uri.tryParse(url);
-                      if (uri != null && uri.host.contains('medium.com')) {
-                        context.router.push(
-                          ArticleRoute(args: ArticlePageArgs(target: url)),
-                        );
-                      } else if (uri != null) {
-                        launchUrl(uri, mode: LaunchMode.externalApplication);
-                      }
-                    },
+                    onTapUrl: (url) => _handleArticleLinkTap(url, article),
                     onImageTap: (url) => _openGallery(article, url),
                   ),
                   Space.h(AppSpacing.xl),

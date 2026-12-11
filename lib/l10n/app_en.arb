@@ -239,5 +239,8 @@
   "moreOptions": "All reader settings",
   "mirrorBehavior": "Behavior",
   "copyCode": "Copy",
-  "copiedShort": "Copied"
+  "copiedShort": "Copied",
+  "forward": "Forward",
+  "inAppBrowser": "Browser",
+  "pageLoadError": "Could not load this page."
 }

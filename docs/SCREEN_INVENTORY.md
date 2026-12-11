@@ -1,7 +1,7 @@
 # fread — Screen Inventory
 
 **Version:** 1.0.0  
-**Total Screens:** 15 (14 leaf `@RoutePage()` + 1 shell `MainScreen`)  
+**Total Screens:** 16 (15 leaf `@RoutePage()` + 1 shell `MainScreen`)  
 **Theme:** Dark-Theme-Only (`AppTheme.dark` — Fread Reading Telemetry)  
 **Navigation:** AutoRoute 11 (`AutoTabsScaffold` for 4 tabs)
 
@@ -29,6 +29,7 @@ App Launch
 Stack routes (pushed above tabs):
   ├── ArticleScreen            (/article)
   │     ├── ImageGalleryScreen (/article/gallery)
+  │     ├── InAppBrowserScreen (/browser)
   │     └── WebFallbackScreen  (/article/web)
   ├── CorpusLatestScreen       (/search/corpus)
   ├── ReaderAppearanceScreen   (/settings/reader)
@@ -54,12 +55,13 @@ Stack routes (pushed above tabs):
 | 7 | `SettingsScreen` | `SettingsRoute` | — | `AppSettingsCubit`, `ReaderSettingsCubit`, `MirrorCubit` | Settings groups |
 | 8 | `ArticleScreen` | `ArticleRoute` | `ArticleRouteArgs` | `ArticleCubit`, `LibraryCubit`, `ReaderSettingsCubit` | Reader |
 | 9 | `ImageGalleryScreen` | `ImageGalleryRoute` | `ImageGalleryRouteArgs` | — | Article image gallery |
-| 10 | `WebFallbackScreen` | `WebFallbackRoute` | `WebFallbackRouteArgs` | `ArticleCubit` (optional) | Last-resort WebView |
-| 11 | `CorpusLatestScreen` | `CorpusLatestRoute` | `CorpusLatestRouteArgs` | `CorpusCubit` | Sitemap discovery |
-| 12 | `ReaderAppearanceScreen` | `ReaderAppearanceRoute` | — | `ReaderSettingsCubit` | Reading theme/font/size |
-| 13 | `MirrorSettingsScreen` | `MirrorSettingsRoute` | — | `MirrorCubit` | Mirror preferences & health |
-| 14 | `StorageSettingsScreen` | `StorageSettingsRoute` | — | `AppSettingsCubit`, `LibraryCubit` | Cache & offline |
-| 15 | `AboutScreen` | `AboutRoute` | — | — | Version, credits, support |
+| 10 | `InAppBrowserScreen` | `InAppBrowserRoute` | `InAppBrowserPageArgs` | — | In-app browser for article links with automatic Medium article interception |
+| 11 | `WebFallbackScreen` | `WebFallbackRoute` | `WebFallbackPageArgs` | `ArticleCubit` (optional) | Last-resort WebView |
+| 12 | `CorpusLatestScreen` | `CorpusLatestRoute` | `CorpusLatestPageArgs` | `CorpusCubit` | Sitemap discovery |
+| 13 | `ReaderAppearanceScreen` | `ReaderAppearanceRoute` | — | `ReaderSettingsCubit` | Reading theme/font/size |
+| 14 | `MirrorSettingsScreen` | `MirrorSettingsRoute` | — | `MirrorCubit` | Mirror preferences & health |
+| 15 | `StorageSettingsScreen` | `StorageSettingsRoute` | — | `AppSettingsCubit`, `LibraryCubit` | Cache & offline |
+| 16 | `AboutScreen` | `AboutRoute` | — | — | Version, credits, support |
 
 ### Route Arguments
 
