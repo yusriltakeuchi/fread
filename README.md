@@ -36,6 +36,10 @@
 
 ---
 
+<p align="center">
+  <img src="brand/readme-banner.png" alt="fread banner — Read Medium without walls on Android and iOS" width="100%" />
+</p>
+
 **fread** is an open-source mobile reader for Medium articles on **Android** and **iOS**. Paste a link, share a story from any app, or browse the live feed — fread fetches the full article through public mirrors and renders it in a quiet, distraction-free native reader.
 
 Unlike web wrappers or server-backed readers, **fread has zero backend**. Parsing, search ranking, mirror failover, and offline storage all run directly on your device.
