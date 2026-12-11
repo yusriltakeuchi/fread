@@ -149,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingShareNoteAndroid.
   ///
   /// In id, this message translates to:
-  /// **'Di Android, kamu juga bisa langsung pilih \"Bagikan ke fread\" dari browser atau aplikasi lain.'**
+  /// **'Kamu juga bisa langsung bagikan link ke fread dari browser atau aplikasi lain.'**
   String get onboardingShareNoteAndroid;
 
   /// No description provided for @onboardingTitle2.

@@ -46,7 +46,7 @@ No accounts. No ads. No tracking.
 
 | Feature | Details |
 | :--- | :--- |
-| **Unlock any story** | Paste a Medium URL, mirror link, or post slug — or share directly from another app on Android. |
+| **Unlock any story** | Paste a Medium URL, mirror link, or post slug — or share directly from another app on Android & iOS. |
 | **5 mirrors + auto fallback** | Freedium, Freedium Web, Freedium backup, Archive.ph, and Archive.is with live health tracking and automatic failover. |
 | **Calm native reader** | Clean typography, table of contents, syntax-highlighted code blocks with one-tap copy, full-screen image gallery, and auto-saved reading progress with resume prompt. |
 | **In-app browser & smart redirects** | External article links stay inside the app via the built-in browser; clicking any Medium article link (or redirect) automatically converts and opens it in the native reader. |
@@ -208,7 +208,6 @@ flutter build apk --release --flavor prod -t lib/main_prod.dart --split-per-abi
 - Text-to-speech, AI summaries, or machine translation
 - Non-Medium article platforms
 - Saving images directly to the device gallery
-- iOS Share Extension (v1 supports Android share-in)
 
 ---
 

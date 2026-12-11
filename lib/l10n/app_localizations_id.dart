@@ -35,7 +35,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get onboardingShareNoteAndroid =>
-      'Di Android, kamu juga bisa langsung pilih \"Bagikan ke fread\" dari browser atau aplikasi lain.';
+      'Kamu juga bisa langsung bagikan link ke fread dari browser atau aplikasi lain.';
 
   @override
   String get onboardingTitle2 => 'Baca lebih fokus dan nyaman';

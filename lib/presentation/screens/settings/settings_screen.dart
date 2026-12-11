@@ -247,7 +247,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                       );
                     },
                   ),
-                  if (Platform.isAndroid)
+                  if (Platform.isAndroid || Platform.isIOS)
                     FreadSettingRow(
                       label: l10n.autoOpenShared,
                       icon: TablerIcons.share3,

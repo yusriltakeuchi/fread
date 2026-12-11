@@ -120,7 +120,7 @@ class _SearchScreenState extends State<SearchScreen>
               final data = state.current;
               return CustomScrollView(
                 slivers: [
-                  SliverToBoxAdapter(child: _header(data)),
+                  SliverToBoxAdapter(child: _header(data, isLoading)),
                   if (data.mode != SearchMode.quick)
                     SliverToBoxAdapter(child: _modeControls(data)),
                   if (isLoading) SliverToBoxAdapter(child: _progress(data)),
@@ -151,14 +151,18 @@ class _SearchScreenState extends State<SearchScreen>
     );
   }
 
-  Widget _header(SearchData data) {
+  Widget _header(SearchData data, bool isLoading) {
     final l10n = context.l10n;
+    final needsManualSubmit = data.mode != SearchMode.quick;
+    final canSubmit = !isLoading && data.query.trim().isNotEmpty;
+    final buttonHeight = AppSetting.setHeight(48).clamp(44.0, 56.0);
+
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.screenHorizontalW,
         AppSpacing.mdH,
         AppSpacing.screenHorizontalW,
-        AppSpacing.mdH,
+        AppSpacing.smH,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,12 +174,46 @@ class _SearchScreenState extends State<SearchScreen>
             ),
           ),
           Space.h(AppSpacing.md),
-          FreadSearchField(
-            controller: _controller,
-            hintText: l10n.searchHint,
-            onChanged: (value) => context.read<SearchCubit>().setQuery(value),
-            onSubmitted: (_) => _submitWithGuard(data),
-            onClear: () => context.read<SearchCubit>().setQuery(''),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: FreadSearchField(
+                  controller: _controller,
+                  hintText: l10n.searchHint,
+                  onChanged: (value) =>
+                      context.read<SearchCubit>().setQuery(value),
+                  onSubmitted: (_) {
+                    if (canSubmit || data.mode == SearchMode.quick) {
+                      _submitWithGuard(data);
+                    }
+                  },
+                  onClear: () => context.read<SearchCubit>().setQuery(''),
+                ),
+              ),
+              if (needsManualSubmit) ...[
+                Space.w(AppSpacing.xs),
+                FilledButton(
+                  onPressed: canSubmit ? () => _submitWithGuard(data) : null,
+                  style: FilledButton.styleFrom(
+                    minimumSize: Size(AppSetting.setWidth(72), buttonHeight),
+                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.mdW),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: AppRadius.mediumRadius,
+                    ),
+                  ),
+                  child: isLoading
+                      ? SizedBox(
+                          width: AppSetting.setWidth(16),
+                          height: AppSetting.setWidth(16),
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : Text(l10n.search),
+                ),
+              ],
+            ],
           ),
           Space.h(AppSpacing.sm),
           FreadSegmentedControl<SearchMode>(
@@ -206,19 +244,23 @@ class _SearchScreenState extends State<SearchScreen>
           AppSpacing.screenHorizontalW,
           0,
           AppSpacing.screenHorizontalW,
-          AppSpacing.mdH,
+          AppSpacing.smH,
         ),
         child: Row(
           children: [
-            Expanded(
-              child: Text(l10n.deepHint, style: AppTypography.caption),
+            Icon(
+              TablerIcons.infoCircle,
+              size: AppSetting.setWidth(14),
+              color: AppColors.textTertiary,
             ),
-            Space.w(AppSpacing.sm),
-            FreadButton(
-              label: l10n.search,
-              onPressed: data.query.trim().isEmpty
-                  ? null
-                  : () => _submitWithGuard(data),
+            Space.w(6),
+            Expanded(
+              child: Text(
+                l10n.deepHint,
+                style: AppTypography.caption.copyWith(
+                  color: AppColors.textTertiary,
+                ),
+              ),
             ),
           ],
         ),
@@ -238,70 +280,118 @@ class _SearchScreenState extends State<SearchScreen>
         : l10n.customRange;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.mdH),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: AppSpacing.screenPadding,
-            child: Row(
-              children: [
-                for (final (value, label) in days) ...[
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screenHorizontalW,
+        0,
+        AppSpacing.screenHorizontalW,
+        AppSpacing.mdH,
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: AppRadius.mediumRadius,
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.smW,
+                vertical: AppSpacing.xsH,
+              ),
+              child: Row(
+                children: [
+                  for (final (value, label) in days) ...[
+                    FreadChipButton(
+                      label: label,
+                      selected: !hasCustom && data.corpusDays == value,
+                      onTap: () =>
+                          context.read<SearchCubit>().setCorpusDays(value),
+                    ),
+                    Space.w(6),
+                  ],
                   FreadChipButton(
-                    label: label,
-                    selected: !hasCustom && data.corpusDays == value,
-                    onTap: () =>
-                        context.read<SearchCubit>().setCorpusDays(value),
+                    label: customLabel,
+                    selected: hasCustom,
+                    onTap: _pickCustomRange,
                   ),
-                  Space.w(AppSpacing.xs),
                 ],
-                FreadChipButton(
-                  label: customLabel,
-                  selected: hasCustom,
-                  onTap: _pickCustomRange,
-                ),
-              ],
+              ),
             ),
-          ),
-          Space.h(AppSpacing.sm),
-          Padding(
-            padding: AppSpacing.screenPadding,
-            child: Row(
+            const Divider(height: 1, color: AppColors.divider),
+            Row(
               children: [
                 Expanded(
-                  child: FreadButton(
-                    label: l10n.exploreLatest,
-                    onPressed: () => context.router.push(
+                  child: InkWell(
+                    borderRadius: BorderRadius.only(
+                      bottomLeft: Radius.circular(
+                        AppSetting.setRadius(AppRadius.md),
+                      ),
+                    ),
+                    onTap: () => context.router.push(
                       CorpusLatestRoute(
                         args: CorpusLatestPageArgs(
                           days: data.corpusDays < 0 ? 7 : data.corpusDays,
                         ),
                       ),
                     ),
-                    variant: FreadButtonVariant.secondary,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppSpacing.mdW,
+                        vertical: AppSpacing.smH,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            TablerIcons.compass,
+                            size: AppSetting.setWidth(16),
+                            color: AppColors.primary,
+                          ),
+                          Space.w(AppSpacing.xs),
+                          Expanded(
+                            child: Text(
+                              l10n.exploreLatest,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.label.copyWith(
+                                fontSize: AppSetting.setFontSize(13),
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            TablerIcons.chevronRight,
+                            size: AppSetting.setWidth(16),
+                            color: AppColors.textTertiary,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-                Space.w(AppSpacing.xs),
+                Container(
+                  width: 1,
+                  height: AppSetting.setHeight(24),
+                  color: AppColors.divider,
+                ),
                 IconButton(
                   tooltip: l10n.reloadIndex,
                   onPressed: _reloadIndex,
+                  constraints: BoxConstraints(
+                    minWidth: AppSetting.setWidth(44),
+                    minHeight: AppSetting.setHeight(42).clamp(40.0, 48.0),
+                  ),
                   icon: Icon(
                     TablerIcons.refresh,
-                    size: AppSetting.setWidth(19),
+                    size: AppSetting.setWidth(17),
+                    color: AppColors.textSecondary,
                   ),
-                ),
-                Space.w(4),
-                FreadButton(
-                  label: l10n.search,
-                  onPressed: data.query.trim().isEmpty
-                      ? null
-                      : () => _submitWithGuard(data),
                 ),
               ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -314,10 +404,13 @@ class _SearchScreenState extends State<SearchScreen>
         AppSpacing.screenHorizontalW,
         0,
         AppSpacing.screenHorizontalW,
-        AppSpacing.mdH,
+        AppSpacing.smH,
       ),
       child: Container(
-        padding: EdgeInsets.all(AppSpacing.mdW),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.mdW,
+          vertical: AppSpacing.smH,
+        ),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: AppRadius.mediumRadius,
@@ -336,6 +429,17 @@ class _SearchScreenState extends State<SearchScreen>
                 ),
                 TextButton(
                   onPressed: () => context.read<SearchCubit>().cancel(),
+                  style: TextButton.styleFrom(
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    minimumSize: Size(
+                      AppSetting.setWidth(44),
+                      AppSetting.setHeight(32),
+                    ),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xsW,
+                      vertical: AppSpacing.xxsH,
+                    ),
+                  ),
                   child: Text(l10n.cancel),
                 ),
               ],

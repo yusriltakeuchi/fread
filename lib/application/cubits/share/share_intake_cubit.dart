@@ -9,8 +9,7 @@ import 'package:fread/core/storage/app_preferences.dart';
 import 'package:fread/core/utils/log_utils.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 
-/// Receives Android share intents (`API_INTEGRATION.md §9`).
-/// iOS is a documented v1 limitation.
+/// Receives Android and iOS share intents (`API_INTEGRATION.md §9`).
 class ShareIntakeCubit extends SafeCubit<ShareIntakeState> {
   ShareIntakeCubit({AppPreferences? prefs})
     : super(const ShareIntakeState.none()) {
@@ -21,7 +20,7 @@ class ShareIntakeCubit extends SafeCubit<ShareIntakeState> {
   StreamSubscription<List<SharedMediaFile>>? _subscription;
 
   Future<void> init() async {
-    if (!Platform.isAndroid) return;
+    if (!Platform.isAndroid && !Platform.isIOS) return;
     try {
       final initial = await ReceiveSharingIntent.instance.getInitialMedia();
       // Always reset immediately after reading the initial intent (`API_INTEGRATION.md §9`).
@@ -68,7 +67,7 @@ class ShareIntakeCubit extends SafeCubit<ShareIntakeState> {
 
   Future<void> consume() async {
     emit(const ShareIntakeState.none());
-    if (!Platform.isAndroid) return;
+    if (!Platform.isAndroid && !Platform.isIOS) return;
     try {
       await ReceiveSharingIntent.instance.reset();
     } catch (error) {

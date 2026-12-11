@@ -63,7 +63,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         illustration: Assets.illustrations.onboardingUnlock,
         title: l10n.onboardingTitle1,
         body: l10n.onboardingBody1,
-        note: Platform.isAndroid ? l10n.onboardingShareNoteAndroid : null,
+        note: (Platform.isAndroid || Platform.isIOS)
+            ? l10n.onboardingShareNoteAndroid
+            : null,
       ),
       (
         illustration: Assets.illustrations.onboardingReading,

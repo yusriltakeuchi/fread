@@ -35,7 +35,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingShareNoteAndroid =>
-      'On Android, you can also pick \"Share to fread\" directly from your browser or any other app.';
+      'You can also share a link directly to fread from your browser or any other app.';
 
   @override
   String get onboardingTitle2 => 'Read calmly';
