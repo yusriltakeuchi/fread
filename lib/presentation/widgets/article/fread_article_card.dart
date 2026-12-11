@@ -68,28 +68,40 @@ class FreadArticleCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (hasEyebrow) ...[
-                  Row(
-                    children: [
-                      if (card.collection.isNotEmpty)
-                        Expanded(
-                          child: Text(
-                            card.collection.toUpperCase(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.monoSmall.copyWith(
-                              color: AppColors.primary,
-                              letterSpacing: 0.8,
+                  if (card.collection.isEmpty && headerTrailing != null)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: headerTrailing!,
+                    )
+                  else
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        if (card.collection.isNotEmpty)
+                          Expanded(
+                            flex: 2,
+                            child: Text(
+                              card.collection.toUpperCase(),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.monoSmall.copyWith(
+                                color: AppColors.primary,
+                                letterSpacing: 0.8,
+                              ),
                             ),
                           ),
-                        )
-                      else
-                        const Spacer(),
-                      if (headerTrailing != null) ...[
-                        Space.w(AppSpacing.xs),
-                        headerTrailing!,
+                        if (headerTrailing != null) ...[
+                          Space.w(AppSpacing.xs),
+                          Flexible(
+                            flex: 3,
+                            child: Align(
+                              alignment: Alignment.centerRight,
+                              child: headerTrailing!,
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
-                  ),
+                    ),
                   Space.h(6),
                 ],
                 Row(
@@ -202,16 +214,17 @@ class FreadResultCard extends StatelessWidget {
       onTap: onTap,
       onLongPress: onLongPress,
       isFavorite: isFavorite,
-      headerTrailing: Row(
-        mainAxisSize: MainAxisSize.min,
+      headerTrailing: Wrap(
+        spacing: AppSetting.setWidth(6),
+        runSpacing: AppSpacing.xxsH,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        alignment: WrapAlignment.end,
         children: [
-          if (isCorpus) ...[
+          if (isCorpus)
             FreadBadge(
               label: l10n.corpusBadge,
               tone: FreadBadgeTone.neutral,
             ),
-            Space.w(6),
-          ],
           if (isUnverifiedCorpus)
             FreadBadge(
               label: l10n.unverified,
@@ -227,15 +240,13 @@ class FreadResultCard extends StatelessWidget {
                   : FreadBadgeTone.primary,
               icon: result.verified ? TablerIcons.circleCheck : null,
             ),
-          if (result.score > 0) ...[
-            Space.w(6),
+          if (result.score > 0)
             Text(
               '${result.score}',
               style: AppTypography.monoSmall.copyWith(
                 color: AppColors.textTertiary,
               ),
             ),
-          ],
         ],
       ),
     );

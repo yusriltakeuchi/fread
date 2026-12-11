@@ -38,22 +38,49 @@ double _contrastRatio(Color a, Color b) {
   return (light + 0.05) / (dark + 0.05);
 }
 
+void _setPhoneViewport(
+  WidgetTester tester, {
+  Size size = const Size(375, 812),
+  double devicePixelRatio = 2.0,
+}) {
+  tester.view.physicalSize = Size(
+    size.width * devicePixelRatio,
+    size.height * devicePixelRatio,
+  );
+  tester.view.devicePixelRatio = devicePixelRatio;
+  addTearDown(() {
+    tester.view.resetPhysicalSize();
+    tester.view.resetDevicePixelRatio();
+  });
+}
+
 Widget _screenUtilApp({
+  Key? key,
   required Widget home,
   Locale locale = const Locale('en'),
-  Size designSize = const Size(375, 812),
+  Size? designSize,
 }) {
-  return ScreenUtilInit(
-    designSize: designSize,
-    minTextAdapt: true,
-    splitScreenMode: true,
-    builder: (context, _) => MaterialApp(
-      theme: AppTheme.dark,
-      locale: locale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: home,
-    ),
+  return OrientationBuilder(
+    key: key,
+    builder: (context, orientation) {
+      final resolvedDesignSize =
+          designSize ??
+          (orientation == Orientation.portrait
+              ? const Size(375, 812)
+              : const Size(812, 375));
+      return ScreenUtilInit(
+        designSize: resolvedDesignSize,
+        minTextAdapt: true,
+        splitScreenMode: true,
+        builder: (context, _) => MaterialApp(
+          theme: AppTheme.dark,
+          locale: locale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: home,
+        ),
+      );
+    },
   );
 }
 
@@ -67,6 +94,7 @@ Widget _localizedHost(Widget child, {Locale locale = const Locale('en')}) {
 void main() {
   group('FreadArticleCard & FreadResultCard', () {
     testWidgets('FreadArticleCard renders title, author, collection, offline badge and responds to tap', (tester) async {
+      _setPhoneViewport(tester);
       var tapped = false;
       const card = ArticleCardEntity(
         slug: 'dev/flutter-clean-123',
@@ -101,6 +129,7 @@ void main() {
     });
 
     testWidgets('FreadResultCard renders localized Corpus and Unverified badges plus mono score', (tester) async {
+      _setPhoneViewport(tester);
       const result = SearchResultEntity(
         card: ArticleCardEntity(
           slug: 'dev/rust-async-123',
@@ -166,37 +195,40 @@ void main() {
     });
 
     testWidgets('reader surface renders cleanly across all 5 themes and font sizes 12 & 24', (tester) async {
+      _setPhoneViewport(tester);
       for (final mode in ReaderThemeMode.values) {
         for (final size in [12.0, 24.0]) {
           final palette = ReaderPalette.resolve(mode, Brightness.dark);
           await tester.pumpWidget(
             _localizedHost(
-              Container(
-                color: palette.background,
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Sample Reader Heading',
-                      style: AppTypography.title.copyWith(
-                        fontFamily: ReaderFontFamily.serif.assetFamily,
-                        fontSize: size + 6,
-                        height: 1.4,
-                        color: palette.textPrimary,
+              Builder(
+                builder: (_) => Container(
+                  color: palette.background,
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Sample Reader Heading',
+                        style: AppTypography.title.copyWith(
+                          fontFamily: ReaderFontFamily.serif.assetFamily,
+                          fontSize: size + 6,
+                          height: 1.4,
+                          color: palette.textPrimary,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Readable long-form paragraph body for theme $mode at $size px.',
-                      style: AppTypography.body.copyWith(
-                        fontFamily: ReaderFontFamily.sans.assetFamily,
-                        fontSize: size,
-                        height: 1.6,
-                        color: palette.textPrimary,
+                      const SizedBox(height: 8),
+                      Text(
+                        'Readable long-form paragraph body for theme $mode at $size px.',
+                        style: AppTypography.body.copyWith(
+                          fontFamily: ReaderFontFamily.sans.assetFamily,
+                          fontSize: size,
+                          height: 1.6,
+                          color: palette.textPrimary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -210,6 +242,7 @@ void main() {
 
   group('Shared feedback & control widgets', () {
     testWidgets('FreadChipButton and FreadSegmentedControl render labels and handle tap', (tester) async {
+      _setPhoneViewport(tester);
       var tapped = false;
       FeedFilter selected = FeedFilter.latest;
       await tester.pumpWidget(
@@ -243,6 +276,7 @@ void main() {
     });
 
     testWidgets('FreadEmptyState and FreadErrorState render illustration/icon, copy and action button', (tester) async {
+      _setPhoneViewport(tester);
       var retried = false;
       await tester.pumpWidget(
         _localizedHost(
@@ -270,6 +304,8 @@ void main() {
           .toList();
       expect(images, contains(Assets.illustrations.emptyFeed.path));
       expect(images, contains(Assets.illustrations.errorState.path));
+      await tester.ensureVisible(find.text('Retry now'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Retry now'));
       expect(retried, isTrue);
     });
@@ -289,6 +325,7 @@ void main() {
     });
 
     testWidgets('FreadNavigationBar renders 4 tabs + center + notch button and fires callbacks', (tester) async {
+      _setPhoneViewport(tester);
       int? activeTab;
       var centerTapped = false;
 
@@ -335,6 +372,7 @@ void main() {
     });
 
     testWidgets('ReaderThemeSwatchRow and ReaderFontPickerRow render single-row controls and update selection', (tester) async {
+      _setPhoneViewport(tester);
       ReaderThemeMode? chosenTheme;
       ReaderFontFamily? chosenFont;
 
@@ -365,6 +403,7 @@ void main() {
     });
 
     testWidgets('UnlockSheet validates Medium URL and invokes onOpen', (tester) async {
+      _setPhoneViewport(tester);
       final unlockCubit = UnlockCubit(resolver: MirrorResolver());
       String? openedTarget;
 
@@ -401,6 +440,7 @@ void main() {
     });
 
     testWidgets('FreadChipButton sizes to content inside Wrap and FreadHtmlBody separates paragraphs vertically', (tester) async {
+      _setPhoneViewport(tester);
       await tester.pumpWidget(
         _localizedHost(
           Column(
@@ -496,6 +536,7 @@ void main() {
     });
 
     testWidgets('FreadHtmlBody deduplicates dual-theme Freedium code blocks and copies code', (tester) async {
+      _setPhoneViewport(tester);
       String? copiedText;
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform, (call) async {
@@ -553,6 +594,7 @@ void main() {
     });
 
     testWidgets('FreadAvatar renders fallback initial when url is absent', (tester) async {
+      _setPhoneViewport(tester);
       await tester.pumpWidget(
         _localizedHost(
           const FreadAvatar(
@@ -574,6 +616,7 @@ void main() {
     }
 
     testWidgets('FreadMark and FreadLogo pick light SVG on dark backgrounds and original SVG on white', (tester) async {
+      _setPhoneViewport(tester);
       await tester.pumpWidget(
         _screenUtilApp(
           home: const Scaffold(
@@ -694,6 +737,7 @@ void main() {
     });
 
     testWidgets('FreadMark respects explicit FreadBrandVariant overrides', (tester) async {
+      _setPhoneViewport(tester);
       await tester.pumpWidget(
         _screenUtilApp(
           home: const Scaffold(
@@ -770,49 +814,49 @@ void main() {
 
         await tester.pumpWidget(
           _screenUtilApp(
+            key: ValueKey('responsive-$label'),
             designSize: designSize,
             home: Scaffold(
-              body: SingleChildScrollView(
-                padding: AppSpacing.screenPadding,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Builder(
-                      builder: (_) {
-                        recordedDisplaySizes[label] =
-                            AppTypography.display.fontSize!;
-                        recordedMdWidths[label] = AppSpacing.mdW;
-                        return const FreadWordmark(size: 24);
-                      },
+              body: Builder(
+                builder: (_) {
+                  recordedDisplaySizes[label] = AppTypography.display.fontSize!;
+                  recordedMdWidths[label] = AppSpacing.mdW;
+                  return SingleChildScrollView(
+                    padding: AppSpacing.screenPadding,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const FreadWordmark(size: 24),
+                        Space.h(AppSpacing.sm),
+                        FreadArticleCard(
+                          card: sampleCard,
+                          showImage: false,
+                          isFavorite: true,
+                          hasOffline: true,
+                          onTap: () {},
+                        ),
+                        Space.h(AppSpacing.sm),
+                        FreadSegmentedControl<int>(
+                          values: const [0, 1, 2],
+                          labels: const ['Quick', 'Deep', 'Corpus'],
+                          selected: 0,
+                          onChanged: (_) {},
+                        ),
+                        Space.h(AppSpacing.sm),
+                        ReaderThemeSwatchRow(
+                          selected: ReaderThemeMode.dark,
+                          platformBrightness: Brightness.dark,
+                          onChanged: (_) {},
+                        ),
+                        Space.h(AppSpacing.sm),
+                        ReaderFontPickerRow(
+                          selected: ReaderFontFamily.sans,
+                          onChanged: (_) {},
+                        ),
+                      ],
                     ),
-                    Space.h(AppSpacing.sm),
-                    FreadArticleCard(
-                      card: sampleCard,
-                      showImage: false,
-                      isFavorite: true,
-                      hasOffline: true,
-                      onTap: () {},
-                    ),
-                    Space.h(AppSpacing.sm),
-                    FreadSegmentedControl<int>(
-                      values: const [0, 1, 2],
-                      labels: const ['Quick', 'Deep', 'Corpus'],
-                      selected: 0,
-                      onChanged: (_) {},
-                    ),
-                    Space.h(AppSpacing.sm),
-                    ReaderThemeSwatchRow(
-                      selected: ReaderThemeMode.dark,
-                      platformBrightness: Brightness.dark,
-                      onChanged: (_) {},
-                    ),
-                    Space.h(AppSpacing.sm),
-                    ReaderFontPickerRow(
-                      selected: ReaderFontFamily.sans,
-                      onChanged: (_) {},
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
               bottomNavigationBar: FreadNavigationBar(
                 items: const [
@@ -879,9 +923,10 @@ void main() {
 
         await tester.pumpWidget(
           _screenUtilApp(
+            key: ValueKey('onboarding-$label'),
             designSize: designSize,
             locale: const Locale('id'),
-            home: const OnboardingScreen(),
+            home: OnboardingScreen(key: ValueKey('screen-$label')),
           ),
         );
         await tester.pumpAndSettle();

@@ -123,7 +123,10 @@ class FreadEmptyState extends StatelessWidget {
     final illustrationHeight = AppSetting.setHeight(156).clamp(120.0, 184.0);
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(AppSpacing.xxlW),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.xxlW,
+          vertical: AppSpacing.xlH,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -210,7 +213,10 @@ class FreadErrorState extends StatelessWidget {
     final illustrationHeight = AppSetting.setHeight(156).clamp(120.0, 184.0);
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(AppSpacing.xxlW),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.xxlW,
+          vertical: AppSpacing.xlH,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
