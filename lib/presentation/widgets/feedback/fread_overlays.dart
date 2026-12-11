@@ -5,31 +5,32 @@ import 'package:fread/core/design_system/app_typography.dart';
 import 'package:fread/core/extensions/l10n_ext.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 
-void showFreadSnackBar(
+ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? showFreadSnackBar(
   BuildContext context,
   String message, {
   String? actionLabel,
   VoidCallback? onAction,
   Duration duration = const Duration(seconds: 4),
+  bool persist = false,
 }) {
   final messenger = ScaffoldMessenger.maybeOf(context);
-  if (messenger == null) return;
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        key: UniqueKey(),
-        duration: duration,
-        content: Text(message),
-        action: actionLabel == null || onAction == null
-            ? null
-            : SnackBarAction(
-                label: actionLabel,
-                textColor: AppColors.primary,
-                onPressed: onAction,
-              ),
-      ),
-    );
+  if (messenger == null) return null;
+  messenger.hideCurrentSnackBar();
+  return messenger.showSnackBar(
+    SnackBar(
+      key: UniqueKey(),
+      duration: duration,
+      persist: persist,
+      content: Text(message),
+      action: actionLabel == null || onAction == null
+          ? null
+          : SnackBarAction(
+              label: actionLabel,
+              textColor: AppColors.primary,
+              onPressed: onAction,
+            ),
+    ),
+  );
 }
 
 Future<bool> showFreadConfirm(

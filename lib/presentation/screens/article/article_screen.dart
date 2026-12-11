@@ -61,6 +61,8 @@ class _ArticleViewState extends State<_ArticleView> {
   final _scrollController = ScrollController();
   final _progressNotifier = ValueNotifier<double>(0);
   final Map<String, GlobalKey> _headingKeys = {};
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>?
+  _resumeSnackController;
   bool _autoDownloaded = false;
   bool _resumePromptShown = false;
   bool _librarySynced = false;
@@ -83,6 +85,8 @@ class _ArticleViewState extends State<_ArticleView> {
 
   @override
   void dispose() {
+    _resumeSnackController?.close();
+    _resumeSnackController = null;
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _progressNotifier.dispose();
@@ -109,10 +113,10 @@ class _ArticleViewState extends State<_ArticleView> {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      showFreadSnackBar(
+      _resumeSnackController = showFreadSnackBar(
         context,
         context.l10n.resumeFrom(percent),
-        duration: const Duration(seconds: 6),
+        duration: const Duration(seconds: 5),
         actionLabel: context.l10n.resumeAction,
         onAction: () {
           if (!_scrollController.hasClients) return;
@@ -132,6 +136,9 @@ class _ArticleViewState extends State<_ArticleView> {
           }
         },
       );
+      _resumeSnackController?.closed.whenComplete(() {
+        _resumeSnackController = null;
+      });
     });
   }
 

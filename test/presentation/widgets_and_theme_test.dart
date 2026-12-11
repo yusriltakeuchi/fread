@@ -310,6 +310,36 @@ void main() {
       await tester.tap(find.text('Retry now'));
       expect(retried, isTrue);
     });
+
+    testWidgets('showFreadSnackBar with action auto-hides after duration', (tester) async {
+      _setPhoneViewport(tester);
+      await tester.pumpWidget(
+        _screenUtilApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => ElevatedButton(
+                onPressed: () => showFreadSnackBar(
+                  context,
+                  'Resume from 66%?',
+                  actionLabel: 'Resume',
+                  onAction: () {},
+                  duration: const Duration(seconds: 2),
+                ),
+                child: const Text('Show'),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Show'));
+      await tester.pumpAndSettle();
+      expect(find.text('Resume from 66%?'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.text('Resume from 66%?'), findsNothing);
+    });
   });
 
   group('Center-notch navbar, UnlockSheet & proportional reader scale', () {

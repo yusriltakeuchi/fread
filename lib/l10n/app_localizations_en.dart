@@ -762,4 +762,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pageLoadError => 'Could not load this page.';
+
+  @override
+  String get author => 'Author';
+
+  @override
+  String get github => 'GitHub';
+
+  @override
+  String get followDeviceLanguage => 'Follow device language';
 }

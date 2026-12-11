@@ -11,6 +11,8 @@ import 'package:fread/core/extensions/state_ext.dart';
 import 'package:fread/presentation/widgets/common/fread_badge.dart';
 import 'package:fread/presentation/widgets/common/fread_brand.dart';
 import 'package:fread/presentation/widgets/feedback/fread_overlays.dart';
+import 'package:fread/routing/route_args.dart';
+import 'package:fread/routing/router.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -22,6 +24,18 @@ class AboutScreen extends StatelessWidget {
     final uri = Uri.tryParse(url);
     if (uri == null) return;
     await launchUrl(uri, mode: LaunchMode.externalApplication);
+  }
+
+  void _openInAppBrowser(BuildContext context, String url, {String? title}) {
+    context.router.push(
+      InAppBrowserRoute(
+        args: InAppBrowserPageArgs(
+          url: url,
+          title: title,
+          interceptMediumArticles: false,
+        ),
+      ),
+    );
   }
 
   /// Copies privacy-safe diagnostics (version, selected mirror, health status,
@@ -69,7 +83,11 @@ class AboutScreen extends StatelessWidget {
               label: l10n.reportBug,
               onTap: () {
                 Navigator.of(dialogContext).pop();
-                _open(AppConfig.repositoryUrl);
+                _openInAppBrowser(
+                  context,
+                  '${AppConfig.repositoryUrl}/issues',
+                  title: l10n.reportBug,
+                );
               },
             ),
             FreadSheetAction(
@@ -138,6 +156,26 @@ class AboutScreen extends StatelessWidget {
           FreadGroup(
             title: l10n.settingsAbout,
             children: [
+              FreadSettingRow(
+                label: l10n.author,
+                subtitle: AppConfig.authorHandle,
+                icon: TablerIcons.user,
+                onTap: () => _openInAppBrowser(
+                  context,
+                  AppConfig.authorUrl,
+                  title: AppConfig.authorHandle,
+                ),
+              ),
+              FreadSettingRow(
+                label: l10n.github,
+                subtitle: AppConfig.repositoryDisplay,
+                icon: TablerIcons.brandGithub,
+                onTap: () => _openInAppBrowser(
+                  context,
+                  AppConfig.repositoryUrl,
+                  title: l10n.github,
+                ),
+              ),
               FreadSettingRow(
                 label: l10n.credits,
                 subtitle: l10n.creditsSummary,

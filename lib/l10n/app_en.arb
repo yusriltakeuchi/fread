@@ -242,5 +242,8 @@
   "copiedShort": "Copied",
   "forward": "Forward",
   "inAppBrowser": "Browser",
-  "pageLoadError": "Could not load this page."
+  "pageLoadError": "Could not load this page.",
+  "author": "Author",
+  "github": "GitHub",
+  "followDeviceLanguage": "Follow device language"
 }

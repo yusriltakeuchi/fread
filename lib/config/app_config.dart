@@ -12,8 +12,11 @@ abstract final class AppConfig {
   );
   static const String packageName = 'id.fread.app';
 
-  /// Public project and support destinations used by the About screen.
-  static const String repositoryUrl = 'https://github.com/fread-app/fread';
+  /// Public project, author, and support destinations used by the About screen.
+  static const String authorHandle = '@yusriltakeuchi';
+  static const String authorUrl = 'https://github.com/yusriltakeuchi';
+  static const String repositoryUrl = 'https://github.com/yusriltakeuchi/fread';
+  static const String repositoryDisplay = 'github.com/yusriltakeuchi/fread';
   static const String supportEmail = 'hello@fread.id';
   static const String websiteUrl = 'https://fread.id';
 

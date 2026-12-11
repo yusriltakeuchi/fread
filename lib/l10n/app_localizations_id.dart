@@ -773,4 +773,13 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get pageLoadError =>
       'Halamannya nggak bisa dibuka. Coba cek koneksi atau buka di browser luar.';
+
+  @override
+  String get author => 'Pembuat';
+
+  @override
+  String get github => 'GitHub';
+
+  @override
+  String get followDeviceLanguage => 'Ikuti bahasa perangkat';
 }

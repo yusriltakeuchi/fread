@@ -256,5 +256,8 @@
   "copiedShort": "Tersalin",
   "forward": "Maju",
   "inAppBrowser": "Browser",
-  "pageLoadError": "Halamannya nggak bisa dibuka. Coba cek koneksi atau buka di browser luar."
+  "pageLoadError": "Halamannya nggak bisa dibuka. Coba cek koneksi atau buka di browser luar.",
+  "author": "Pembuat",
+  "github": "GitHub",
+  "followDeviceLanguage": "Ikuti bahasa perangkat"
 }

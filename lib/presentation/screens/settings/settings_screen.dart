@@ -20,7 +20,6 @@ import 'package:fread/core/parsing/text_utils.dart';
 import 'package:fread/domain/enums/app_enums.dart';
 import 'package:fread/l10n/app_localizations.dart';
 import 'package:fread/presentation/widgets/common/fread_brand.dart';
-import 'package:fread/presentation/widgets/common/fread_controls.dart';
 import 'package:fread/presentation/widgets/feedback/fread_overlays.dart';
 import 'package:fread/routing/router.dart';
 import 'package:tabler_icons_plus/tabler_icons_plus.dart';
@@ -52,6 +51,41 @@ class _SettingsScreenState extends State<SettingsScreen>
     await cubit.setLocale(code);
     if (!mounted) return;
     context.read<MirrorCubit>().load();
+  }
+
+  Future<void> _showLanguageSheet(String currentCode) async {
+    final l10n = context.l10n;
+    final options = <(String code, String title, String subtitle)>[
+      ('system', l10n.themeSystem, l10n.followDeviceLanguage),
+      ('id', 'Bahasa Indonesia', 'Indonesia'),
+      ('en', 'English', 'United States'),
+    ];
+
+    await showFreadCustomSheet<void>(
+      context,
+      title: l10n.language,
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < options.length; i++) ...[
+            _LanguageOptionTile(
+              code: options[i].$1,
+              title: options[i].$2,
+              subtitle: options[i].$3,
+              selected: currentCode == options[i].$1,
+              onTap: () {
+                Navigator.of(sheetContext).pop();
+                if (currentCode != options[i].$1) {
+                  _setLocale(options[i].$1);
+                }
+              },
+            ),
+            if (i != options.length - 1) Space.h(AppSpacing.xs),
+          ],
+        ],
+      ),
+    );
   }
 
   @override
@@ -174,25 +208,44 @@ class _SettingsScreenState extends State<SettingsScreen>
               FreadGroup(
                 title: l10n.settingsGeneral,
                 children: [
-                  Padding(
-                    padding: EdgeInsets.symmetric(vertical: AppSpacing.smH),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l10n.language, style: AppTypography.body),
-                        Space.h(AppSpacing.xs),
-                        FreadSegmentedControl<String>(
-                          values: const ['system', 'id', 'en'],
-                          labels: [l10n.themeSystem, 'ID', 'EN'],
-                          selected: settings.localeCode == 'id'
-                              ? 'id'
-                              : settings.localeCode == 'en'
-                              ? 'en'
-                              : 'system',
-                          onChanged: _setLocale,
+                  Builder(
+                    builder: (_) {
+                      final localeCode = settings.localeCode == 'id'
+                          ? 'id'
+                          : settings.localeCode == 'en'
+                          ? 'en'
+                          : 'system';
+                      return FreadSettingRow(
+                        label: l10n.language,
+                        icon: TablerIcons.language,
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (localeCode != 'system') ...[
+                              _LanguageFlag(
+                                code: localeCode,
+                                width: 18,
+                                height: 13,
+                              ),
+                              Space.w(6),
+                            ],
+                            Text(
+                              _languageLabel(localeCode, l10n),
+                              style: AppTypography.monoSmall.copyWith(
+                                color: AppColors.textTertiary,
+                              ),
+                            ),
+                            Space.w(AppSpacing.xs),
+                            Icon(
+                              TablerIcons.chevronRight,
+                              size: AppSetting.setWidth(18),
+                              color: AppColors.textTertiary,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                        onTap: () => _showLanguageSheet(localeCode),
+                      );
+                    },
                   ),
                   if (Platform.isAndroid)
                     FreadSettingRow(
@@ -271,4 +324,203 @@ class _SettingsScreenState extends State<SettingsScreen>
     if (id == null) return l10n.auto;
     return MirrorCatalog.byId(Endpoint.mirrorCatalog, id)?.name ?? id;
   }
+
+  String _languageLabel(String code, AppLocalizations l10n) => switch (code) {
+    'id' => 'Indonesia',
+    'en' => 'English',
+    _ => l10n.themeSystem,
+  };
+}
+
+class _LanguageOptionTile extends StatelessWidget {
+  const _LanguageOptionTile({
+    required this.code,
+    required this.title,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String code;
+  final String title;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? AppColors.primarySurface : AppColors.surfaceContainer,
+        borderRadius: AppRadius.mediumRadius,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: AppRadius.mediumRadius,
+          child: Container(
+            constraints: BoxConstraints(
+              minHeight: AppSetting.setHeight(56).clamp(52.0, 64.0),
+            ),
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.mdW,
+              vertical: AppSpacing.smH,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: AppRadius.mediumRadius,
+              border: Border.all(
+                color: selected
+                    ? AppColors.primary.withValues(alpha: 0.45)
+                    : AppColors.border,
+              ),
+            ),
+            child: Row(
+              children: [
+                _LanguageFlag(code: code, width: 28, height: 20),
+                Space.w(AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        style: AppTypography.body.copyWith(
+                          fontWeight: selected
+                              ? FontWeight.w600
+                              : FontWeight.w500,
+                          color: selected
+                              ? AppColors.primary
+                              : AppColors.textPrimary,
+                        ),
+                      ),
+                      Space.h(2),
+                      Text(
+                        subtitle,
+                        style: AppTypography.caption.copyWith(
+                          color: AppColors.textTertiary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (selected) ...[
+                  Space.w(AppSpacing.sm),
+                  Icon(
+                    TablerIcons.check,
+                    size: AppSetting.setWidth(18),
+                    color: AppColors.primary,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LanguageFlag extends StatelessWidget {
+  const _LanguageFlag({
+    required this.code,
+    required this.width,
+    required this.height,
+  });
+
+  final String code;
+  final double width;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = AppSetting.setWidth(width);
+    final h = AppSetting.setHeight(height);
+    final radius = BorderRadius.circular(AppSetting.setRadius(4));
+
+    if (code == 'system') {
+      return Container(
+        width: w,
+        height: h,
+        decoration: BoxDecoration(
+          color: AppColors.surfaceBright,
+          borderRadius: radius,
+          border: Border.all(color: AppColors.borderStrong),
+        ),
+        alignment: Alignment.center,
+        child: Icon(
+          TablerIcons.world,
+          size: AppSetting.setWidth(13),
+          color: AppColors.textSecondary,
+        ),
+      );
+    }
+
+    return Container(
+      width: w,
+      height: h,
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        border: Border.all(color: AppColors.borderStrong, width: 0.7),
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: CustomPaint(
+          size: Size(w, h),
+          painter: _FlagPainter(code: code),
+        ),
+      ),
+    );
+  }
+}
+
+class _FlagPainter extends CustomPainter {
+  const _FlagPainter({required this.code});
+
+  final String code;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (code == 'id') {
+      final red = Paint()..color = const Color(0xFFCE1126);
+      final white = Paint()..color = const Color(0xFFFFFFFF);
+      canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height / 2), red);
+      canvas.drawRect(
+        Rect.fromLTWH(0, size.height / 2, size.width, size.height / 2),
+        white,
+      );
+      return;
+    }
+
+    // US flag for English: 13 stripes + navy canton with crisp star dots.
+    final red = Paint()..color = const Color(0xFFB22234);
+    final white = Paint()..color = const Color(0xFFFFFFFF);
+    final blue = Paint()..color = const Color(0xFF3C3B6E);
+    const stripeCount = 13;
+    final stripeH = size.height / stripeCount;
+    for (var i = 0; i < stripeCount; i++) {
+      canvas.drawRect(
+        Rect.fromLTWH(0, i * stripeH, size.width, stripeH + 0.3),
+        i.isEven ? red : white,
+      );
+    }
+    final cantonW = size.width * 0.44;
+    final cantonH = stripeH * 7;
+    canvas.drawRect(Rect.fromLTWH(0, 0, cantonW, cantonH), blue);
+
+    final starRadius = (size.height * 0.032).clamp(0.45, 0.9);
+    const rows = 3;
+    const cols = 4;
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        final dx = cantonW * ((c + 0.5) / cols);
+        final dy = cantonH * ((r + 0.5) / rows);
+        canvas.drawCircle(Offset(dx, dy), starRadius, white);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _FlagPainter oldDelegate) =>
+      oldDelegate.code != code;
 }

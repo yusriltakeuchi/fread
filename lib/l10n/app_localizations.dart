@@ -1555,6 +1555,24 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Halamannya nggak bisa dibuka. Coba cek koneksi atau buka di browser luar.'**
   String get pageLoadError;
+
+  /// No description provided for @author.
+  ///
+  /// In id, this message translates to:
+  /// **'Pembuat'**
+  String get author;
+
+  /// No description provided for @github.
+  ///
+  /// In id, this message translates to:
+  /// **'GitHub'**
+  String get github;
+
+  /// No description provided for @followDeviceLanguage.
+  ///
+  /// In id, this message translates to:
+  /// **'Ikuti bahasa perangkat'**
+  String get followDeviceLanguage;
 }
 
 class _AppLocalizationsDelegate
