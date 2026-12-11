@@ -53,15 +53,15 @@ class FreadArticleCard extends StatelessWidget {
       label: '${card.title}. ${meta.join(', ')}',
       child: Material(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: AppRadius.largeRadius,
         child: InkWell(
           onTap: onTap,
           onLongPress: onLongPress,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: AppRadius.largeRadius,
           child: Container(
-            padding: EdgeInsets.all(compact ? AppSpacing.sm : AppSpacing.md),
+            padding: EdgeInsets.all(compact ? AppSpacing.smW : AppSpacing.mdW),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.lg),
+              borderRadius: AppRadius.largeRadius,
               border: Border.all(color: AppColors.border),
             ),
             child: Column(
@@ -85,12 +85,12 @@ class FreadArticleCard extends StatelessWidget {
                       else
                         const Spacer(),
                       if (headerTrailing != null) ...[
-                        const SizedBox(width: AppSpacing.xs),
+                        Space.w(AppSpacing.xs),
                         headerTrailing!,
                       ],
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  Space.h(6),
                 ],
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -104,18 +104,20 @@ class FreadArticleCard extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.title.copyWith(
-                              fontSize: compact ? 15 : 16,
+                              fontSize: AppSetting.setFontSize(
+                                compact ? 15 : 16,
+                              ),
                               height: 1.32,
                             ),
                           ),
                           if (!compact && card.excerpt.isNotEmpty) ...[
-                            const SizedBox(height: 5),
+                            Space.h(5),
                             Text(
                               card.excerpt,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: AppTypography.bodySecondary.copyWith(
-                                fontSize: 13,
+                                fontSize: AppSetting.setFontSize(13),
                                 height: 1.45,
                               ),
                             ),
@@ -124,7 +126,7 @@ class FreadArticleCard extends StatelessWidget {
                       ),
                     ),
                     if (hasImage) ...[
-                      const SizedBox(width: AppSpacing.md),
+                      Space.w(AppSpacing.md),
                       FreadImage(
                         url: card.imageUrl,
                         width: compact ? 64 : 84,
@@ -136,7 +138,7 @@ class FreadArticleCard extends StatelessWidget {
                   ],
                 ),
                 if (meta.isNotEmpty || isFavorite || hasOffline) ...[
-                  const SizedBox(height: 10),
+                  Space.h(10),
                   Row(
                     children: [
                       Expanded(
@@ -148,18 +150,18 @@ class FreadArticleCard extends StatelessWidget {
                         ),
                       ),
                       if (isFavorite) ...[
-                        const SizedBox(width: 6),
-                        const Icon(
+                        Space.w(6),
+                        Icon(
                           TablerIcons.heartFilled,
-                          size: 13,
+                          size: AppSetting.setWidth(13),
                           color: AppColors.primary,
                         ),
                       ],
                       if (hasOffline) ...[
-                        const SizedBox(width: 6),
-                        const Icon(
+                        Space.w(6),
+                        Icon(
                           TablerIcons.download,
-                          size: 13,
+                          size: AppSetting.setWidth(13),
                           color: AppColors.success,
                         ),
                       ],
@@ -208,7 +210,7 @@ class FreadResultCard extends StatelessWidget {
               label: l10n.corpusBadge,
               tone: FreadBadgeTone.neutral,
             ),
-            const SizedBox(width: 6),
+            Space.w(6),
           ],
           if (isUnverifiedCorpus)
             FreadBadge(
@@ -226,7 +228,7 @@ class FreadResultCard extends StatelessWidget {
               icon: result.verified ? TablerIcons.circleCheck : null,
             ),
           if (result.score > 0) ...[
-            const SizedBox(width: 6),
+            Space.w(6),
             Text(
               '${result.score}',
               style: AppTypography.monoSmall.copyWith(

@@ -59,12 +59,12 @@ class _QuickAppearanceBody extends StatelessWidget {
               platformBrightness: platformBrightness,
               onChanged: cubit.setTheme,
             ),
-            const SizedBox(height: AppSpacing.md),
+            Space.h(AppSpacing.md),
             ReaderFontPickerRow(
               selected: prefs.fontFamily,
               onChanged: cubit.setFont,
             ),
-            const SizedBox(height: AppSpacing.md),
+            Space.h(AppSpacing.md),
             Row(
               children: [
                 Text(
@@ -88,7 +88,7 @@ class _QuickAppearanceBody extends StatelessWidget {
                       prefs.fontSize <= ReaderPreferencesEntity.minFontSize
                       ? null
                       : () => cubit.setFontSize(prefs.fontSize - 1),
-                  icon: const Icon(TablerIcons.minus, size: 18),
+                  icon: Icon(TablerIcons.minus, size: AppSetting.setWidth(18)),
                 ),
                 Expanded(
                   child: Slider(
@@ -106,11 +106,11 @@ class _QuickAppearanceBody extends StatelessWidget {
                       prefs.fontSize >= ReaderPreferencesEntity.maxFontSize
                       ? null
                       : () => cubit.setFontSize(prefs.fontSize + 1),
-                  icon: const Icon(TablerIcons.plus, size: 18),
+                  icon: Icon(TablerIcons.plus, size: AppSetting.setWidth(18)),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xs),
+            Space.h(AppSpacing.xs),
             FreadSegmentedControl<double>(
               values: ReaderPreferencesEntity.lineHeights,
               labels: ReaderPreferencesEntity.lineHeights
@@ -158,7 +158,7 @@ class ReaderThemeSwatchRow extends StatelessWidget {
     return Row(
       children: [
         for (var i = 0; i < options.length; i++) ...[
-          if (i > 0) const SizedBox(width: 6),
+          if (i > 0) Space.w(6),
           Expanded(
             child: _ThemeSwatch(
               label: options[i].$2,
@@ -196,14 +196,17 @@ class _ThemeSwatch extends StatelessWidget {
       selected: selected,
       label: label,
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: AppRadius.mediumRadius,
         onTap: onTap,
         child: AnimatedContainer(
           duration: reduceMotion ? Duration.zero : AppDurations.fast,
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          padding: EdgeInsets.symmetric(
+            vertical: AppSpacing.xsH,
+            horizontal: AppSpacing.xxsW,
+          ),
           decoration: BoxDecoration(
             color: palette.background,
-            borderRadius: BorderRadius.circular(AppRadius.md),
+            borderRadius: AppRadius.mediumRadius,
             border: Border.all(
               color: selected ? AppColors.primary : AppColors.border,
               width: selected ? 1.6 : 1,
@@ -215,20 +218,22 @@ class _ThemeSwatch extends StatelessWidget {
                 'Aa',
                 style: TextStyle(
                   fontFamily: AppTypography.displayFamily,
-                  fontSize: 15,
+                  fontSize: AppSetting.setFontSize(15),
                   fontWeight: FontWeight.w600,
                   color: palette.textPrimary,
                 ),
               ),
-              const SizedBox(height: 3),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: AppTypography.monoFamily,
-                  fontSize: 8.5,
-                  color: palette.textSecondary,
+              Space.h(3),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontFamily: AppTypography.monoFamily,
+                    fontSize: AppSetting.setFontSize(8.5),
+                    color: palette.textSecondary,
+                  ),
                 ),
               ),
             ],
@@ -265,26 +270,26 @@ class ReaderFontPickerRow extends StatelessWidget {
     return Row(
       children: [
         for (var i = 0; i < fonts.length; i++) ...[
-          if (i > 0) const SizedBox(width: 6),
+          if (i > 0) Space.w(6),
           Expanded(
             child: Semantics(
               button: true,
               selected: selected == fonts[i].$1,
               label: fonts[i].$2,
               child: InkWell(
-                borderRadius: BorderRadius.circular(AppRadius.md),
+                borderRadius: AppRadius.mediumRadius,
                 onTap: () => onChanged(fonts[i].$1),
                 child: AnimatedContainer(
                   duration: reduceMotion ? Duration.zero : AppDurations.fast,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 10,
-                    horizontal: 4,
+                  padding: EdgeInsets.symmetric(
+                    vertical: AppSetting.setHeight(10),
+                    horizontal: AppSpacing.xxsW,
                   ),
                   decoration: BoxDecoration(
                     color: selected == fonts[i].$1
                         ? AppColors.primarySurface
                         : AppColors.surfaceContainer,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    borderRadius: AppRadius.mediumRadius,
                     border: Border.all(
                       color: selected == fonts[i].$1
                           ? AppColors.primary
@@ -298,23 +303,25 @@ class ReaderFontPickerRow extends StatelessWidget {
                         'Aa',
                         style: TextStyle(
                           fontFamily: fonts[i].$1.assetFamily,
-                          fontSize: 16,
+                          fontSize: AppSetting.setFontSize(16),
                           fontWeight: FontWeight.w600,
                           color: selected == fonts[i].$1
                               ? AppColors.primary
                               : AppColors.textPrimary,
                         ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        fonts[i].$2,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.monoSmall.copyWith(
-                          fontSize: 9.5,
-                          color: selected == fonts[i].$1
-                              ? AppColors.textPrimary
-                              : AppColors.textSecondary,
+                      Space.h(2),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          fonts[i].$2,
+                          maxLines: 1,
+                          style: AppTypography.monoSmall.copyWith(
+                            fontSize: AppSetting.setFontSize(9.5),
+                            color: selected == fonts[i].$1
+                                ? AppColors.textPrimary
+                                : AppColors.textSecondary,
+                          ),
                         ),
                       ),
                     ],

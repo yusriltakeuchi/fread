@@ -238,10 +238,9 @@ class _ArticleViewState extends State<_ArticleView> {
               value: fullSize,
               onChanged: (value) => setSheetState(() => fullSize = value),
             ),
-            const SizedBox(height: AppSpacing.md),
+            Space.h(AppSpacing.md),
             FreadButton(
               label: data.hasOfflineCopy ? l10n.updateCopy : l10n.download,
-              icon: TablerIcons.download,
               expand: true,
               onPressed: () {
                 Navigator.of(sheetContext).pop();
@@ -472,18 +471,20 @@ class _ArticleViewState extends State<_ArticleView> {
       children: [
         for (final entry in article.tableOfContents)
           InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.sm),
+            borderRadius: AppRadius.smallRadius,
             onTap: () {
               Navigator.of(context).pop();
               _jumpToHeading(entry.id);
             },
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
+              constraints: BoxConstraints(
+                minHeight: AppSetting.setHeight(44).clamp(44.0, 52.0),
+              ),
               child: Padding(
                 padding: EdgeInsets.only(
-                  left: (entry.level - 2).clamp(0, 3) * 12.0,
-                  top: 8,
-                  bottom: 8,
+                  left: AppSetting.setWidth((entry.level - 2).clamp(0, 3) * 12.0),
+                  top: AppSpacing.xsH,
+                  bottom: AppSpacing.xsH,
                 ),
                 child: Align(
                   alignment: Alignment.centerLeft,
@@ -628,12 +629,12 @@ class _ArticleViewState extends State<_ArticleView> {
       ],
       bottom: article != null && !isLoading && prefs.showProgress
           ? PreferredSize(
-              preferredSize: const Size.fromHeight(2),
+              preferredSize: Size.fromHeight(AppSetting.setHeight(2)),
               child: ValueListenableBuilder<double>(
                 valueListenable: _progressNotifier,
                 builder: (_, progress, _) => LinearProgressIndicator(
                   value: progress,
-                  minHeight: 2,
+                  minHeight: AppSetting.setHeight(2),
                   backgroundColor: AppColors.border,
                 ),
               ),
@@ -711,21 +712,24 @@ class _ArticleViewState extends State<_ArticleView> {
       }
       final previewCard = data.card ?? widget.args.card;
       if (previewCard != null) {
+        final scaledReaderFont = AppSetting.setFontSize(prefs.fontSize);
         return Container(
           color: palette.background,
           child: ListView(
-            padding: const EdgeInsets.all(AppConfig.readerHorizontalPadding),
+            padding: EdgeInsets.all(
+              AppSetting.setWidth(AppConfig.readerHorizontalPadding),
+            ),
             children: [
               Text(
                 previewCard.title,
                 style: AppTypography.display.copyWith(
                   color: palette.textPrimary,
-                  fontSize: FreadReaderScale.title(prefs.fontSize),
+                  fontSize: FreadReaderScale.title(scaledReaderFont),
                   height: 1.2,
                 ),
               ),
               if (previewCard.creator.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.xs),
+                Space.h(AppSpacing.xs),
                 Text(
                   previewCard.creator,
                   style: AppTypography.bodySecondary.copyWith(
@@ -733,11 +737,11 @@ class _ArticleViewState extends State<_ArticleView> {
                   ),
                 ),
               ],
-              const SizedBox(height: AppSpacing.xl),
+              Space.h(AppSpacing.xl),
               const FreadSkeleton(height: 16),
-              const SizedBox(height: AppSpacing.sm),
+              Space.h(AppSpacing.sm),
               const FreadSkeleton(height: 16),
-              const SizedBox(height: AppSpacing.sm),
+              Space.h(AppSpacing.sm),
               const FreadSkeleton(width: 240, height: 16),
             ],
           ),
@@ -779,16 +783,18 @@ class _ArticleViewState extends State<_ArticleView> {
       if (article.readingTime.isNotEmpty) article.readingTime,
     ];
 
+    final scaledReaderFont = AppSetting.setFontSize(fontSize);
+    final readerPadH = AppSetting.setWidth(AppConfig.readerHorizontalPadding);
     final content = Container(
       color: palette.background,
       child: ListView(
         controller: _scrollController,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(
-          AppConfig.readerHorizontalPadding,
-          AppSpacing.lg,
-          AppConfig.readerHorizontalPadding,
-          80,
+        padding: EdgeInsets.fromLTRB(
+          readerPadH,
+          AppSpacing.lgH,
+          readerPadH,
+          AppSetting.setHeight(80),
         ),
         children: [
           Center(
@@ -801,7 +807,7 @@ class _ArticleViewState extends State<_ArticleView> {
                 children: [
                   if (isOffline || data.hasOfflineCopy)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                      padding: EdgeInsets.only(bottom: AppSpacing.smH),
                       child: FreadBadge(
                         label: l10n.offlineCopy,
                         tone: FreadBadgeTone.success,
@@ -813,26 +819,26 @@ class _ArticleViewState extends State<_ArticleView> {
                     style: TextStyle(
                       fontFamily: titleFamily,
                       fontWeight: FontWeight.w700,
-                      fontSize: FreadReaderScale.title(fontSize),
+                      fontSize: FreadReaderScale.title(scaledReaderFont),
                       height: 1.18,
                       letterSpacing: -0.45,
                       color: palette.textPrimary,
                     ),
                   ),
                   if (article.subtitle.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.sm),
+                    Space.h(AppSpacing.sm),
                     Text(
                       article.subtitle,
                       style: TextStyle(
                         fontFamily: fontFamily,
                         fontWeight: FontWeight.w400,
-                        fontSize: FreadReaderScale.subtitle(fontSize),
+                        fontSize: FreadReaderScale.subtitle(scaledReaderFont),
                         height: 1.45,
                         color: palette.textSecondary,
                       ),
                     ),
                   ],
-                  const SizedBox(height: AppSpacing.md),
+                  Space.h(AppSpacing.md),
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -841,7 +847,7 @@ class _ArticleViewState extends State<_ArticleView> {
                         name: authorText,
                         palette: palette,
                       ),
-                      const SizedBox(width: 12),
+                      Space.w(12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -850,16 +856,16 @@ class _ArticleViewState extends State<_ArticleView> {
                               authorText,
                               style: AppTypography.label.copyWith(
                                 color: palette.textPrimary,
-                                fontSize: 14,
+                                fontSize: AppSetting.setFontSize(14),
                               ),
                             ),
                             if (bylineMeta.isNotEmpty) ...[
-                              const SizedBox(height: 2),
+                              Space.h(2),
                               Text(
                                 bylineMeta.join(' · '),
                                 style: AppTypography.bodySecondary.copyWith(
                                   color: palette.textSecondary,
-                                  fontSize: 12.5,
+                                  fontSize: AppSetting.setFontSize(12.5),
                                 ),
                               ),
                             ],
@@ -868,7 +874,7 @@ class _ArticleViewState extends State<_ArticleView> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  Space.h(AppSpacing.md),
                   _EditorialActionStrip(
                     palette: palette,
                     isOffline: isOffline,
@@ -888,7 +894,7 @@ class _ArticleViewState extends State<_ArticleView> {
                     ),
                   ),
                   if (article.imageUrl?.isNotEmpty ?? false) ...[
-                    const SizedBox(height: AppSpacing.lg),
+                    Space.h(AppSpacing.lg),
                     GestureDetector(
                       onTap: () => _openGallery(
                         article,
@@ -906,7 +912,7 @@ class _ArticleViewState extends State<_ArticleView> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: AppSpacing.lg),
+                  Space.h(AppSpacing.lg),
                   FreadHtmlBody(
                     html: article.html.isNotEmpty
                         ? article.html
@@ -931,7 +937,7 @@ class _ArticleViewState extends State<_ArticleView> {
                     },
                     onImageTap: (url) => _openGallery(article, url),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
+                  Space.h(AppSpacing.xl),
                 ],
               ),
             ),
@@ -993,7 +999,7 @@ class _EditorialActionStrip extends StatelessWidget {
     final disabled = muted.withValues(alpha: 0.35);
 
     return Container(
-      height: 44,
+      height: AppSetting.setHeight(44).clamp(44.0, 52.0),
       decoration: BoxDecoration(
         border: Border.symmetric(
           horizontal: BorderSide(color: palette.divider),
@@ -1033,17 +1039,17 @@ class _EditorialActionStrip extends StatelessWidget {
             label: l10n.appearance,
             child: InkWell(
               onTap: onAppearance,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
+              borderRadius: AppRadius.smallRadius,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSetting.setWidth(10),
+                  vertical: AppSpacing.xsH,
                 ),
                 child: Text(
                   'Aa',
                   style: TextStyle(
                     fontFamily: AppTypography.displayFamily,
-                    fontSize: 15,
+                    fontSize: AppSetting.setFontSize(15),
                     fontWeight: FontWeight.w600,
                     color: palette.textPrimary,
                   ),
@@ -1072,12 +1078,13 @@ class _StripIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hitSize = AppSetting.setHeight(44).clamp(44.0, 52.0);
     return IconButton(
       tooltip: tooltip,
       onPressed: onPressed,
-      icon: Icon(icon, size: 19, color: color),
+      icon: Icon(icon, size: AppSetting.setWidth(19), color: color),
       visualDensity: VisualDensity.compact,
-      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      constraints: BoxConstraints(minWidth: hitSize, minHeight: hitSize),
     );
   }
 }
@@ -1094,21 +1101,24 @@ class _DownloadBar extends StatelessWidget {
       top: false,
       child: Container(
         color: AppColors.surface,
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.xs,
-          AppSpacing.sm,
-          AppSpacing.xs,
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.mdW,
+          AppSpacing.xsH,
+          AppSpacing.smW,
+          AppSpacing.xsH,
         ),
         child: Row(
           children: [
             Expanded(
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                child: LinearProgressIndicator(value: progress, minHeight: 4),
+                borderRadius: AppRadius.pillRadius,
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: AppSetting.setHeight(4),
+                ),
               ),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            Space.w(AppSpacing.sm),
             Text(
               '${(progress * 100).round()}%',
               style: AppTypography.monoSmall,
@@ -1116,7 +1126,7 @@ class _DownloadBar extends StatelessWidget {
             IconButton(
               tooltip: context.l10n.cancel,
               onPressed: onCancel,
-              icon: const Icon(TablerIcons.x, size: 16),
+              icon: Icon(TablerIcons.x, size: AppSetting.setWidth(16)),
             ),
           ],
         ),

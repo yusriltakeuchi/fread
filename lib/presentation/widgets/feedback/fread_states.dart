@@ -21,12 +21,15 @@ class FreadSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scaledWidth = width == null
+        ? null
+        : (width!.isFinite ? AppSetting.setWidth(width!) : width);
     final box = Container(
-      width: width,
-      height: height,
+      width: scaledWidth,
+      height: AppSetting.setHeight(height),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainer,
-        borderRadius: BorderRadius.circular(radius),
+        borderRadius: BorderRadius.circular(AppSetting.setRadius(radius)),
       ),
     );
     if (MediaQuery.disableAnimationsOf(context)) return box;
@@ -45,33 +48,33 @@ class FreadCardSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: EdgeInsets.all(AppSpacing.mdW),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
+        borderRadius: AppRadius.xlRadius,
         border: Border.all(color: AppColors.border),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FreadSkeleton(width: 80, height: 10),
-                SizedBox(height: 10),
-                FreadSkeleton(height: 16),
-                SizedBox(height: 6),
-                FreadSkeleton(width: 220, height: 16),
-                SizedBox(height: 12),
-                FreadSkeleton(height: 11),
-                SizedBox(height: 8),
-                FreadSkeleton(width: 140, height: 11),
+                const FreadSkeleton(width: 80, height: 10),
+                Space.h(10),
+                const FreadSkeleton(height: 16),
+                Space.h(6),
+                const FreadSkeleton(width: 220, height: 16),
+                Space.h(12),
+                const FreadSkeleton(height: 11),
+                Space.h(8),
+                const FreadSkeleton(width: 140, height: 11),
               ],
             ),
           ),
-          SizedBox(width: AppSpacing.md),
-          FreadSkeleton(width: 88, height: 66, radius: AppRadius.sm),
+          Space.w(AppSpacing.md),
+          const FreadSkeleton(width: 88, height: 66, radius: AppRadius.sm),
         ],
       ),
     );
@@ -86,11 +89,11 @@ class FreadLoadingState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
-      padding: const EdgeInsets.all(AppSpacing.screenHorizontal),
+      padding: EdgeInsets.all(AppSpacing.screenHorizontalW),
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
       itemCount: count,
-      separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+      separatorBuilder: (_, _) => Space.h(AppSpacing.sm),
       itemBuilder: (_, _) => const FreadCardSkeleton(),
     );
   }
@@ -116,27 +119,31 @@ class FreadEmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
+        padding: EdgeInsets.all(AppSpacing.xxlW),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: EdgeInsets.all(AppSpacing.mdW),
               decoration: BoxDecoration(
                 color: AppColors.surfaceContainer,
-                borderRadius: BorderRadius.circular(AppRadius.lg),
+                borderRadius: AppRadius.largeRadius,
                 border: Border.all(color: AppColors.border),
               ),
-              child: Icon(icon, size: 28, color: AppColors.textTertiary),
+              child: Icon(
+                icon,
+                size: AppSetting.setWidth(28),
+                color: AppColors.textTertiary,
+              ),
             ),
-            const SizedBox(height: AppSpacing.md),
+            Space.h(AppSpacing.md),
             Text(
               title,
               textAlign: TextAlign.center,
               style: AppTypography.title,
             ),
             if (body != null) ...[
-              const SizedBox(height: AppSpacing.xs),
+              Space.h(AppSpacing.xs),
               Text(
                 body!,
                 textAlign: TextAlign.center,
@@ -144,7 +151,7 @@ class FreadEmptyState extends StatelessWidget {
               ),
             ],
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: AppSpacing.lg),
+              Space.h(AppSpacing.lg),
               FreadButton(
                 label: actionLabel!,
                 onPressed: onAction,
@@ -185,35 +192,34 @@ class FreadErrorState extends StatelessWidget {
     final effectiveRetry = retryLabel ?? context.l10n.retry;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xxl),
+        padding: EdgeInsets.all(AppSpacing.xxlW),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               TablerIcons.alertTriangle,
-              size: 28,
+              size: AppSetting.setWidth(28),
               color: AppColors.warning,
             ),
-            const SizedBox(height: AppSpacing.md),
+            Space.h(AppSpacing.md),
             Text(
               message,
               textAlign: TextAlign.center,
               style: AppTypography.bodySecondary,
             ),
             if (onRetry != null || retryDisabled) ...[
-              const SizedBox(height: AppSpacing.lg),
+              Space.h(AppSpacing.lg),
               FreadButton(
                 label: effectiveRetry,
                 onPressed: retryDisabled ? null : onRetry,
-                icon: TablerIcons.refresh,
               ),
             ],
             if (secondaryLabel != null && onSecondary != null) ...[
-              const SizedBox(height: AppSpacing.xs),
+              Space.h(AppSpacing.xs),
               TextButton(onPressed: onSecondary, child: Text(secondaryLabel!)),
             ],
             if (tertiaryLabel != null && onTertiary != null) ...[
-              const SizedBox(height: AppSpacing.xxs),
+              Space.h(AppSpacing.xxs),
               TextButton(onPressed: onTertiary, child: Text(tertiaryLabel!)),
             ],
           ],
@@ -239,27 +245,34 @@ class FreadBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final compactHeight = AppSetting.setHeight(44).clamp(44.0, 52.0);
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.xs,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.mdW,
+        vertical: AppSpacing.xsH,
       ),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainer,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: AppRadius.mediumRadius,
         border: Border.all(color: AppColors.borderStrong),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: AppColors.textSecondary),
-          const SizedBox(width: AppSpacing.xs),
+          Icon(
+            icon,
+            size: AppSetting.setWidth(16),
+            color: AppColors.textSecondary,
+          ),
+          Space.w(AppSpacing.xs),
           Expanded(child: Text(message, style: AppTypography.bodySecondary)),
           if (actionLabel != null && onAction != null)
             TextButton(
               onPressed: onAction,
               style: TextButton.styleFrom(
-                minimumSize: const Size(44, 44),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                minimumSize: Size(AppSetting.setWidth(44), compactHeight),
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSetting.setWidth(10),
+                ),
               ),
               child: Text(actionLabel!),
             ),

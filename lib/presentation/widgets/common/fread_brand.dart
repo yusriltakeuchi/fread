@@ -64,6 +64,7 @@ class FreadWordmark extends StatelessWidget {
         dotColor ??
         (isLightSurface ? AppColors.paperText : AppColors.primaryContainer);
 
+    final scaledSize = AppSetting.setFontSize(size);
     return Semantics(
       label: 'fread',
       excludeSemantics: true,
@@ -75,7 +76,7 @@ class FreadWordmark extends StatelessWidget {
               style: TextStyle(
                 fontFamily: AppTypography.displayFamily,
                 fontWeight: FontWeight.w700,
-                fontSize: size,
+                fontSize: scaledSize,
                 height: 1,
                 letterSpacing: -0.5,
                 color: resolvedColor,
@@ -87,7 +88,7 @@ class FreadWordmark extends StatelessWidget {
                 style: TextStyle(
                   fontFamily: AppTypography.displayFamily,
                   fontWeight: FontWeight.w700,
-                  fontSize: size,
+                  fontSize: scaledSize,
                   height: 1,
                   color: resolvedDotColor,
                 ),
@@ -122,10 +123,11 @@ class FreadMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = _resolveBrandSurfaceBrightness(context, variant);
+    final scaledSize = AppSetting.setWidth(size);
     return SvgPicture.asset(
       assetFor(surface),
-      width: size,
-      height: size,
+      width: scaledSize,
+      height: scaledSize,
       semanticsLabel: context.l10n.appName,
     );
   }
@@ -151,10 +153,11 @@ class FreadLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final surface = _resolveBrandSurfaceBrightness(context, variant);
+    final scaledSize = AppSetting.setWidth(size);
     return SvgPicture.asset(
       assetFor(surface),
-      width: size,
-      height: size,
+      width: scaledSize,
+      height: scaledSize,
       semanticsLabel: context.l10n.appName,
     );
   }
@@ -202,15 +205,16 @@ class FreadStatusDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dotSize = AppSetting.setWidth(6);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 6,
-          height: 6,
+          width: dotSize,
+          height: dotSize,
           decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
-        const SizedBox(width: AppSpacing.xs),
+        Space.w(AppSpacing.xs),
         Text(label, style: AppTypography.monoSmall),
       ],
     );

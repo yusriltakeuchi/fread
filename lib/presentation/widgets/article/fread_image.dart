@@ -52,17 +52,23 @@ class FreadImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(borderRadius);
+    final scaledWidth = width == null
+        ? null
+        : (width!.isFinite ? AppSetting.setWidth(width!) : width);
+    final scaledHeight = height == null
+        ? null
+        : (height!.isFinite ? AppSetting.setHeight(height!) : height);
+    final radius = BorderRadius.circular(AppSetting.setRadius(borderRadius));
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     Widget placeholder() => Container(
-      width: width,
-      height: height,
+      width: scaledWidth,
+      height: scaledHeight,
       color: AppColors.surfaceContainer,
       alignment: Alignment.center,
-      child: const Icon(
+      child: Icon(
         TablerIcons.photo,
-        size: 20,
+        size: AppSetting.setWidth(20),
         color: AppColors.textTertiary,
       ),
     );
@@ -71,8 +77,8 @@ class FreadImage extends StatelessWidget {
     if (localPath != null && localPath!.isNotEmpty) {
       child = Image.file(
         File(localPath!),
-        width: width,
-        height: height,
+        width: scaledWidth,
+        height: scaledHeight,
         fit: fit,
         semanticLabel: semanticLabel,
         errorBuilder: (_, _, _) => placeholder(),
@@ -80,8 +86,8 @@ class FreadImage extends StatelessWidget {
     } else if (url != null && url!.isNotEmpty) {
       child = CachedNetworkImage(
         imageUrl: url!,
-        width: width,
-        height: height,
+        width: scaledWidth,
+        height: scaledHeight,
         fit: fit,
         fadeInDuration: reduceMotion
             ? Duration.zero
@@ -119,23 +125,24 @@ class FreadAvatar extends StatelessWidget {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final trimmed = name.trim();
     final initial = trimmed.isNotEmpty ? trimmed[0].toUpperCase() : '';
+    final scaledSize = AppSetting.setWidth(size);
 
     Widget fallback() => Container(
-      width: size,
-      height: size,
+      width: scaledSize,
+      height: scaledSize,
       color: palette.codeBackground,
       alignment: Alignment.center,
       child: initial.isNotEmpty
           ? Text(
               initial,
               style: AppTypography.label.copyWith(
-                fontSize: size * 0.42,
+                fontSize: AppSetting.setFontSize(size * 0.42),
                 color: palette.textSecondary,
               ),
             )
           : Icon(
               TablerIcons.user,
-              size: size * 0.45,
+              size: scaledSize * 0.45,
               color: palette.textSecondary,
             ),
     );
@@ -143,8 +150,8 @@ class FreadAvatar extends StatelessWidget {
     final Widget inner = (url != null && url!.isNotEmpty)
         ? CachedNetworkImage(
             imageUrl: url!,
-            width: size,
-            height: size,
+            width: scaledSize,
+            height: scaledSize,
             fit: BoxFit.cover,
             fadeInDuration: reduceMotion
                 ? Duration.zero
@@ -155,8 +162,8 @@ class FreadAvatar extends StatelessWidget {
         : fallback();
 
     return Container(
-      width: size,
-      height: size,
+      width: scaledSize,
+      height: scaledSize,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(color: palette.divider),
@@ -213,20 +220,21 @@ class FreadHtmlBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // `DESIGN_SYSTEM.md §5.3`: Do not use letter-spacing on body reading text.
+    final scaledBody = AppSetting.setFontSize(fontSize);
     final style = TextStyle(
       fontFamily: fontFamily,
-      fontSize: fontSize,
+      fontSize: scaledBody,
       height: lineHeight,
       color: palette.textPrimary,
     );
-    final pGap = FreadReaderScale.paragraphGap(fontSize);
-    final h1Px = FreadReaderScale.h1(fontSize);
-    final h2Px = FreadReaderScale.h2(fontSize);
-    final h3Px = FreadReaderScale.h3(fontSize);
-    final h4Px = FreadReaderScale.h4(fontSize);
-    final codePx = FreadReaderScale.inlineCode(fontSize).toStringAsFixed(1);
-    final prePx = FreadReaderScale.codeBlock(fontSize).toStringAsFixed(1);
-    final capPx = FreadReaderScale.caption(fontSize).toStringAsFixed(1);
+    final pGap = FreadReaderScale.paragraphGap(scaledBody);
+    final h1Px = FreadReaderScale.h1(scaledBody);
+    final h2Px = FreadReaderScale.h2(scaledBody);
+    final h3Px = FreadReaderScale.h3(scaledBody);
+    final h4Px = FreadReaderScale.h4(scaledBody);
+    final codePx = FreadReaderScale.inlineCode(scaledBody).toStringAsFixed(1);
+    final prePx = FreadReaderScale.codeBlock(scaledBody).toStringAsFixed(1);
+    final capPx = FreadReaderScale.caption(scaledBody).toStringAsFixed(1);
 
     return HtmlWidget(
       _absolutize(html),
@@ -250,8 +258,8 @@ class FreadHtmlBody extends StatelessWidget {
             return Container(
               key: key,
               padding: EdgeInsets.only(
-                top: tag == 'h3' ? 24 : 30,
-                bottom: tag == 'h3' ? 8 : 10,
+                top: AppSetting.setHeight(tag == 'h3' ? 24 : 30),
+                bottom: AppSetting.setHeight(tag == 'h3' ? 8 : 10),
               ),
               child: Text(
                 element.text.trim(),
@@ -289,7 +297,7 @@ class FreadHtmlBody extends StatelessWidget {
               (!isDarkShiki || !palette.isLight);
           final baseCodeStyle = TextStyle(
             fontFamily: AppTypography.monoFamily,
-            fontSize: FreadReaderScale.codeBlock(fontSize),
+            fontSize: FreadReaderScale.codeBlock(scaledBody),
             height: 1.55,
             color: palette.textPrimary,
           );
@@ -329,7 +337,10 @@ class FreadHtmlBody extends StatelessWidget {
         );
 
         return Padding(
-          padding: const EdgeInsets.only(top: 20, bottom: 8),
+          padding: EdgeInsets.only(
+            top: AppSetting.setHeight(20),
+            bottom: AppSetting.setHeight(8),
+          ),
           child: onImageTap == null
               ? imageWidget
               : GestureDetector(
@@ -548,23 +559,23 @@ class _FreadCodeBlockState extends State<_FreadCodeBlock> {
     );
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      padding: EdgeInsets.symmetric(vertical: AppSpacing.mdH),
       child: Container(
         decoration: BoxDecoration(
           color: palette.codeBackground,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: AppRadius.mediumRadius,
           border: Border.all(color: palette.divider),
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: AppRadius.mediumRadius,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 7,
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.smW,
+                  vertical: AppSetting.setHeight(7),
                 ),
                 decoration: BoxDecoration(
                   color: headerBg,
@@ -576,14 +587,14 @@ class _FreadCodeBlockState extends State<_FreadCodeBlock> {
                   children: [
                     Icon(
                       TablerIcons.code,
-                      size: 14,
+                      size: AppSetting.setWidth(14),
                       color: palette.textSecondary,
                     ),
-                    const SizedBox(width: 6),
+                    Space.w(6),
                     Text(
                       label,
                       style: AppTypography.monoSmall.copyWith(
-                        fontSize: 11,
+                        fontSize: AppSetting.setFontSize(11),
                         letterSpacing: 0.7,
                         fontWeight: FontWeight.w600,
                         color: palette.textSecondary,
@@ -597,11 +608,11 @@ class _FreadCodeBlockState extends State<_FreadCodeBlock> {
                         color: Colors.transparent,
                         child: InkWell(
                           onTap: _copy,
-                          borderRadius: BorderRadius.circular(AppRadius.xs),
+                          borderRadius: AppRadius.xsRadius,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppSpacing.xsW,
+                              vertical: AppSpacing.xxsH,
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -610,16 +621,16 @@ class _FreadCodeBlockState extends State<_FreadCodeBlock> {
                                   _copied
                                       ? TablerIcons.check
                                       : TablerIcons.copy,
-                                  size: 14,
+                                  size: AppSetting.setWidth(14),
                                   color: _copied
                                       ? AppColors.success
                                       : palette.textSecondary,
                                 ),
-                                const SizedBox(width: 5),
+                                Space.w(5),
                                 Text(
                                   _copied ? copiedLabel : copyLabel,
                                   style: AppTypography.monoSmall.copyWith(
-                                    fontSize: 11,
+                                    fontSize: AppSetting.setFontSize(11),
                                     fontWeight: _copied
                                         ? FontWeight.w600
                                         : FontWeight.w500,
@@ -639,7 +650,7 @@ class _FreadCodeBlockState extends State<_FreadCodeBlock> {
               ),
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.all(14),
+                padding: EdgeInsets.all(AppSetting.setWidth(14)),
                 child: SelectionArea(
                   child: Text.rich(
                     widget.richSpan,

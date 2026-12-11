@@ -89,9 +89,9 @@ class _SplashScreenState extends State<SplashScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const FreadMark(size: 76, variant: FreadBrandVariant.onLight),
-              const SizedBox(height: AppSpacing.lg),
+              Space.h(AppSpacing.lg),
               const FreadWordmark(size: 32, variant: FreadBrandVariant.onLight),
-              const SizedBox(height: AppSpacing.xs),
+              Space.h(AppSpacing.xs),
               FreadTagline(
                 text: context.l10n.tagline,
                 variant: FreadBrandVariant.onLight,

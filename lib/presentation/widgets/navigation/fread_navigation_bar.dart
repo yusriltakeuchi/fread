@@ -40,11 +40,20 @@ class FreadNavigationBar extends StatelessWidget {
   static const double fabSize = 54;
   static const double fabProtrusion = 16;
 
+  static double get resolvedBarHeight =>
+      AppSetting.setHeight(barHeight).clamp(56.0, 68.0);
+
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
     final hasCenter = onCenterTap != null && items.length == 4;
-    final totalBarHeight = barHeight + bottomInset;
+    final scaledBarHeight = resolvedBarHeight;
+    final scaledFabSize = AppSetting.setWidth(fabSize).clamp(48.0, 60.0);
+    final scaledProtrusion = AppSetting.setHeight(fabProtrusion).clamp(12.0, 20.0);
+    final notchWidth = AppSetting.setWidth(82).clamp(72.0, 96.0);
+    final notchDepth = AppSetting.setHeight(28).clamp(24.0, 34.0);
+    final notchShoulder = AppSetting.setWidth(14).clamp(10.0, 18.0);
+    final totalBarHeight = scaledBarHeight + bottomInset;
 
     if (!hasCenter) {
       return Container(
@@ -61,6 +70,7 @@ class FreadNavigationBar extends StatelessWidget {
                 child: _NavButton(
                   item: items[i],
                   active: i == activeIndex,
+                  barHeight: scaledBarHeight,
                   onTap: () => onTap(i),
                 ),
               ),
@@ -70,7 +80,7 @@ class FreadNavigationBar extends StatelessWidget {
     }
 
     return SizedBox(
-      height: totalBarHeight + fabProtrusion,
+      height: totalBarHeight + scaledProtrusion,
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.bottomCenter,
@@ -81,11 +91,12 @@ class FreadNavigationBar extends StatelessWidget {
             bottom: 0,
             height: totalBarHeight,
             child: CustomPaint(
-              painter: const _ConcaveNotchBarPainter(
+              painter: _ConcaveNotchBarPainter(
                 fillColor: AppColors.surface,
                 borderColor: AppColors.borderStrong,
-                notchWidth: 82,
-                notchDepth: 28,
+                notchWidth: notchWidth,
+                notchDepth: notchDepth,
+                notchShoulder: notchShoulder,
               ),
               child: Padding(
                 padding: EdgeInsets.only(bottom: bottomInset),
@@ -95,6 +106,7 @@ class FreadNavigationBar extends StatelessWidget {
                       child: _NavButton(
                         item: items[0],
                         active: activeIndex == 0,
+                        barHeight: scaledBarHeight,
                         onTap: () => onTap(0),
                       ),
                     ),
@@ -102,14 +114,16 @@ class FreadNavigationBar extends StatelessWidget {
                       child: _NavButton(
                         item: items[1],
                         active: activeIndex == 1,
+                        barHeight: scaledBarHeight,
                         onTap: () => onTap(1),
                       ),
                     ),
-                    const SizedBox(width: 82),
+                    SizedBox(width: notchWidth),
                     Expanded(
                       child: _NavButton(
                         item: items[2],
                         active: activeIndex == 2,
+                        barHeight: scaledBarHeight,
                         onTap: () => onTap(2),
                       ),
                     ),
@@ -117,6 +131,7 @@ class FreadNavigationBar extends StatelessWidget {
                       child: _NavButton(
                         item: items[3],
                         active: activeIndex == 3,
+                        barHeight: scaledBarHeight,
                         onTap: () => onTap(3),
                       ),
                     ),
@@ -128,7 +143,7 @@ class FreadNavigationBar extends StatelessWidget {
           Positioned(
             top: 0,
             child: _CenterActionButton(
-              size: fabSize,
+              size: scaledFabSize,
               tooltip: centerTooltip ?? 'Unlock link',
               onTap: onCenterTap!,
             ),
@@ -177,9 +192,9 @@ class _CenterActionButton extends StatelessWidget {
                 boxShadow: AppShadows.elevated,
               ),
               alignment: Alignment.center,
-              child: const Icon(
+              child: Icon(
                 TablerIcons.plus,
-                size: 26,
+                size: (size * 0.48).clamp(22.0, 28.0),
                 color: AppColors.textOnPrimary,
               ),
             ),
@@ -196,34 +211,38 @@ class _ConcaveNotchBarPainter extends CustomPainter {
     required this.borderColor,
     required this.notchWidth,
     required this.notchDepth,
+    required this.notchShoulder,
   });
 
   final Color fillColor;
   final Color borderColor;
   final double notchWidth;
   final double notchDepth;
+  final double notchShoulder;
 
   Path _buildTopEdge(Size size) {
     final cx = size.width / 2;
     final half = notchWidth / 2;
-    final leftStart = cx - half - 14;
-    final rightEnd = cx + half + 14;
+    final leftStart = cx - half - notchShoulder;
+    final rightEnd = cx + half + notchShoulder;
+    final ctrlOuter = notchWidth * 0.025;
+    final ctrlInner = notchWidth * 0.098;
 
     return Path()
       ..moveTo(0, 0)
       ..lineTo(leftStart, 0)
       ..cubicTo(
-        cx - half + 2,
+        cx - half + ctrlOuter,
         0,
-        cx - half + 8,
+        cx - half + ctrlInner,
         notchDepth,
         cx,
         notchDepth,
       )
       ..cubicTo(
-        cx + half - 8,
+        cx + half - ctrlInner,
         notchDepth,
-        cx + half - 2,
+        cx + half - ctrlOuter,
         0,
         rightEnd,
         0,
@@ -260,18 +279,21 @@ class _ConcaveNotchBarPainter extends CustomPainter {
       fillColor != oldDelegate.fillColor ||
       borderColor != oldDelegate.borderColor ||
       notchWidth != oldDelegate.notchWidth ||
-      notchDepth != oldDelegate.notchDepth;
+      notchDepth != oldDelegate.notchDepth ||
+      notchShoulder != oldDelegate.notchShoulder;
 }
 
 class _NavButton extends StatelessWidget {
   const _NavButton({
     required this.item,
     required this.active,
+    required this.barHeight,
     required this.onTap,
   });
 
   final FreadNavItem item;
   final bool active;
+  final double barHeight;
   final VoidCallback onTap;
 
   @override
@@ -287,7 +309,7 @@ class _NavButton extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: SizedBox(
-            height: FreadNavigationBar.barHeight,
+            height: barHeight,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -296,26 +318,26 @@ class _NavButton extends StatelessWidget {
                   children: [
                     Icon(
                       active ? item.activeIcon : item.icon,
-                      size: 21,
+                      size: AppSetting.setWidth(21).clamp(18.0, 24.0),
                       color: iconColor,
                     ),
                     if (item.badgeCount > 0)
                       Positioned(
-                        top: -5,
-                        right: -9,
+                        top: -AppSetting.setHeight(5),
+                        right: -AppSetting.setWidth(9),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 1,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppSetting.setWidth(4),
+                            vertical: AppSetting.setHeight(1),
                           ),
                           decoration: BoxDecoration(
                             color: AppColors.primaryContainer,
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
+                            borderRadius: AppRadius.pillRadius,
                           ),
                           child: Text(
                             item.badgeCount > 9 ? '9+' : '${item.badgeCount}',
                             style: AppTypography.monoSmall.copyWith(
-                              fontSize: 8,
+                              fontSize: AppSetting.setFontSize(8),
                               color: AppColors.textOnPrimary,
                               height: 1.1,
                             ),
@@ -324,15 +346,22 @@ class _NavButton extends StatelessWidget {
                       ),
                   ],
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.monoSmall.copyWith(
-                    fontSize: 10,
-                    color: labelColor,
-                    height: 1,
+                Space.h(4),
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSetting.setWidth(2),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      item.label,
+                      maxLines: 1,
+                      style: AppTypography.monoSmall.copyWith(
+                        fontSize: AppSetting.setFontSize(10),
+                        color: labelColor,
+                        height: 1,
+                      ),
+                    ),
                   ),
                 ),
               ],

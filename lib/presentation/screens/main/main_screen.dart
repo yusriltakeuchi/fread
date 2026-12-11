@@ -114,11 +114,11 @@ class _MainScreenState extends State<MainScreen> {
                     children: [
                       if (sharedUrl != null)
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(
-                            AppSpacing.screenHorizontal,
-                            AppSpacing.xs,
-                            AppSpacing.screenHorizontal,
-                            AppSpacing.xs,
+                          padding: EdgeInsets.fromLTRB(
+                            AppSpacing.screenHorizontalW,
+                            AppSpacing.xsH,
+                            AppSpacing.screenHorizontalW,
+                            AppSpacing.xsH,
                           ),
                           child: FreadBanner(
                             message: l10n.linkShared,

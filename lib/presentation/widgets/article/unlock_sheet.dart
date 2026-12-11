@@ -140,7 +140,7 @@ class _UnlockSheetBodyState extends State<_UnlockSheetBody> {
                     label: l10n.pasteClipboardLink,
                     onTap: () => _submit(_clipboardMediumUrl),
                   ),
-                  const SizedBox(height: AppSpacing.sm),
+                  Space.h(AppSpacing.sm),
                 ],
                 FreadTextField(
                   controller: _controller,
@@ -161,43 +161,57 @@ class _UnlockSheetBodyState extends State<_UnlockSheetBody> {
                             _controller.clear();
                             context.read<UnlockCubit>().clearError();
                           },
-                          icon: const Icon(TablerIcons.x, size: 17),
+                          icon: Icon(
+                            TablerIcons.x,
+                            size: AppSetting.setWidth(17),
+                          ),
                         )
                       : IconButton(
                           tooltip: l10n.paste,
                           onPressed: _pasteFromClipboard,
-                          icon: const Icon(TablerIcons.clipboard, size: 17),
+                          icon: Icon(
+                            TablerIcons.clipboard,
+                            size: AppSetting.setWidth(17),
+                          ),
                         ),
                 ),
-                const SizedBox(height: AppSpacing.md),
+                Space.h(AppSpacing.md),
                 FreadButton(
                   label: l10n.open,
-                  icon: TablerIcons.arrowRight,
                   expand: true,
                   isLoading: isLoading,
                   onPressed: hasText ? _submit : null,
                 ),
                 if (mirrorUrl != null && mirrorUrl.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.xs),
+                  Space.h(AppSpacing.xs),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       IconButton(
                         tooltip: l10n.copyMirrorLink,
                         onPressed: () => _copyMirror(mirrorUrl),
-                        icon: const Icon(TablerIcons.copy, size: 18),
+                        icon: Icon(
+                          TablerIcons.copy,
+                          size: AppSetting.setWidth(18),
+                        ),
                       ),
                       IconButton(
                         tooltip: l10n.openInBrowser,
                         onPressed: () => _openBrowser(mirrorUrl),
-                        icon: const Icon(TablerIcons.externalLink, size: 18),
+                        icon: Icon(
+                          TablerIcons.externalLink,
+                          size: AppSetting.setWidth(18),
+                        ),
                       ),
                       IconButton(
                         tooltip: l10n.shareMirror,
                         onPressed: () => SharePlus.instance.share(
                           ShareParams(text: mirrorUrl),
                         ),
-                        icon: const Icon(TablerIcons.share3, size: 18),
+                        icon: Icon(
+                          TablerIcons.share3,
+                          size: AppSetting.setWidth(18),
+                        ),
                       ),
                     ],
                   ),
@@ -227,29 +241,29 @@ class _ClipboardSuggestionPill extends StatelessWidget {
     final preview = url.replaceFirst(RegExp(r'^https?://'), '');
     return Material(
       color: AppColors.surfaceContainer,
-      borderRadius: BorderRadius.circular(AppRadius.md),
+      borderRadius: AppRadius.mediumRadius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: AppRadius.mediumRadius,
         child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: 10,
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.smW,
+            vertical: AppSetting.setHeight(10),
           ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.md),
+            borderRadius: AppRadius.mediumRadius,
             border: Border.all(
               color: AppColors.primary.withValues(alpha: 0.35),
             ),
           ),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 TablerIcons.clipboard,
-                size: 16,
+                size: AppSetting.setWidth(16),
                 color: AppColors.primary,
               ),
-              const SizedBox(width: AppSpacing.xs),
+              Space.w(AppSpacing.xs),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,7 +271,7 @@ class _ClipboardSuggestionPill extends StatelessWidget {
                     Text(
                       label,
                       style: AppTypography.label.copyWith(
-                        fontSize: 12,
+                        fontSize: AppSetting.setFontSize(12),
                         color: AppColors.primary,
                       ),
                     ),
@@ -269,11 +283,6 @@ class _ClipboardSuggestionPill extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-              const Icon(
-                TablerIcons.arrowRight,
-                size: 16,
-                color: AppColors.primary,
               ),
             ],
           ),

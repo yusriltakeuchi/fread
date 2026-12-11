@@ -36,13 +36,13 @@ class FreadBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: 4,
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.smW,
+        vertical: AppSpacing.xxsH,
       ),
       decoration: BoxDecoration(
         color: _background,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+        borderRadius: AppRadius.pillRadius,
         border: Border.all(
           color: tone == FreadBadgeTone.primary
               ? AppColors.primary.withValues(alpha: 0.35)
@@ -53,8 +53,8 @@ class FreadBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 12, color: _foreground),
-            const SizedBox(width: 4),
+            Icon(icon, size: AppSetting.setWidth(12), color: _foreground),
+            Space.w(4),
           ],
           Text(
             label,
@@ -71,17 +71,17 @@ class FreadSectionHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.trailing,
-    this.padding = const EdgeInsets.only(bottom: AppSpacing.sm),
+    this.padding,
   });
 
   final String title;
   final Widget? trailing;
-  final EdgeInsetsGeometry padding;
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: padding,
+      padding: padding ?? EdgeInsets.only(bottom: AppSpacing.smH),
       child: Row(
         children: [
           Expanded(

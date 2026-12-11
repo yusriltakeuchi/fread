@@ -81,18 +81,20 @@ class _SettingsScreenState extends State<SettingsScreen>
         body: SafeArea(
           bottom: false,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenHorizontal,
-              AppSpacing.md,
-              AppSpacing.screenHorizontal,
-              96,
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.screenHorizontalW,
+              AppSpacing.mdH,
+              AppSpacing.screenHorizontalW,
+              AppSetting.setHeight(96),
             ),
             children: [
               Text(
                 l10n.navSettings,
-                style: AppTypography.display.copyWith(fontSize: 26),
+                style: AppTypography.display.copyWith(
+                  fontSize: AppSetting.setFontSize(26),
+                ),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              Space.h(AppSpacing.lg),
               FreadGroup(
                 title: l10n.settingsReading,
                 children: [
@@ -118,7 +120,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.lg),
+              Space.h(AppSpacing.lg),
               FreadGroup(
                 title: l10n.settingsSource,
                 children: [
@@ -132,10 +134,10 @@ class _SettingsScreenState extends State<SettingsScreen>
                           label: _mirrorLabel(mirrorData, l10n),
                           color: mirrorColor,
                         ),
-                        const SizedBox(width: AppSpacing.xs),
-                        const Icon(
+                        Space.w(AppSpacing.xs),
+                        Icon(
                           TablerIcons.chevronRight,
-                          size: 18,
+                          size: AppSetting.setWidth(18),
                           color: AppColors.textTertiary,
                         ),
                       ],
@@ -154,7 +156,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.lg),
+              Space.h(AppSpacing.lg),
               FreadGroup(
                 title: l10n.settingsStorage,
                 children: [
@@ -168,19 +170,17 @@ class _SettingsScreenState extends State<SettingsScreen>
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.lg),
+              Space.h(AppSpacing.lg),
               FreadGroup(
                 title: l10n.settingsGeneral,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.sm,
-                    ),
+                    padding: EdgeInsets.symmetric(vertical: AppSpacing.smH),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(l10n.language, style: AppTypography.body),
-                        const SizedBox(height: AppSpacing.xs),
+                        Space.h(AppSpacing.xs),
                         FreadSegmentedControl<String>(
                           values: const ['system', 'id', 'en'],
                           labels: [l10n.themeSystem, 'ID', 'EN'],
@@ -207,7 +207,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                     ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.lg),
+              Space.h(AppSpacing.lg),
               FreadGroup(
                 title: l10n.settingsAbout,
                 children: [
@@ -228,11 +228,11 @@ class _SettingsScreenState extends State<SettingsScreen>
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.xl),
+              Space.h(AppSpacing.xl),
               Column(
                 children: [
                   const FreadWordmark(size: 18),
-                  const SizedBox(height: AppSpacing.xs),
+                  Space.h(AppSpacing.xs),
                   Text(
                     l10n.contentDisclaimer,
                     textAlign: TextAlign.center,

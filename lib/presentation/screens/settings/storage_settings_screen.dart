@@ -150,18 +150,18 @@ class _StorageSettingsScreenState extends State<StorageSettingsScreen> {
               onRetry: () => context.read<LibraryCubit>().load(),
             )
           : ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screenHorizontal,
-                AppSpacing.sm,
-                AppSpacing.screenHorizontal,
-                AppSpacing.xxl,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.screenHorizontalW,
+                AppSpacing.smH,
+                AppSpacing.screenHorizontalW,
+                AppSpacing.xxlH,
               ),
               children: [
                 Container(
-                  padding: const EdgeInsets.all(AppSpacing.md),
+                  padding: EdgeInsets.all(AppSpacing.mdW),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                    borderRadius: AppRadius.largeRadius,
                     border: Border.all(color: AppColors.border),
                   ),
                   child: Column(
@@ -175,23 +175,23 @@ class _StorageSettingsScreenState extends State<StorageSettingsScreen> {
                             formatBytes(stats.totalBytes),
                             style: AppTypography.headline,
                           ),
-                          const SizedBox(width: AppSpacing.xs),
+                          Space.w(AppSpacing.xs),
                           Text(
                             '/ ${settings.cacheBudgetMb} MB',
                             style: AppTypography.monoSmall,
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      Space.h(AppSpacing.sm),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        borderRadius: AppRadius.pillRadius,
                         child: LinearProgressIndicator(
                           value: usageRatio,
-                          minHeight: 6,
+                          minHeight: AppSetting.setHeight(6),
                           backgroundColor: AppColors.border,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      Space.h(AppSpacing.md),
                       Row(
                         children: [
                           Expanded(
@@ -209,7 +209,7 @@ class _StorageSettingsScreenState extends State<StorageSettingsScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.sm),
+                      Space.h(AppSpacing.sm),
                       Row(
                         children: [
                           Expanded(
@@ -227,9 +227,9 @@ class _StorageSettingsScreenState extends State<StorageSettingsScreen> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      Space.h(AppSpacing.md),
                       const Divider(height: 1),
-                      const SizedBox(height: AppSpacing.sm),
+                      Space.h(AppSpacing.sm),
                       Row(
                         children: [
                           Text(
@@ -263,7 +263,7 @@ class _StorageSettingsScreenState extends State<StorageSettingsScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                Space.h(AppSpacing.lg),
                 FreadGroup(
                   title: l10n.cache,
                   children: [
@@ -299,9 +299,9 @@ class _StorageSettingsScreenState extends State<StorageSettingsScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                Space.h(AppSpacing.sm),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.xsW),
                   child: Text(
                     l10n.storageFavoritesSafeNote,
                     style: AppTypography.caption.copyWith(
@@ -310,8 +310,8 @@ class _StorageSettingsScreenState extends State<StorageSettingsScreen> {
                   ),
                 ),
                 if (_busy || isLoading) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  const LinearProgressIndicator(minHeight: 2),
+                  Space.h(AppSpacing.md),
+                  LinearProgressIndicator(minHeight: AppSetting.setHeight(2)),
                 ],
               ],
             ),
@@ -334,7 +334,7 @@ class _MetricCell extends StatelessWidget {
           label,
           style: AppTypography.caption.copyWith(color: AppColors.textTertiary),
         ),
-        const SizedBox(height: 2),
+        Space.h(2),
         Text(value, style: AppTypography.mono),
       ],
     );

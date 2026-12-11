@@ -79,11 +79,11 @@ Future<T?> showFreadCustomSheet<T>(
         child: Padding(
           padding: EdgeInsets.only(bottom: viewInsets.bottom),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.sm,
-              AppSpacing.lg,
-              AppSpacing.xl,
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lgW,
+              AppSpacing.smH,
+              AppSpacing.lgW,
+              AppSpacing.xlH,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -91,15 +91,15 @@ Future<T?> showFreadCustomSheet<T>(
               children: [
                 Center(
                   child: Container(
-                    width: 32,
-                    height: 4,
+                    width: AppSetting.setWidth(32),
+                    height: AppSetting.setHeight(4),
                     decoration: BoxDecoration(
                       color: AppColors.borderStrong,
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      borderRadius: AppRadius.pillRadius,
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.md),
+                Space.h(AppSpacing.md),
                 Row(
                   children: [
                     Expanded(
@@ -113,7 +113,7 @@ Future<T?> showFreadCustomSheet<T>(
                     ?trailing,
                   ],
                 ),
-                const SizedBox(height: AppSpacing.md),
+                Space.h(AppSpacing.md),
                 builder(sheetContext),
               ],
             ),
@@ -171,15 +171,17 @@ class FreadSheetAction extends StatelessWidget {
 
     final row = InkWell(
       onTap: active ? onTap : null,
-      borderRadius: BorderRadius.circular(AppRadius.sm),
+      borderRadius: AppRadius.smallRadius,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 44),
+        constraints: BoxConstraints(
+          minHeight: AppSetting.setHeight(44).clamp(44.0, 52.0),
+        ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: EdgeInsets.symmetric(vertical: AppSetting.setHeight(10)),
           child: Row(
             children: [
-              Icon(icon, size: 20, color: color),
-              const SizedBox(width: AppSpacing.md),
+              Icon(icon, size: AppSetting.setWidth(20), color: color),
+              Space.w(AppSpacing.md),
               Expanded(
                 child: Text(
                   label,
@@ -225,20 +227,22 @@ class FreadSettingRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
+        constraints: BoxConstraints(
+          minHeight: AppSetting.setHeight(48).clamp(44.0, 56.0),
+        ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
+          padding: EdgeInsets.symmetric(vertical: AppSpacing.smH),
           child: Row(
             children: [
               if (icon != null) ...[
                 Icon(
                   icon,
-                  size: 18,
+                  size: AppSetting.setWidth(18),
                   color: destructive
                       ? AppColors.error
                       : AppColors.textSecondary,
                 ),
-                const SizedBox(width: AppSpacing.md),
+                Space.w(AppSpacing.md),
               ],
               Expanded(
                 child: Column(
@@ -254,7 +258,7 @@ class FreadSettingRow extends StatelessWidget {
                       ),
                     ),
                     if (subtitle != null && subtitle!.isNotEmpty) ...[
-                      const SizedBox(height: 2),
+                      Space.h(2),
                       Text(
                         subtitle!,
                         style: AppTypography.caption.copyWith(
@@ -266,7 +270,7 @@ class FreadSettingRow extends StatelessWidget {
                 ),
               ),
               if (value != null) ...[
-                const SizedBox(width: AppSpacing.xs),
+                Space.w(AppSpacing.xs),
                 Text(
                   value!,
                   style: AppTypography.monoSmall.copyWith(
@@ -275,13 +279,13 @@ class FreadSettingRow extends StatelessWidget {
                 ),
               ],
               if (trailing != null) ...[
-                const SizedBox(width: AppSpacing.xs),
+                Space.w(AppSpacing.xs),
                 trailing!,
               ] else if (onTap != null) ...[
-                const SizedBox(width: AppSpacing.xs),
-                const Icon(
+                Space.w(AppSpacing.xs),
+                Icon(
                   TablerIcons.chevronRight,
-                  size: 18,
+                  size: AppSetting.setWidth(18),
                   color: AppColors.textTertiary,
                 ),
               ],
@@ -306,9 +310,9 @@ class FreadGroup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(
-            left: AppSpacing.xs,
-            bottom: AppSpacing.xs,
+          padding: EdgeInsets.only(
+            left: AppSpacing.xsW,
+            bottom: AppSpacing.xsH,
           ),
           child: Text(
             title.toUpperCase(),
@@ -319,10 +323,10 @@ class FreadGroup extends StatelessWidget {
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.mdW),
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: AppRadius.largeRadius,
             border: Border.all(color: AppColors.border),
           ),
           child: Column(
@@ -366,15 +370,15 @@ class FreadChipButton extends StatelessWidget {
         color: selected
             ? AppColors.primaryContainer
             : AppColors.surfaceContainer,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
+        borderRadius: AppRadius.pillRadius,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
+          borderRadius: AppRadius.pillRadius,
           child: Container(
-            height: 34,
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            height: AppSetting.setHeight(34).clamp(32.0, 40.0),
+            padding: EdgeInsets.symmetric(horizontal: AppSetting.setWidth(14)),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
+              borderRadius: AppRadius.pillRadius,
               border: Border.all(
                 color: selected ? AppColors.primaryContainer : AppColors.border,
               ),
@@ -386,14 +390,14 @@ class FreadChipButton extends StatelessWidget {
                 Text(
                   label,
                   style: AppTypography.label.copyWith(
-                    fontSize: 12.5,
+                    fontSize: AppSetting.setFontSize(12.5),
                     color: selected
                         ? AppColors.textOnPrimary
                         : AppColors.textSecondary,
                   ),
                 ),
                 if (count != null && count! > 0) ...[
-                  const SizedBox(width: 6),
+                  Space.w(6),
                   Text(
                     '$count',
                     style: AppTypography.monoSmall.copyWith(

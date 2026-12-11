@@ -26,20 +26,21 @@ class FreadButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveOnPressed = isLoading ? null : onPressed;
+    final loaderSize = AppSetting.setWidth(16);
     final child = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (isLoading) ...[
-          const SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(strokeWidth: 2),
+          SizedBox(
+            width: loaderSize,
+            height: loaderSize,
+            child: const CircularProgressIndicator(strokeWidth: 2),
           ),
-          const SizedBox(width: AppSpacing.xs),
+          Space.w(AppSpacing.xs),
         ] else if (icon != null) ...[
-          Icon(icon, size: 18),
-          const SizedBox(width: AppSpacing.xs),
+          Icon(icon, size: AppSetting.setWidth(18)),
+          Space.w(AppSpacing.xs),
         ],
         Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
       ],
@@ -111,7 +112,7 @@ class FreadTextField extends StatelessWidget {
       children: [
         if (label != null) ...[
           Text(label!.toUpperCase(), style: AppTypography.monoSmall),
-          const SizedBox(height: 6),
+          Space.h(6),
         ],
         TextField(
           controller: controller,
@@ -121,13 +122,19 @@ class FreadTextField extends StatelessWidget {
           textInputAction: textInputAction,
           onSubmitted: onSubmitted,
           onChanged: onChanged,
-          style: AppTypography.body.copyWith(fontSize: 15),
+          style: AppTypography.body.copyWith(
+            fontSize: AppSetting.setFontSize(15),
+          ),
           decoration: InputDecoration(
             hintText: hintText,
             errorText: errorText,
             prefixIcon: prefixIcon == null
                 ? null
-                : Icon(prefixIcon, size: 18, color: AppColors.textTertiary),
+                : Icon(
+                    prefixIcon,
+                    size: AppSetting.setWidth(18),
+                    color: AppColors.textTertiary,
+                  ),
             suffixIcon: suffix,
           ),
         ),
@@ -162,12 +169,12 @@ class FreadSearchField extends StatelessWidget {
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       textInputAction: TextInputAction.search,
-      style: AppTypography.body.copyWith(fontSize: 15),
+      style: AppTypography.body.copyWith(fontSize: AppSetting.setFontSize(15)),
       decoration: InputDecoration(
         hintText: hintText,
-        prefixIcon: const Icon(
+        prefixIcon: Icon(
           TablerIcons.search,
-          size: 18,
+          size: AppSetting.setWidth(18),
           color: AppColors.textTertiary,
         ),
         suffixIcon: ValueListenableBuilder<TextEditingValue>(
@@ -181,7 +188,7 @@ class FreadSearchField extends StatelessWidget {
                 onClear?.call();
                 onChanged?.call('');
               },
-              icon: const Icon(TablerIcons.x, size: 16),
+              icon: Icon(TablerIcons.x, size: AppSetting.setWidth(16)),
             );
           },
         ),
@@ -208,11 +215,12 @@ class FreadSegmentedControl<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(values.length == labels.length);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final minSegmentHeight = AppSetting.setHeight(40).clamp(38.0, 48.0);
     return Container(
-      padding: const EdgeInsets.all(3),
+      padding: EdgeInsets.all(AppSetting.setWidth(3)),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainer,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: AppRadius.mediumRadius,
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
@@ -223,24 +231,29 @@ class FreadSegmentedControl<T> extends StatelessWidget {
                 button: true,
                 selected: values[i] == selected,
                 child: InkWell(
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  borderRadius: AppRadius.smallRadius,
                   onTap: () => onChanged(values[i]),
                   child: AnimatedContainer(
                     duration: reduceMotion ? Duration.zero : AppDurations.fast,
-                    constraints: const BoxConstraints(minHeight: 40),
+                    constraints: BoxConstraints(minHeight: minSegmentHeight),
                     alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSetting.setWidth(4),
+                      vertical: AppSetting.setHeight(10),
+                    ),
                     decoration: BoxDecoration(
                       color: values[i] == selected
                           ? AppColors.primarySurface
                           : Colors.transparent,
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
+                      borderRadius: AppRadius.smallRadius,
                     ),
                     child: Text(
                       labels[i],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
                       style: AppTypography.label.copyWith(
-                        fontSize: 12.5,
+                        fontSize: AppSetting.setFontSize(12.5),
                         color: values[i] == selected
                             ? AppColors.primary
                             : AppColors.textSecondary,

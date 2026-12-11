@@ -55,7 +55,7 @@ class AboutScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(l10n.supportDialogBody, style: AppTypography.bodySecondary),
-            const SizedBox(height: AppSpacing.md),
+            Space.h(AppSpacing.md),
             FreadSheetAction(
               icon: TablerIcons.star,
               label: l10n.rateApp,
@@ -105,22 +105,22 @@ class AboutScreen extends StatelessWidget {
         title: Text(l10n.about),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenHorizontal,
-          AppSpacing.lg,
-          AppSpacing.screenHorizontal,
-          AppSpacing.xxl,
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.screenHorizontalW,
+          AppSpacing.lgH,
+          AppSpacing.screenHorizontalW,
+          AppSpacing.xxlH,
         ),
         children: [
           Center(
             child: Column(
               children: [
                 const FreadMark(size: 56),
-                const SizedBox(height: AppSpacing.sm),
+                Space.h(AppSpacing.sm),
                 const FreadWordmark(size: 26),
-                const SizedBox(height: AppSpacing.xxs),
+                Space.h(AppSpacing.xxs),
                 FreadTagline(text: l10n.tagline),
-                const SizedBox(height: AppSpacing.sm),
+                Space.h(AppSpacing.sm),
                 const FreadBadge(
                   label: 'v${AppConfig.version}+${AppConfig.buildNumber}',
                   tone: FreadBadgeTone.primary,
@@ -128,13 +128,13 @@ class AboutScreen extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          Space.h(AppSpacing.lg),
           Text(
             l10n.contentDisclaimer,
             textAlign: TextAlign.center,
             style: AppTypography.bodySecondary,
           ),
-          const SizedBox(height: AppSpacing.xl),
+          Space.h(AppSpacing.xl),
           FreadGroup(
             title: l10n.settingsAbout,
             children: [

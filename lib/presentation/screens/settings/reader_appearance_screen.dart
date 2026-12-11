@@ -45,28 +45,28 @@ class ReaderAppearanceScreen extends StatelessWidget {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenHorizontal,
-          AppSpacing.sm,
-          AppSpacing.screenHorizontal,
-          AppSpacing.xxl,
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.screenHorizontalW,
+          AppSpacing.smH,
+          AppSpacing.screenHorizontalW,
+          AppSpacing.xxlH,
         ),
         children: [
           _preview(context, palette, prefs),
-          const SizedBox(height: AppSpacing.lg),
+          Space.h(AppSpacing.lg),
           FreadSectionHeader(title: l10n.readingTheme),
           ReaderThemeSwatchRow(
             selected: prefs.themeMode,
             platformBrightness: platformBrightness,
             onChanged: cubit.setTheme,
           ),
-          const SizedBox(height: AppSpacing.lg),
+          Space.h(AppSpacing.lg),
           FreadSectionHeader(title: l10n.font),
           ReaderFontPickerRow(
             selected: prefs.fontFamily,
             onChanged: cubit.setFont,
           ),
-          const SizedBox(height: AppSpacing.lg),
+          Space.h(AppSpacing.lg),
           FreadSectionHeader(
             title: l10n.fontSizeLabel,
             trailing: Text(
@@ -81,7 +81,7 @@ class ReaderAppearanceScreen extends StatelessWidget {
                 onPressed: prefs.fontSize <= ReaderPreferencesEntity.minFontSize
                     ? null
                     : () => cubit.setFontSize(prefs.fontSize - 1),
-                icon: const Icon(TablerIcons.minus, size: 18),
+                icon: Icon(TablerIcons.minus, size: AppSetting.setWidth(18)),
               ),
               Expanded(
                 child: Slider(
@@ -98,11 +98,11 @@ class ReaderAppearanceScreen extends StatelessWidget {
                 onPressed: prefs.fontSize >= ReaderPreferencesEntity.maxFontSize
                     ? null
                     : () => cubit.setFontSize(prefs.fontSize + 1),
-                icon: const Icon(TablerIcons.plus, size: 18),
+                icon: Icon(TablerIcons.plus, size: AppSetting.setWidth(18)),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.md),
+          Space.h(AppSpacing.md),
           FreadSectionHeader(title: l10n.lineHeight),
           FreadSegmentedControl<double>(
             values: ReaderPreferencesEntity.lineHeights,
@@ -112,7 +112,7 @@ class ReaderAppearanceScreen extends StatelessWidget {
             selected: prefs.lineHeight,
             onChanged: cubit.setLineHeight,
           ),
-          const SizedBox(height: AppSpacing.lg),
+          Space.h(AppSpacing.lg),
           FreadSectionHeader(title: l10n.alignment),
           FreadSegmentedControl<ReaderTextAlign>(
             values: ReaderTextAlign.values,
@@ -120,12 +120,12 @@ class ReaderAppearanceScreen extends StatelessWidget {
             selected: prefs.textAlign,
             onChanged: cubit.setTextAlign,
           ),
-          const SizedBox(height: AppSpacing.lg),
+          Space.h(AppSpacing.lg),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            padding: EdgeInsets.symmetric(horizontal: AppSpacing.mdW),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.lg),
+              borderRadius: AppRadius.largeRadius,
               border: Border.all(color: AppColors.border),
             ),
             child: FreadSettingRow(
@@ -155,19 +155,20 @@ class ReaderAppearanceScreen extends StatelessWidget {
     final titleFamily = prefs.fontFamily == ReaderFontFamily.serif
         ? AppTypography.serifFamily
         : AppTypography.displayFamily;
+    final scaledBody = AppSetting.setFontSize(prefs.fontSize);
     final bodyStyle = TextStyle(
       fontFamily: prefs.fontFamily.assetFamily,
-      fontSize: prefs.fontSize,
+      fontSize: scaledBody,
       height: prefs.lineHeight,
       color: palette.textPrimary,
     );
 
     final card = AnimatedContainer(
       duration: reduceMotion ? Duration.zero : AppDurations.normal,
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: EdgeInsets.all(AppSpacing.lgW),
       decoration: BoxDecoration(
         color: palette.background,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: AppRadius.largeRadius,
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
@@ -177,16 +178,18 @@ class ReaderAppearanceScreen extends StatelessWidget {
             '${l10n.appName}.',
             style: TextStyle(
               fontFamily: titleFamily,
-              fontSize: FreadReaderScale.title(prefs.fontSize),
+              fontSize: FreadReaderScale.title(scaledBody),
               fontWeight: FontWeight.w700,
               color: palette.textPrimary,
               height: 1.18,
               letterSpacing: -0.4,
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          Space.h(AppSpacing.sm),
           Text(l10n.previewParagraph1, textAlign: align, style: bodyStyle),
-          SizedBox(height: FreadReaderScale.paragraphGap(prefs.fontSize).toDouble()),
+          SizedBox(
+            height: FreadReaderScale.paragraphGap(scaledBody).toDouble(),
+          ),
           Text(l10n.previewParagraph2, textAlign: align, style: bodyStyle),
         ],
       ),

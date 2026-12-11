@@ -38,19 +38,25 @@ abstract final class AppTheme {
       visualDensity: VisualDensity.standard,
     );
 
+    final buttonHeight = AppSetting.setHeight(48).clamp(44.0, 56.0);
+    final compactHeight = AppSetting.setHeight(44).clamp(44.0, 52.0);
+
     return base.copyWith(
       textTheme: AppTypography.textTheme,
       primaryTextTheme: AppTypography.textTheme,
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         foregroundColor: AppColors.textPrimary,
         titleTextStyle: AppTypography.title,
-        iconTheme: IconThemeData(color: AppColors.textPrimary, size: 22),
+        iconTheme: IconThemeData(
+          color: AppColors.textPrimary,
+          size: AppSetting.setWidth(22),
+        ),
         surfaceTintColor: Colors.transparent,
-        systemOverlayStyle: SystemUiOverlayStyle(
+        systemOverlayStyle: const SystemUiOverlayStyle(
           statusBarColor: Colors.transparent,
           statusBarIconBrightness: Brightness.light,
           statusBarBrightness: Brightness.dark,
@@ -61,24 +67,26 @@ abstract final class AppTheme {
         contentTextStyle: AppTypography.body,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: AppRadius.mediumRadius,
           side: const BorderSide(color: AppColors.border),
         ),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
+      bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         modalBackgroundColor: AppColors.surface,
         modalBarrierColor: AppColors.scrim,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppSetting.setRadius(20)),
+          ),
         ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surfaceElevated,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.xl),
+          borderRadius: AppRadius.xlRadius,
           side: const BorderSide(color: AppColors.border),
         ),
         titleTextStyle: AppTypography.title,
@@ -93,24 +101,24 @@ abstract final class AppTheme {
         filled: true,
         fillColor: AppColors.surfaceContainer,
         hintStyle: AppTypography.bodySecondary,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.mdW,
+          vertical: AppSpacing.smH,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: AppRadius.mediumRadius,
           borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: AppRadius.mediumRadius,
           borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: AppRadius.mediumRadius,
           borderSide: const BorderSide(color: AppColors.primaryContainer),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: AppRadius.mediumRadius,
           borderSide: const BorderSide(color: AppColors.error),
         ),
       ),
@@ -118,35 +126,31 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primaryContainer,
           foregroundColor: AppColors.textOnPrimary,
-          minimumSize: const Size(48, 48),
+          minimumSize: Size(AppSetting.setWidth(48), buttonHeight),
           textStyle: AppTypography.label,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.mediumRadius),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
           textStyle: AppTypography.label,
-          minimumSize: const Size(44, 44),
+          minimumSize: Size(AppSetting.setWidth(44), compactHeight),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.textPrimary,
           side: const BorderSide(color: AppColors.borderStrong),
-          minimumSize: const Size(44, 44),
+          minimumSize: Size(AppSetting.setWidth(44), compactHeight),
           textStyle: AppTypography.label,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: AppRadius.mediumRadius),
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
         style: IconButton.styleFrom(
           foregroundColor: AppColors.textSecondary,
-          minimumSize: const Size(44, 44),
+          minimumSize: Size(compactHeight, compactHeight),
         ),
       ),
       chipTheme: ChipThemeData(
@@ -156,10 +160,11 @@ abstract final class AppTheme {
         labelStyle: AppTypography.label,
         secondaryLabelStyle: AppTypography.label,
         side: const BorderSide(color: AppColors.border),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.pill),
+        shape: RoundedRectangleBorder(borderRadius: AppRadius.pillRadius),
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.smW,
+          vertical: AppSpacing.xsH,
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         showCheckmark: false,
       ),
       sliderTheme: SliderThemeData(
@@ -186,7 +191,7 @@ abstract final class AppTheme {
         linearTrackColor: AppColors.border,
         circularTrackColor: AppColors.border,
       ),
-      tabBarTheme: const TabBarThemeData(
+      tabBarTheme: TabBarThemeData(
         labelColor: AppColors.textPrimary,
         unselectedLabelColor: AppColors.textSecondary,
         indicatorColor: AppColors.primaryContainer,
@@ -194,20 +199,20 @@ abstract final class AppTheme {
         labelStyle: AppTypography.label,
         unselectedLabelStyle: AppTypography.label,
       ),
-      listTileTheme: const ListTileThemeData(
+      listTileTheme: ListTileThemeData(
         iconColor: AppColors.textSecondary,
         textColor: AppColors.textPrimary,
-        contentPadding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        contentPadding: AppSpacing.screenPadding,
       ),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
           color: AppColors.surfaceElevated,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
+          borderRadius: AppRadius.smallRadius,
           border: Border.all(color: AppColors.border),
         ),
         textStyle: AppTypography.caption,
       ),
-      navigationBarTheme: const NavigationBarThemeData(
+      navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surface,
         indicatorColor: AppColors.primarySurface,
         surfaceTintColor: Colors.transparent,

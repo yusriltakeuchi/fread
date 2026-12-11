@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fread/application/cubits/unlock/unlock_cubit.dart';
 import 'package:fread/core/design_system/app_colors.dart';
+import 'package:fread/core/design_system/app_spacing.dart';
 import 'package:fread/core/design_system/app_theme.dart';
 import 'package:fread/core/design_system/app_typography.dart';
 import 'package:fread/core/design_system/reader_palette.dart';
@@ -35,12 +36,28 @@ double _contrastRatio(Color a, Color b) {
   return (light + 0.05) / (dark + 0.05);
 }
 
+Widget _screenUtilApp({
+  required Widget home,
+  Locale locale = const Locale('en'),
+  Size designSize = const Size(375, 812),
+}) {
+  return ScreenUtilInit(
+    designSize: designSize,
+    minTextAdapt: true,
+    splitScreenMode: true,
+    builder: (context, _) => MaterialApp(
+      theme: AppTheme.dark,
+      locale: locale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: home,
+    ),
+  );
+}
+
 Widget _localizedHost(Widget child, {Locale locale = const Locale('en')}) {
-  return MaterialApp(
-    theme: AppTheme.dark,
+  return _screenUtilApp(
     locale: locale,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(body: SingleChildScrollView(child: child)),
   );
 }
@@ -268,10 +285,7 @@ void main() {
       var centerTapped = false;
 
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        _screenUtilApp(
           home: Scaffold(
             bottomNavigationBar: FreadNavigationBar(
               items: const [
@@ -347,11 +361,7 @@ void main() {
       String? openedTarget;
 
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark,
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        _screenUtilApp(
           home: Scaffold(
             body: Builder(
               builder: (context) => ElevatedButton(
@@ -557,10 +567,7 @@ void main() {
 
     testWidgets('FreadMark and FreadLogo pick light SVG on dark backgrounds and original SVG on white', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        _screenUtilApp(
           home: const Scaffold(
             body: Column(
               children: [
@@ -609,10 +616,7 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        _screenUtilApp(
           home: const Scaffold(
             backgroundColor: Colors.white,
             body: Column(
@@ -683,10 +687,7 @@ void main() {
 
     testWidgets('FreadMark respects explicit FreadBrandVariant overrides', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.dark,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
+        _screenUtilApp(
           home: const Scaffold(
             body: Column(
               children: [
@@ -724,6 +725,131 @@ void main() {
           ),
         ),
         FreadMark.lightAsset,
+      );
+    });
+  });
+
+  group('Responsive ScreenUtil scaling & multi-viewport overflow', () {
+    testWidgets('AppSetting & AppTypography scale proportionally across viewports without overflow', (tester) async {
+      final viewports = <(String, Size, Size)>[
+        ('compact', const Size(320, 568), const Size(375, 812)),
+        ('baseline', const Size(375, 812), const Size(375, 812)),
+        ('large', const Size(430, 932), const Size(375, 812)),
+        ('landscape', const Size(812, 375), const Size(812, 375)),
+      ];
+
+      final recordedDisplaySizes = <String, double>{};
+      final recordedMdWidths = <String, double>{};
+
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      const sampleCard = ArticleCardEntity(
+        slug: 'dev/screenutil-check',
+        title: 'Responsive Design Scaling Across Mobile Viewports',
+        url: 'https://medium.com/@dev/screenutil-check',
+        creator: 'Raka',
+        collection: 'Engineering',
+        excerpt: 'Checking typography and spacing across phone sizes.',
+        readingTime: 5,
+      );
+
+      for (final (label, size, designSize) in viewports) {
+        tester.view.physicalSize = Size(size.width * 2, size.height * 2);
+        tester.view.devicePixelRatio = 2.0;
+
+        await tester.pumpWidget(
+          _screenUtilApp(
+            designSize: designSize,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                padding: AppSpacing.screenPadding,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Builder(
+                      builder: (_) {
+                        recordedDisplaySizes[label] =
+                            AppTypography.display.fontSize!;
+                        recordedMdWidths[label] = AppSpacing.mdW;
+                        return const FreadWordmark(size: 24);
+                      },
+                    ),
+                    Space.h(AppSpacing.sm),
+                    FreadArticleCard(
+                      card: sampleCard,
+                      showImage: false,
+                      isFavorite: true,
+                      hasOffline: true,
+                      onTap: () {},
+                    ),
+                    Space.h(AppSpacing.sm),
+                    FreadSegmentedControl<int>(
+                      values: const [0, 1, 2],
+                      labels: const ['Quick', 'Deep', 'Corpus'],
+                      selected: 0,
+                      onChanged: (_) {},
+                    ),
+                    Space.h(AppSpacing.sm),
+                    ReaderThemeSwatchRow(
+                      selected: ReaderThemeMode.dark,
+                      platformBrightness: Brightness.dark,
+                      onChanged: (_) {},
+                    ),
+                    Space.h(AppSpacing.sm),
+                    ReaderFontPickerRow(
+                      selected: ReaderFontFamily.sans,
+                      onChanged: (_) {},
+                    ),
+                  ],
+                ),
+              ),
+              bottomNavigationBar: FreadNavigationBar(
+                items: const [
+                  FreadNavItem(
+                    icon: TablerIcons.home,
+                    activeIcon: TablerIcons.homeFilled,
+                    label: 'Feed',
+                  ),
+                  FreadNavItem(
+                    icon: TablerIcons.search,
+                    activeIcon: TablerIcons.search,
+                    label: 'Search',
+                  ),
+                  FreadNavItem(
+                    icon: TablerIcons.bookmark,
+                    activeIcon: TablerIcons.bookmarkFilled,
+                    label: 'Library',
+                  ),
+                  FreadNavItem(
+                    icon: TablerIcons.settings,
+                    activeIcon: TablerIcons.settingsFilled,
+                    label: 'Settings',
+                  ),
+                ],
+                activeIndex: 0,
+                onTap: (_) {},
+                onCenterTap: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull, reason: 'Overflow in $label');
+      }
+
+      expect(recordedMdWidths['compact']!, lessThan(recordedMdWidths['baseline']!));
+      expect(recordedMdWidths['baseline']!, lessThan(recordedMdWidths['large']!));
+      expect(
+        recordedDisplaySizes['compact']!,
+        lessThan(recordedDisplaySizes['baseline']!),
+      );
+      expect(
+        recordedDisplaySizes['baseline']!,
+        lessThan(recordedDisplaySizes['large']!),
       );
     });
   });

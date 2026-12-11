@@ -123,11 +123,11 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
                 child: SafeArea(
                   top: false,
                   child: Container(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpacing.lg,
-                      AppSpacing.md,
-                      AppSpacing.lg,
-                      AppSpacing.lg,
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.lgW,
+                      AppSpacing.mdH,
+                      AppSpacing.lgW,
+                      AppSpacing.lgH,
                     ),
                     color: AppColors.scrim,
                     child: Text(
@@ -135,7 +135,7 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
                       textAlign: TextAlign.center,
                       style: AppTypography.body.copyWith(
                         color: AppColors.textPrimary,
-                        fontSize: 12.5,
+                        fontSize: AppSetting.setFontSize(12.5),
                       ),
                     ),
                   ),
@@ -154,9 +154,9 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
       child: SafeArea(
         bottom: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xs,
-            vertical: AppSpacing.xxs,
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.xsW,
+            vertical: AppSpacing.xxsH,
           ),
           child: Row(
             children: [

@@ -55,11 +55,11 @@ class MirrorSettingsScreen extends StatelessWidget {
             ],
           ),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenHorizontal,
-              AppSpacing.sm,
-              AppSpacing.screenHorizontal,
-              AppSpacing.xxl,
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.screenHorizontalW,
+              AppSpacing.smH,
+              AppSpacing.screenHorizontalW,
+              AppSpacing.xxlH,
             ),
             children: [
               FreadGroup(
@@ -69,9 +69,9 @@ class MirrorSettingsScreen extends StatelessWidget {
                     label: l10n.auto,
                     icon: TablerIcons.world,
                     trailing: data.preferredId == null
-                        ? const Icon(
+                        ? Icon(
                             TablerIcons.check,
-                            size: 18,
+                            size: AppSetting.setWidth(18),
                             color: AppColors.primary,
                           )
                         : const SizedBox.shrink(),
@@ -99,7 +99,7 @@ class MirrorSettingsScreen extends StatelessWidget {
                   }),
                 ],
               ),
-              const SizedBox(height: AppSpacing.lg),
+              Space.h(AppSpacing.lg),
               FreadGroup(
                 title: l10n.mirrorBehavior,
                 children: [
@@ -119,9 +119,9 @@ class MirrorSettingsScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.md),
+              Space.h(AppSpacing.md),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xsW),
                 child: Text(
                   l10n.mirrorDisclaimer,
                   style: AppTypography.caption.copyWith(
@@ -173,19 +173,20 @@ class _MirrorRow extends StatelessWidget {
       if (source.kind == MirrorKind.web) l10n.webBadge,
     ];
 
+    final spinnerSize = AppSetting.setWidth(18);
     return InkWell(
       onTap: onSelect,
       onLongPress: onLongPress,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: EdgeInsets.symmetric(vertical: AppSetting.setHeight(10)),
         child: Row(
           children: [
             Icon(
               selected ? TablerIcons.circleCheck : TablerIcons.server,
-              size: 18,
+              size: AppSetting.setWidth(18),
               color: selected ? AppColors.primary : AppColors.textTertiary,
             ),
-            const SizedBox(width: AppSpacing.sm),
+            Space.w(AppSpacing.sm),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,14 +200,14 @@ class _MirrorRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: AppSpacing.xs),
+                      Space.w(AppSpacing.xs),
                       FreadStatusDot(
                         label: l10n.mirrorStatusLabel(status),
                         color: statusColor,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 2),
+                  Space.h(2),
                   Text(
                     meta.join(' · '),
                     maxLines: 1,
@@ -214,7 +215,7 @@ class _MirrorRow extends StatelessWidget {
                     style: AppTypography.monoSmall,
                   ),
                   if (health?.lastErrorMessage != null) ...[
-                    const SizedBox(height: 2),
+                    Space.h(2),
                     Text(
                       health!.lastErrorMessage!,
                       maxLines: 1,
@@ -228,19 +229,22 @@ class _MirrorRow extends StatelessWidget {
               ),
             ),
             if (busy)
-              const Padding(
-                padding: EdgeInsets.all(12),
+              Padding(
+                padding: EdgeInsets.all(AppSpacing.smW),
                 child: SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  width: spinnerSize,
+                  height: spinnerSize,
+                  child: const CircularProgressIndicator(strokeWidth: 2),
                 ),
               )
             else
               IconButton(
                 tooltip: l10n.testMirror,
                 onPressed: onTest,
-                icon: const Icon(TablerIcons.playerPlay, size: 17),
+                icon: Icon(
+                  TablerIcons.playerPlay,
+                  size: AppSetting.setWidth(17),
+                ),
               ),
           ],
         ),

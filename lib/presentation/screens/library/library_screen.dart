@@ -95,25 +95,27 @@ class _LibraryScreenState extends State<LibraryScreen>
                 onRefresh: () => context.read<LibraryCubit>().load(),
                 child: ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.screenHorizontal,
-                    AppSpacing.md,
-                    AppSpacing.screenHorizontal,
-                    96,
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.screenHorizontalW,
+                    AppSpacing.mdH,
+                    AppSpacing.screenHorizontalW,
+                    AppSetting.setHeight(96),
                   ),
                   children: [
                     Text(
                       l10n.library,
-                      style: AppTypography.display.copyWith(fontSize: 26),
+                      style: AppTypography.display.copyWith(
+                        fontSize: AppSetting.setFontSize(26),
+                      ),
                     ),
-                    const SizedBox(height: 3),
+                    Space.h(3),
                     Text(
                       '${data.favoriteCount} ${l10n.favorites} · '
                       '${data.offlineCount} ${l10n.offline} · '
                       '${data.historyCount} ${l10n.history}',
                       style: AppTypography.monoSmall,
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    Space.h(AppSpacing.md),
                     FreadSegmentedControl<LibraryTab>(
                       values: LibraryTab.values,
                       labels: [l10n.favorites, l10n.offline, l10n.history],
@@ -121,7 +123,7 @@ class _LibraryScreenState extends State<LibraryScreen>
                       onChanged: (tab) =>
                           context.read<LibraryCubit>().setTab(tab),
                     ),
-                    const SizedBox(height: AppSpacing.md),
+                    Space.h(AppSpacing.md),
                     if (failure != null &&
                         data.favorites.isEmpty &&
                         data.offline.isEmpty &&
@@ -154,7 +156,7 @@ class _LibraryScreenState extends State<LibraryScreen>
   Widget _sortRow(LibraryData data) {
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: EdgeInsets.only(bottom: AppSpacing.smH),
       child: Row(
         children: [
           PopupMenuButton<SortOrder>(
@@ -169,31 +171,34 @@ class _LibraryScreenState extends State<LibraryScreen>
                 ),
             ],
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSetting.setWidth(10),
+                vertical: AppSetting.setHeight(6),
+              ),
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
+                borderRadius: AppRadius.pillRadius,
                 border: Border.all(color: AppColors.border),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     TablerIcons.sortAscending,
-                    size: 14,
+                    size: AppSetting.setWidth(14),
                     color: AppColors.textTertiary,
                   ),
-                  const SizedBox(width: 6),
+                  Space.w(6),
                   Text(
                     l10n.sortOrderLabel(data.sortOrder),
                     style: AppTypography.monoSmall.copyWith(
                       color: AppColors.textSecondary,
                     ),
                   ),
-                  const SizedBox(width: 4),
-                  const Icon(
+                  Space.w(4),
+                  Icon(
                     TablerIcons.chevronDown,
-                    size: 14,
+                    size: AppSetting.setWidth(14),
                     color: AppColors.textTertiary,
                   ),
                 ],
@@ -232,19 +237,20 @@ class _LibraryScreenState extends State<LibraryScreen>
     return [
       for (final favorite in data.sortedFavorites)
         Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          padding: EdgeInsets.only(bottom: AppSpacing.smH),
           child: Dismissible(
             key: ValueKey('fav-${favorite.card.slug}'),
             direction: DismissDirection.endToStart,
             background: Container(
               alignment: Alignment.centerRight,
-              padding: const EdgeInsets.only(right: AppSpacing.lg),
+              padding: EdgeInsets.only(right: AppSpacing.lgW),
               decoration: BoxDecoration(
                 color: AppColors.errorContainer,
-                borderRadius: BorderRadius.circular(AppRadius.lg),
+                borderRadius: AppRadius.largeRadius,
               ),
-              child: const Icon(
+              child: Icon(
                 TablerIcons.trash,
+                size: AppSetting.setWidth(20),
                 color: AppColors.textPrimary,
               ),
             ),
@@ -297,7 +303,7 @@ class _LibraryScreenState extends State<LibraryScreen>
     );
     return [
       Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        padding: EdgeInsets.only(bottom: AppSpacing.smH),
         child: Row(
           children: [
             FreadBadge(
@@ -315,7 +321,7 @@ class _LibraryScreenState extends State<LibraryScreen>
       ),
       for (final item in data.offline)
         Padding(
-          padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+          padding: EdgeInsets.only(bottom: AppSpacing.xsH),
           child: _OfflineRow(
             item: item,
             busy: data.busySlug == item.slug,
@@ -380,7 +386,7 @@ class _LibraryScreenState extends State<LibraryScreen>
 
     return [
       Padding(
-        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        padding: EdgeInsets.only(bottom: AppSpacing.smH),
         child: Row(
           children: [
             Expanded(
@@ -396,7 +402,7 @@ class _LibraryScreenState extends State<LibraryScreen>
                             .read<LibraryCubit>()
                             .setHistoryFilter(filter),
                       ),
-                      const SizedBox(width: AppSpacing.xs),
+                      Space.w(AppSpacing.xs),
                     ],
                   ],
                 ),
@@ -418,7 +424,7 @@ class _LibraryScreenState extends State<LibraryScreen>
       else
         for (final entry in filtered)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            padding: EdgeInsets.only(bottom: AppSpacing.xsH),
             child: _HistoryRow(
               entry: entry,
               onTap: () => context.router.push(
@@ -470,31 +476,32 @@ class _OfflineRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final spinnerSize = AppSetting.setWidth(16);
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
+      borderRadius: AppRadius.largeRadius,
       child: InkWell(
         onTap: onOpen,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: AppRadius.largeRadius,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.md,
-            AppSpacing.sm,
-            AppSpacing.xs,
-            AppSpacing.sm,
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.mdW,
+            AppSpacing.smH,
+            AppSpacing.xsW,
+            AppSpacing.smH,
           ),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: AppRadius.largeRadius,
             border: Border.all(color: AppColors.border),
           ),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 TablerIcons.download,
-                size: 18,
+                size: AppSetting.setWidth(18),
                 color: AppColors.success,
               ),
-              const SizedBox(width: AppSpacing.sm),
+              Space.w(AppSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -503,9 +510,11 @@ class _OfflineRow extends StatelessWidget {
                       item.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title.copyWith(fontSize: 15),
+                      style: AppTypography.title.copyWith(
+                        fontSize: AppSetting.setFontSize(15),
+                      ),
                     ),
-                    const SizedBox(height: 4),
+                    Space.h(4),
                     Text(
                       '${formatBytes(item.sizeBytes)} · '
                       '${DateUtilsFread.formatDate(item.savedAt, locale: l10n.localeName)} · '
@@ -516,24 +525,27 @@ class _OfflineRow extends StatelessWidget {
                 ),
               ),
               if (busy)
-                const Padding(
-                  padding: EdgeInsets.all(12),
+                Padding(
+                  padding: EdgeInsets.all(AppSpacing.smW),
                   child: SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    width: spinnerSize,
+                    height: spinnerSize,
+                    child: const CircularProgressIndicator(strokeWidth: 2),
                   ),
                 )
               else ...[
                 IconButton(
                   tooltip: l10n.updateCopy,
                   onPressed: onUpdate,
-                  icon: const Icon(TablerIcons.refresh, size: 17),
+                  icon: Icon(
+                    TablerIcons.refresh,
+                    size: AppSetting.setWidth(17),
+                  ),
                 ),
                 IconButton(
                   tooltip: l10n.delete,
                   onPressed: onDelete,
-                  icon: const Icon(TablerIcons.trash, size: 17),
+                  icon: Icon(TablerIcons.trash, size: AppSetting.setWidth(17)),
                 ),
               ],
             ],
@@ -554,14 +566,14 @@ class _HistoryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadius.lg),
+      borderRadius: AppRadius.largeRadius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: AppRadius.largeRadius,
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: EdgeInsets.all(AppSpacing.mdW),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: AppRadius.largeRadius,
             border: Border.all(color: AppColors.border),
           ),
           child: Column(
@@ -583,19 +595,21 @@ class _HistoryRow extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              Space.h(6),
               Text(
                 entry.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: AppTypography.title.copyWith(fontSize: 15),
+                style: AppTypography.title.copyWith(
+                  fontSize: AppSetting.setFontSize(15),
+                ),
               ),
-              const SizedBox(height: 8),
+              Space.h(8),
               ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.pill),
+                borderRadius: AppRadius.pillRadius,
                 child: LinearProgressIndicator(
                   value: entry.progress.clamp(0.0, 1.0),
-                  minHeight: 2,
+                  minHeight: AppSetting.setHeight(2),
                   backgroundColor: AppColors.border,
                 ),
               ),

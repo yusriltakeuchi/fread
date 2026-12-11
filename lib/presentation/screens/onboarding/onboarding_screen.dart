@@ -67,16 +67,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.lg,
-                AppSpacing.md,
-                AppSpacing.lg,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.lgW,
+                AppSpacing.mdH,
+                AppSpacing.lgW,
                 0,
               ),
               child: Row(
                 children: [
                   const FreadMark(size: 26),
-                  const SizedBox(width: AppSpacing.xs),
+                  Space.w(AppSpacing.xs),
                   const FreadWordmark(size: 20),
                   const Spacer(),
                   TextButton(onPressed: _finish, child: Text(l10n.skip)),
@@ -91,39 +91,43 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 itemBuilder: (context, index) {
                   final page = pages[index];
                   return Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.xl,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.xlW),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(page.icon, size: 40, color: AppColors.primary),
-                        const SizedBox(height: AppSpacing.lg),
+                        Icon(
+                          page.icon,
+                          size: AppSetting.setWidth(40),
+                          color: AppColors.primary,
+                        ),
+                        Space.h(AppSpacing.lg),
                         Text(page.title, style: AppTypography.display),
-                        const SizedBox(height: AppSpacing.sm),
+                        Space.h(AppSpacing.sm),
                         Text(
                           page.body,
                           style: AppTypography.body.copyWith(
                             color: AppColors.textSecondary,
-                            fontSize: 15.5,
+                            fontSize: AppSetting.setFontSize(15.5),
                             height: 1.6,
                           ),
                         ),
                         if (page.note != null) ...[
-                          const SizedBox(height: AppSpacing.md),
+                          Space.h(AppSpacing.md),
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Padding(
-                                padding: EdgeInsets.only(top: 2),
+                              Padding(
+                                padding: EdgeInsets.only(
+                                  top: AppSetting.setHeight(2),
+                                ),
                                 child: Icon(
                                   TablerIcons.share3,
-                                  size: 15,
+                                  size: AppSetting.setWidth(15),
                                   color: AppColors.primary,
                                 ),
                               ),
-                              const SizedBox(width: AppSpacing.xs),
+                              Space.w(AppSpacing.xs),
                               Expanded(
                                 child: Text(
                                   page.note!,
@@ -140,25 +144,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xl,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.xlW,
                 0,
-                AppSpacing.xl,
-                AppSpacing.xl,
+                AppSpacing.xlW,
+                AppSpacing.xlH,
               ),
               child: Row(
                 children: [
                   for (var i = 0; i < pages.length; i++)
                     AnimatedContainer(
                       duration: reduceMotion ? Duration.zero : AppDurations.fast,
-                      margin: const EdgeInsets.only(right: 6),
-                      width: i == _index ? 20 : 6,
-                      height: 6,
+                      margin: EdgeInsets.only(right: AppSetting.setWidth(6)),
+                      width: AppSetting.setWidth(i == _index ? 20 : 6),
+                      height: AppSetting.setHeight(6),
                       decoration: BoxDecoration(
                         color: i == _index
                             ? AppColors.primaryContainer
                             : AppColors.borderStrong,
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        borderRadius: AppRadius.pillRadius,
                       ),
                     ),
                   const Spacer(),
@@ -176,9 +180,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         );
                       }
                     },
-                    icon: _index == pages.length - 1
-                        ? TablerIcons.arrowRight
-                        : null,
                   ),
                 ],
               ),

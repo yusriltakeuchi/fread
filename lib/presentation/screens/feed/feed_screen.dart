@@ -123,7 +123,7 @@ class _FeedScreenState extends State<FeedScreen>
                         ),
                       ),
                     ..._body(data, failure, hardFailure, isLoading),
-                    const SliverToBoxAdapter(child: SizedBox(height: 96)),
+                    SliverToBoxAdapter(child: Space.h(96)),
                   ],
                 ),
               );
@@ -136,11 +136,11 @@ class _FeedScreenState extends State<FeedScreen>
 
   Widget _statusBanner({required String message, required IconData icon}) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenHorizontal,
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screenHorizontalW,
         0,
-        AppSpacing.screenHorizontal,
-        AppSpacing.sm,
+        AppSpacing.screenHorizontalW,
+        AppSpacing.smH,
       ),
       child: FreadBanner(
         message: message,
@@ -199,12 +199,10 @@ class _FeedScreenState extends State<FeedScreen>
 
     return [
       SliverPadding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.screenHorizontal,
-        ),
+        padding: AppSpacing.screenPadding,
         sliver: SliverList.separated(
           itemCount: data.cards.length,
-          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+          separatorBuilder: (_, _) => Space.h(AppSpacing.sm),
           itemBuilder: (context, index) {
             final card = data.cards[index];
             final hasOffline = offlineSlugs.contains(card.slug);
@@ -231,14 +229,14 @@ class _FeedScreenState extends State<FeedScreen>
         ),
       ),
       if (data.isLoadingMore)
-        const SliverToBoxAdapter(
+        SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.all(AppSpacing.md),
+            padding: EdgeInsets.all(AppSpacing.mdW),
             child: Center(
               child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
+                width: AppSetting.setWidth(20),
+                height: AppSetting.setWidth(20),
+                child: const CircularProgressIndicator(strokeWidth: 2),
               ),
             ),
           ),
@@ -255,12 +253,10 @@ class _FeedScreenState extends State<FeedScreen>
       (FeedFilter.long, l10n.longReads),
     ];
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: EdgeInsets.only(bottom: AppSpacing.mdH),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.screenHorizontal,
-        ),
+        padding: AppSpacing.screenPadding,
         child: Row(
           children: [
             for (final (filter, label) in filters) ...[
@@ -270,7 +266,7 @@ class _FeedScreenState extends State<FeedScreen>
                 selected: data.filter == filter,
                 onTap: () => context.read<FeedCubit>().setFilter(filter),
               ),
-              const SizedBox(width: AppSpacing.xs),
+              Space.w(AppSpacing.xs),
             ],
           ],
         ),
@@ -284,14 +280,14 @@ class _FeedHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.fromLTRB(
-        AppSpacing.screenHorizontal,
-        AppSpacing.md,
-        AppSpacing.screenHorizontal,
-        AppSpacing.md,
+        AppSpacing.screenHorizontalW,
+        AppSpacing.mdH,
+        AppSpacing.screenHorizontalW,
+        AppSpacing.mdH,
       ),
-      child: Align(
+      child: const Align(
         alignment: Alignment.centerLeft,
         child: FreadWordmark(size: 26),
       ),

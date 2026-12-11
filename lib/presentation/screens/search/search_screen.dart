@@ -126,11 +126,11 @@ class _SearchScreenState extends State<SearchScreen>
                   if (data.isPartial)
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          AppSpacing.screenHorizontal,
+                        padding: EdgeInsets.fromLTRB(
+                          AppSpacing.screenHorizontalW,
                           0,
-                          AppSpacing.screenHorizontal,
-                          AppSpacing.sm,
+                          AppSpacing.screenHorizontalW,
+                          AppSpacing.smH,
                         ),
                         child: FreadBanner(
                           message: l10n.partialResults,
@@ -140,7 +140,7 @@ class _SearchScreenState extends State<SearchScreen>
                       ),
                     ),
                   ..._results(data, failure, isLoading),
-                  const SliverToBoxAdapter(child: SizedBox(height: 96)),
+                  SliverToBoxAdapter(child: Space.h(96)),
                 ],
               );
             },
@@ -153,20 +153,22 @@ class _SearchScreenState extends State<SearchScreen>
   Widget _header(SearchData data) {
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenHorizontal,
-        AppSpacing.md,
-        AppSpacing.screenHorizontal,
-        AppSpacing.md,
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screenHorizontalW,
+        AppSpacing.mdH,
+        AppSpacing.screenHorizontalW,
+        AppSpacing.mdH,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             l10n.search,
-            style: AppTypography.display.copyWith(fontSize: 26),
+            style: AppTypography.display.copyWith(
+              fontSize: AppSetting.setFontSize(26),
+            ),
           ),
-          const SizedBox(height: AppSpacing.md),
+          Space.h(AppSpacing.md),
           FreadSearchField(
             controller: _controller,
             hintText: l10n.searchHint,
@@ -174,7 +176,7 @@ class _SearchScreenState extends State<SearchScreen>
             onSubmitted: (_) => _submitWithGuard(data),
             onClear: () => context.read<SearchCubit>().setQuery(''),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          Space.h(AppSpacing.sm),
           FreadSegmentedControl<SearchMode>(
             values: const [
               SearchMode.quick,
@@ -199,24 +201,23 @@ class _SearchScreenState extends State<SearchScreen>
     final l10n = context.l10n;
     if (data.mode == SearchMode.deep) {
       return Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screenHorizontal,
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.screenHorizontalW,
           0,
-          AppSpacing.screenHorizontal,
-          AppSpacing.md,
+          AppSpacing.screenHorizontalW,
+          AppSpacing.mdH,
         ),
         child: Row(
           children: [
             Expanded(
               child: Text(l10n.deepHint, style: AppTypography.caption),
             ),
-            const SizedBox(width: AppSpacing.sm),
+            Space.w(AppSpacing.sm),
             FreadButton(
               label: l10n.search,
               onPressed: data.query.trim().isEmpty
                   ? null
                   : () => _submitWithGuard(data),
-              icon: TablerIcons.search,
             ),
           ],
         ),
@@ -236,15 +237,13 @@ class _SearchScreenState extends State<SearchScreen>
         : l10n.customRange;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.md),
+      padding: EdgeInsets.only(bottom: AppSpacing.mdH),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.screenHorizontal,
-            ),
+            padding: AppSpacing.screenPadding,
             child: Row(
               children: [
                 for (final (value, label) in days) ...[
@@ -254,7 +253,7 @@ class _SearchScreenState extends State<SearchScreen>
                     onTap: () =>
                         context.read<SearchCubit>().setCorpusDays(value),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
+                  Space.w(AppSpacing.xs),
                 ],
                 FreadChipButton(
                   label: customLabel,
@@ -264,11 +263,9 @@ class _SearchScreenState extends State<SearchScreen>
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          Space.h(AppSpacing.sm),
           Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.screenHorizontal,
-            ),
+            padding: AppSpacing.screenPadding,
             child: Row(
               children: [
                 Expanded(
@@ -281,23 +278,24 @@ class _SearchScreenState extends State<SearchScreen>
                         ),
                       ),
                     ),
-                    icon: TablerIcons.calendar,
                     variant: FreadButtonVariant.secondary,
                   ),
                 ),
-                const SizedBox(width: AppSpacing.xs),
+                Space.w(AppSpacing.xs),
                 IconButton(
                   tooltip: l10n.reloadIndex,
                   onPressed: _reloadIndex,
-                  icon: const Icon(TablerIcons.refresh, size: 19),
+                  icon: Icon(
+                    TablerIcons.refresh,
+                    size: AppSetting.setWidth(19),
+                  ),
                 ),
-                const SizedBox(width: 4),
+                Space.w(4),
                 FreadButton(
                   label: l10n.search,
                   onPressed: data.query.trim().isEmpty
                       ? null
                       : () => _submitWithGuard(data),
-                  icon: TablerIcons.search,
                 ),
               ],
             ),
@@ -311,17 +309,17 @@ class _SearchScreenState extends State<SearchScreen>
     final l10n = context.l10n;
     final progress = data.progress;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenHorizontal,
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screenHorizontalW,
         0,
-        AppSpacing.screenHorizontal,
-        AppSpacing.md,
+        AppSpacing.screenHorizontalW,
+        AppSpacing.mdH,
       ),
       child: Container(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        padding: EdgeInsets.all(AppSpacing.mdW),
         decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: AppRadius.mediumRadius,
           border: Border.all(color: AppColors.border),
         ),
         child: Column(
@@ -341,15 +339,15 @@ class _SearchScreenState extends State<SearchScreen>
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xs),
+            Space.h(AppSpacing.xs),
             ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
+              borderRadius: AppRadius.pillRadius,
               child: LinearProgressIndicator(
                 value: progress?.fraction,
-                minHeight: 4,
+                minHeight: AppSetting.setHeight(4),
               ),
             ),
-            const SizedBox(height: AppSpacing.xs),
+            Space.h(AppSpacing.xs),
             Text(
               [
                 '${progress?.done ?? 0}/${progress?.total ?? 0}',
@@ -363,7 +361,7 @@ class _SearchScreenState extends State<SearchScreen>
             ),
             if (progress?.currentTitle != null &&
                 progress!.currentTitle!.isNotEmpty) ...[
-              const SizedBox(height: 4),
+              Space.h(4),
               Text(
                 progress.currentTitle!,
                 maxLines: 1,
@@ -421,12 +419,10 @@ class _SearchScreenState extends State<SearchScreen>
 
     return [
       SliverPadding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.screenHorizontal,
-        ),
+        padding: AppSpacing.screenPadding,
         sliver: SliverList.separated(
           itemCount: data.results.length,
-          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
+          separatorBuilder: (_, _) => Space.h(AppSpacing.sm),
           itemBuilder: (context, index) {
             final result = data.results[index];
             return FreadResultCard(
@@ -461,18 +457,18 @@ class _SearchScreenState extends State<SearchScreen>
   Widget _idleDiscover(SearchData data) {
     final l10n = context.l10n;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screenHorizontal,
-        AppSpacing.xs,
-        AppSpacing.screenHorizontal,
-        AppSpacing.md,
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screenHorizontalW,
+        AppSpacing.xsH,
+        AppSpacing.screenHorizontalW,
+        AppSpacing.mdH,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
+            spacing: AppSpacing.xsW,
+            runSpacing: AppSpacing.xsH,
             children: [
               for (final suggestion in _suggestionChips)
                 FreadChipButton(
@@ -483,7 +479,7 @@ class _SearchScreenState extends State<SearchScreen>
             ],
           ),
           if (data.history.isNotEmpty) ...[
-            const SizedBox(height: AppSpacing.xl),
+            Space.h(AppSpacing.xl),
             Row(
               children: [
                 Text(
@@ -498,30 +494,30 @@ class _SearchScreenState extends State<SearchScreen>
                   onPressed: () => context.read<SearchCubit>().clearHistory(),
                   style: TextButton.styleFrom(
                     visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.xsW),
                   ),
                   child: Text(l10n.clear),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.xs),
+            Space.h(AppSpacing.xs),
             for (final query in data.history)
               InkWell(
                 onTap: () => _applyQuery(query),
-                borderRadius: BorderRadius.circular(AppRadius.sm),
+                borderRadius: AppRadius.smallRadius,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 11,
-                    horizontal: 2,
+                  padding: EdgeInsets.symmetric(
+                    vertical: AppSetting.setHeight(11),
+                    horizontal: AppSetting.setWidth(2),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         TablerIcons.history,
-                        size: 16,
+                        size: AppSetting.setWidth(16),
                         color: AppColors.textTertiary,
                       ),
-                      const SizedBox(width: AppSpacing.sm),
+                      Space.w(AppSpacing.sm),
                       Expanded(
                         child: Text(
                           query,
@@ -530,9 +526,9 @@ class _SearchScreenState extends State<SearchScreen>
                           style: AppTypography.body,
                         ),
                       ),
-                      const Icon(
+                      Icon(
                         TablerIcons.arrowUpRight,
-                        size: 15,
+                        size: AppSetting.setWidth(15),
                         color: AppColors.textTertiary,
                       ),
                     ],

@@ -179,21 +179,21 @@ class _CorpusViewState extends State<_CorpusView> {
             onRefresh: () => context.read<CorpusCubit>().reloadIndex(),
             child: ListView.separated(
               controller: _scrollController,
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screenHorizontal,
-                AppSpacing.sm,
-                AppSpacing.screenHorizontal,
-                AppSpacing.xxl,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.screenHorizontalW,
+                AppSpacing.smH,
+                AppSpacing.screenHorizontalW,
+                AppSpacing.xxlH,
               ),
               itemCount: data.hits.length + 2,
-              separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.xs),
+              separatorBuilder: (_, _) => Space.h(AppSpacing.xs),
               itemBuilder: (context, index) {
                 if (index == 0) {
                   return _header(data, isLoading);
                 }
                 if (index == data.hits.length + 1) {
                   return Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.sm),
+                    padding: EdgeInsets.only(top: AppSpacing.smH),
                     child: Center(
                       child: FreadButton(
                         label: l10n.loadMore,
@@ -247,7 +247,7 @@ class _CorpusViewState extends State<_CorpusView> {
     ];
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: EdgeInsets.only(bottom: AppSpacing.smH),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -261,7 +261,7 @@ class _CorpusViewState extends State<_CorpusView> {
                     selected: !hasCustom && data.days == days,
                     onTap: () => context.read<CorpusCubit>().setDays(days),
                   ),
-                  const SizedBox(width: AppSpacing.xs),
+                  Space.w(AppSpacing.xs),
                 ],
                 FreadChipButton(
                   label: l10n.customRange,
@@ -271,7 +271,7 @@ class _CorpusViewState extends State<_CorpusView> {
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.sm),
+          Space.h(AppSpacing.sm),
           Row(
             children: [
               Expanded(
@@ -281,28 +281,34 @@ class _CorpusViewState extends State<_CorpusView> {
                   style: AppTypography.monoSmall,
                 ),
               ),
-              TextButton.icon(
+              TextButton(
                 onPressed: data.isBatchHydrating
                     ? null
                     : () => context.read<CorpusCubit>().hydrateTop(),
-                icon: data.isBatchHydrating
-                    ? const SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(TablerIcons.sparkles, size: 15),
-                label: Text(l10n.fetchRealTitles),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (data.isBatchHydrating) ...[
+                      SizedBox(
+                        width: AppSetting.setWidth(14),
+                        height: AppSetting.setWidth(14),
+                        child: const CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      Space.w(AppSpacing.xs),
+                    ],
+                    Text(l10n.fetchRealTitles),
+                  ],
+                ),
               ),
             ],
           ),
           if ((isLoading || data.isBatchHydrating) && progress != null) ...[
-            const SizedBox(height: AppSpacing.xs),
+            Space.h(AppSpacing.xs),
             ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.pill),
+              borderRadius: AppRadius.pillRadius,
               child: LinearProgressIndicator(
                 value: progress.fraction,
-                minHeight: 3,
+                minHeight: AppSetting.setHeight(3),
               ),
             ),
           ],
@@ -336,17 +342,19 @@ class _HitRow extends StatelessWidget {
         : hit.author;
     final publishedAt = hydrated?.publishedAt ?? hit.publishedAt;
 
+    final thumbSize = AppSetting.setWidth(56);
+    final spinnerSize = AppSetting.setWidth(16);
     return Material(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppRadius.md),
+      borderRadius: AppRadius.mediumRadius,
       child: InkWell(
         onTap: busy ? null : onTap,
         onLongPress: onLongPress,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: AppRadius.mediumRadius,
         child: Container(
-          padding: const EdgeInsets.all(AppSpacing.sm),
+          padding: EdgeInsets.all(AppSpacing.smW),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppRadius.md),
+            borderRadius: AppRadius.mediumRadius,
             border: Border.all(color: AppColors.border),
           ),
           child: Row(
@@ -362,19 +370,19 @@ class _HitRow extends StatelessWidget {
                 )
               else
                 Container(
-                  width: 56,
-                  height: 56,
+                  width: thumbSize,
+                  height: thumbSize,
                   decoration: BoxDecoration(
                     color: AppColors.surfaceContainer,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    borderRadius: AppRadius.smallRadius,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     TablerIcons.fileText,
-                    size: 20,
+                    size: AppSetting.setWidth(20),
                     color: AppColors.textTertiary,
                   ),
                 ),
-              const SizedBox(width: AppSpacing.sm),
+              Space.w(AppSpacing.sm),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -383,9 +391,11 @@ class _HitRow extends StatelessWidget {
                       title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.title.copyWith(fontSize: 14.5),
+                      style: AppTypography.title.copyWith(
+                        fontSize: AppSetting.setFontSize(14.5),
+                      ),
                     ),
-                    const SizedBox(height: 4),
+                    Space.h(4),
                     Text(
                       [
                         if (author != null && author.isNotEmpty) author,
@@ -401,20 +411,20 @@ class _HitRow extends StatelessWidget {
                 ),
               ),
               if (busy)
-                const Padding(
-                  padding: EdgeInsets.only(left: AppSpacing.xs),
+                Padding(
+                  padding: EdgeInsets.only(left: AppSpacing.xsW),
                   child: SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    width: spinnerSize,
+                    height: spinnerSize,
+                    child: const CircularProgressIndicator(strokeWidth: 2),
                   ),
                 )
               else if (hydrated != null || hit.verified)
-                const Padding(
-                  padding: EdgeInsets.only(left: AppSpacing.xs),
+                Padding(
+                  padding: EdgeInsets.only(left: AppSpacing.xsW),
                   child: Icon(
                     TablerIcons.circleCheck,
-                    size: 16,
+                    size: AppSetting.setWidth(16),
                     color: AppColors.success,
                   ),
                 ),

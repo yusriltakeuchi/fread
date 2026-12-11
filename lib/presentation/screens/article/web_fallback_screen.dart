@@ -158,10 +158,10 @@ class _WebFallbackScreenState extends State<WebFallbackScreen> {
         ],
         bottom: _progress < 100
             ? PreferredSize(
-                preferredSize: const Size.fromHeight(2),
+                preferredSize: Size.fromHeight(AppSetting.setHeight(2)),
                 child: LinearProgressIndicator(
                   value: _progress <= 0 ? null : _progress / 100,
-                  minHeight: 2,
+                  minHeight: AppSetting.setHeight(2),
                   backgroundColor: AppColors.border,
                 ),
               )
@@ -171,10 +171,10 @@ class _WebFallbackScreenState extends State<WebFallbackScreen> {
         children: [
           if (offlineMatch != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.screenHorizontal,
-                AppSpacing.xs,
-                AppSpacing.screenHorizontal,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.screenHorizontalW,
+                AppSpacing.xsH,
+                AppSpacing.screenHorizontalW,
                 0,
               ),
               child: FreadBanner(
@@ -192,11 +192,11 @@ class _WebFallbackScreenState extends State<WebFallbackScreen> {
               ),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.screenHorizontal,
-              AppSpacing.xs,
-              AppSpacing.screenHorizontal,
-              AppSpacing.xs,
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.screenHorizontalW,
+              AppSpacing.xsH,
+              AppSpacing.screenHorizontalW,
+              AppSpacing.xsH,
             ),
             child: FreadBanner(
               icon: TablerIcons.world,
