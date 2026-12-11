@@ -117,7 +117,7 @@ Grab the latest release from **[GitHub Releases](https://github.com/yusriltakeuc
 | **Android (ARMv7)** | `fread-v*-android-armeabi-v7a.apk` | Older 32-bit Android devices (~26 MB) |
 | **Android (x86_64)** | `fread-v*-android-x86_64.apk` | Emulators & Chromebooks (~29 MB) |
 | **Android (Universal)** | `fread-v*-android-universal.apk` | All Android devices if you are unsure of your CPU architecture (~72 MB) |
-| **iOS** | `fread-v*-ios.ipa` | Sideloading via AltStore / SideStore / TrollStore, or sign locally via Xcode (~28 MB) |
+| **iOS** | `fread-v*-ios.ipa` | Direct install / sideloading via AltStore / SideStore / TrollStore, or sign locally via Xcode (~14 MB) |
 
 ---
 
@@ -158,8 +158,10 @@ make run-prod     # Run prod entrypoint in release mode
 make analyze      # Run flutter analyze
 make test         # Run full test suite
 make test-cov     # Run tests with coverage report
-make apk-prod     # Build split-per-ABI release APKs for prod
-make build-ios    # Build release iOS app
+make apk-prod      # Build split-per-ABI release APKs for prod
+make apk-universal # Build universal release APK for prod
+make ipa-prod      # Build ad-hoc release IPA for direct iOS install
+make ipa-appstore  # Build App Store Connect release IPA
 ```
 
 ### Runtime Mirror Override
@@ -177,7 +179,7 @@ flutter analyze
 flutter test --coverage
 flutter build apk --release --flavor prod -t lib/main_prod.dart
 flutter build apk --release --flavor prod -t lib/main_prod.dart --split-per-abi
-flutter build ipa --release -t lib/main_prod.dart --dart-define=APP_ENV=prod
+flutter build ipa --release --export-method ad-hoc -t lib/main_prod.dart --dart-define=APP_ENV=prod
 ```
 
 </details>

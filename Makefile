@@ -1,4 +1,4 @@
-.PHONY: help setup get gen gen-watch l10n devices run run-dev run-staging run-prod run-android run-ios analyze format test test-cov test-parser build-android apk-prod build-ios clean
+.PHONY: help setup get gen gen-watch l10n devices run run-dev run-staging run-prod run-android run-ios analyze format test test-cov test-parser build-android apk-prod apk-universal build-ios ipa-prod ipa-appstore clean
 
 DEVICE_FLAG := $(if $(DEVICE),-d $(DEVICE),)
 
@@ -22,6 +22,9 @@ help:
 	@echo "  make test          - Run all tests"
 	@echo "  make test-cov      - Run all tests with coverage"
 	@echo "  make apk-prod      - Build split release APKs for prod flavor"
+	@echo "  make apk-universal - Build universal release APK for prod flavor"
+	@echo "  make ipa-prod      - Build ad-hoc release IPA for direct iOS install"
+	@echo "  make ipa-appstore  - Build App Store Connect release IPA"
 	@echo ""
 	@echo "Optional: DEVICE=<id> ARGS='--dart-define=MIRROR_BASE_URL=...' make run-dev"
 
@@ -88,8 +91,16 @@ build-android: apk-prod
 apk-prod:
 	flutter build apk --release --flavor prod -t lib/main_prod.dart --split-per-abi
 
-build-ios:
-	flutter build ios --release -t lib/main_prod.dart --dart-define=APP_ENV=prod
+apk-universal:
+	flutter build apk --release --flavor prod -t lib/main_prod.dart
+
+build-ios: ipa-prod
+
+ipa-prod:
+	flutter build ipa --release --export-method ad-hoc -t lib/main_prod.dart --dart-define=APP_ENV=prod
+
+ipa-appstore:
+	flutter build ipa --release --export-method app-store -t lib/main_prod.dart --dart-define=APP_ENV=prod
 
 clean:
 	flutter clean && flutter pub get
